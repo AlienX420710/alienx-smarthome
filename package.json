@@ -15,9 +15,9 @@
     "parse5": "8.1.1",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
-    "selenium-webdriver": "4.53.0",
-    "sharp": "0.35.5",
-    "wrangler": "4.166.0"
+    "selenium-webdriver": "4.54.0",
+    "sharp": "0.35.6",
+    "wrangler": "4.169.1"
   },
   "engines": {
     "node": ">=22"
@@ -49,7 +49,7 @@
     "verify:prepared": "node scripts/prepare-change.mjs --verify"
   },
   "overrides": {
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "undici": "7.30.1",
     "unifont": {
       "undici": "8.12.2"
