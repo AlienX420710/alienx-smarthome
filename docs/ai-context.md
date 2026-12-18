@@ -139,7 +139,7 @@ rather than unnecessary raster downloads. Detailed idea sources remain in histor
 Run npm ci, npm run format, npm run preflight and affected browser suites.
 Preflight includes formatting, security scans, tests, build, generated deployment
 target validation, types, Worker dry run and dependency audit.
-npm run cf-typegen regenerates scoped Worker types. ALIENX_DISABLE_INSPECTOR=1
+Worker binding types are maintained by hand (see Shared Worker configuration). ALIENX_DISABLE_INSPECTOR=1
 is the existing local restricted-interface workaround, not a production relaxation.
 Unavailable browser execution is blocked, not passed. Release steps live only in
 [operations](release-runbook.md).
@@ -170,6 +170,25 @@ implementation in both repositories. `/api/release` exposes only the generated
 explicit inputs to verification. Shared heartbeat retries cancel failed response
 bodies best-effort; cancellation errors never convert permanent errors into retries.
 The 05:00 Chicago schedule, fixed recipients and stable daily keys are unchanged.
+
+## Shared Worker configuration
+
+`cloudflare.config.ts` (shared, byte-identical) defines the production Worker for
+`@astrojs/cloudflare` 15 and the `cf` CLI. Site identity, custom domains and the
+form rate limiter (binding name, namespace, limit and period) come from the
+`worker` section of `engineering.config.json`; Turnstile hostnames are the
+configured domains. The compatibility date and flags, the `src/worker.ts`
+entrypoint, observability and the 10:00/11:00 UTC heartbeat crons are shared. The
+adapter adds `IMAGES`; sessions stay disabled, so no SESSION KV namespace is
+provisioned. The build writes `.cloudflare/output/v1`, and `npm run deploy`
+uploads its default Worker with `cf deploy --prebuilt` only after the release gate
+and `scripts/verify-deploy-target.mjs`. That guard rejects a leftover Wrangler
+config, a Workers Build name override for another Worker and built output naming
+another Worker. `npm run check` runs `cf deploy --prebuilt --dry-run`; local and CI
+browser suites serve the build with `astro preview` on port 4321. The committed
+`worker-configuration.d.ts` keeps strict binding types and is maintained by hand,
+because `cf workers types` infers the rate-limit and assets bindings loosely;
+`tests/worker-bindings.test.mjs` fails when it drifts from the configured bindings.
 
 ## Shared navigation behavior
 

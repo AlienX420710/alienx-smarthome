@@ -46,7 +46,7 @@ npm run dev
 
 Local validation: npm run format:check, npm run check and npm run audit. Browser
 suites and production verification are separate; follow operations. Never deploy
-with a direct Wrangler command that bypasses the gate.
+with a direct `cf deploy` or Wrangler command that bypasses the gate.
 
 Astro/TypeScript runs on Cloudflare Workers, using Turnstile and Resend. src owns
 the app; public serves assets; scripts/tests own verification; .github owns CI.

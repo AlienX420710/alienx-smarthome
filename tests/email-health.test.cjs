@@ -206,10 +206,22 @@ test('delivery monitor requires matching provider delivery, not mere acceptance'
     '2026-01-15',
   );
 });
-test('production configuration wires cron to shared mail without a public trigger', () => {
-  const cfg = JSON.parse(fs.readFileSync('wrangler.json', 'utf8'));
-  assert.equal(cfg.main, './src/worker.ts');
-  assert.deepEqual(cfg.triggers.crons, ['0 10 * * *', '0 11 * * *']);
+test('production configuration wires cron to shared mail without a public trigger', async () => {
+  const { worker: cfg } = (
+    await import(
+      require('node:url').pathToFileURL(
+        require('node:path').resolve('cloudflare.config.ts'),
+      ).href
+    )
+  ).default;
+  assert.equal(cfg.entrypoint, './src/worker.ts');
+  assert.deepEqual(
+    cfg.triggers.map((trigger) => [trigger.type, trigger.schedule]),
+    [
+      ['scheduled', '0 10 * * *'],
+      ['scheduled', '0 11 * * *'],
+    ],
+  );
   const worker = fs.readFileSync('src/worker.ts', 'utf8');
   assert.match(worker, /fetch: handle/);
   assert.match(

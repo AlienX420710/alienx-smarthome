@@ -18,7 +18,7 @@ test('preflight includes formatting and all local Quality gates before dependenc
     'npm run build',
     'npm run verify:target',
     'npm run typecheck',
-    'wrangler deploy --dry-run',
+    'cf deploy --prebuilt --dry-run',
   ]) {
     assert.ok(stages.includes(stage), `Missing Quality gate: ${stage}`);
   }

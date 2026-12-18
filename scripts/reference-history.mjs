@@ -97,7 +97,9 @@ export function inventory(reference, date, options) {
       areas.push('[Release controls](release-runbook.md)');
     if (
       paths.some((p) =>
-        /tests\/|security|audit|package|lock|astro.config|wrangler/.test(p),
+        /tests\/|security|audit|package|lock|astro.config|cloudflare.config|wrangler/.test(
+          p,
+        ),
       )
     )
       areas.push(

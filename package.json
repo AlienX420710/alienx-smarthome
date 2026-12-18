@@ -2,7 +2,7 @@
   "name": "alienx-smarthome",
   "description": "Public-facing technology showcase for AlienX SmartHome.",
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/sitemap": "3.7.8",
     "astro": "7.5.2",
     "typescript": "6.0.3"
@@ -11,13 +11,13 @@
     "@astrojs/check": "0.9.12",
     "@playwright/test": "1.66.0",
     "axe-core": "4.14.1",
+    "cf": "1.2.0",
     "lighthouse": "13.9.0",
     "parse5": "8.1.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "selenium-webdriver": "4.55.0",
-    "sharp": "0.35.6",
-    "wrangler": "4.176.0"
+    "sharp": "0.35.6"
   },
   "engines": {
     "node": ">=22"
@@ -26,12 +26,11 @@
   "scripts": {
     "astro": "astro",
     "build": "node scripts/write-release.mjs && node scripts/optimize-images.mjs && astro build",
-    "cf-typegen": "wrangler types && node scripts/scope-worker-types.mjs",
-    "check": "npm run format:check && npm run security:audit && npm run security:history && npm test && npm run build && npm run verify:target && npm run typecheck && wrangler deploy --dry-run",
+    "check": "npm run format:check && npm run security:audit && npm run security:history && npm test && npm run build && npm run verify:target && npm run typecheck && cf deploy --prebuilt --dry-run",
     "audit": "npm audit --audit-level=low",
-    "deploy": "node scripts/verify-ci.mjs && node scripts/verify-deploy-target.mjs && wrangler deploy",
+    "deploy": "node scripts/verify-ci.mjs && node scripts/verify-deploy-target.mjs && cf deploy --prebuilt",
     "dev": "node scripts/write-release.mjs && node scripts/optimize-images.mjs && astro dev",
-    "preview": "npm run build && wrangler dev --host 127.0.0.1 --upstream-protocol http",
+    "preview": "npm run build && astro preview --host 127.0.0.1",
     "security:audit": "node scripts/security-audit.mjs",
     "test": "node --test tests/*.test.*",
     "typecheck": "node scripts/write-release.mjs && astro check && tsc --noEmit",

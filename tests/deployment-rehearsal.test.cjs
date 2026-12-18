@@ -13,7 +13,7 @@ const { pathToFileURL } = require('node:url');
 const site = require('../engineering.config.json');
 const { execFileSync, spawnSync } = require('node:child_process');
 
-test('actual npm deploy command stops before Wrangler on rejected, missing, stale, unavailable or wrong-target evidence', () => {
+test('actual npm deploy command stops before cf deploy on rejected, missing, stale, unavailable or wrong-target evidence', () => {
   const root = mkdtempSync(join(tmpdir(), 'alienx-deploy-rehearsal-'));
   try {
     const git = (args) =>
@@ -35,8 +35,11 @@ test('actual npm deploy command stops before Wrangler on rejected, missing, stal
       join(root, 'scripts/verify-deploy-target.mjs'),
       readFileSync(join(__dirname, '../scripts/verify-deploy-target.mjs')),
     );
+    writeFileSync(join(root, 'cloudflare.config.ts'), 'export default {};\n');
+    const built = join(root, '.cloudflare/output/v1/workers/default');
+    mkdirSync(built, { recursive: true });
     writeFileSync(
-      join(root, 'wrangler.json'),
+      join(built, 'worker.config.json'),
       JSON.stringify({ name: site.repository.split('/')[1] }),
     );
     const {
@@ -44,7 +47,7 @@ test('actual npm deploy command stops before Wrangler on rejected, missing, stal
     } = JSON.parse(readFileSync(join(__dirname, '../package.json')));
     assert.equal(
       deploy,
-      'node scripts/verify-ci.mjs && node scripts/verify-deploy-target.mjs && wrangler deploy',
+      'node scripts/verify-ci.mjs && node scripts/verify-deploy-target.mjs && cf deploy --prebuilt',
     );
     writeFileSync(
       join(root, 'package.json'),
@@ -55,10 +58,10 @@ test('actual npm deploy command stops before Wrangler on rejected, missing, stal
       }),
     );
     writeFileSync(
-      join(root, process.platform === 'win32' ? 'wrangler.cmd' : 'wrangler'),
+      join(root, process.platform === 'win32' ? 'cf.cmd' : 'cf'),
       process.platform === 'win32'
-        ? '@echo OFFLINE_WRANGLER_SENTINEL\r\n'
-        : '#!/bin/sh\necho OFFLINE_WRANGLER_SENTINEL\n',
+        ? '@echo OFFLINE_DEPLOY_SENTINEL\r\n'
+        : '#!/bin/sh\necho OFFLINE_DEPLOY_SENTINEL\n',
       { mode: 0o755 },
     );
     // Only Git remote evidence is replaced. The real verifier, checkout checks,
@@ -133,10 +136,10 @@ test('actual npm deploy command stops before Wrangler on rejected, missing, stal
       if (scenario === 'approved') {
         assert.equal(result.status, 0, output);
         assert.match(output, /Verified production deploy target/);
-        assert.match(output, /OFFLINE_WRANGLER_SENTINEL/);
+        assert.match(output, /OFFLINE_DEPLOY_SENTINEL/);
       } else {
         assert.notEqual(result.status, 0, scenario);
-        assert.doesNotMatch(output, /OFFLINE_WRANGLER_SENTINEL/, scenario);
+        assert.doesNotMatch(output, /OFFLINE_DEPLOY_SENTINEL/, scenario);
       }
     }
   } finally {

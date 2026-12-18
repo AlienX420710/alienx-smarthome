@@ -10,6 +10,29 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 18 Cloudflare adapter 15 migration — candidate
+
+`@astrojs/cloudflare` 15.0.0 no longer reads `wrangler.json`, so Dependabot #191
+failed every check. The Worker now comes from a shared `cloudflare.config.ts` that
+reads this site's name, custom domains and inquiry rate limiter from the new
+`worker` section of `engineering.config.json`; `wrangler.json`, the Wrangler
+dependency, `cf-typegen` and `scripts/scope-worker-types.mjs` are removed, and
+`cf` 1.2.0 is pinned. `npm run deploy` keeps the release gate and now runs
+`cf deploy --prebuilt`; the deploy-target guard checks the built
+`.cloudflare/output/v1` Worker and rejects leftover Wrangler config. CI browser
+workflows use `astro preview`. Locally, the `cf deploy --prebuilt --dry-run`
+bindings matched production (IMAGES, INQUIRY_RATE_LIMITER, ASSETS,
+TURNSTILE_HOSTNAMES); the built config kept both domains, both crons and
+`src/worker.ts` with its scheduled heartbeat; every rendered page was
+byte-identical and response headers (CSP, HSTS, framing, referrer and permissions)
+matched the previous build. `npm run check` passed and the responsive and
+accessibility suites passed 306/306 in Chromium. `worker-configuration.d.ts` stays
+hand-maintained with strict types and a new drift test, because `cf workers types`
+typed the rate-limit and assets bindings loosely. The first production `cf deploy`
+from Workers Builds is unproven until this merges. Paired with the Cleaning by
+Cassi migration; supersedes Dependabot #191. Exact-head CI, merge and production
+evidence are not yet recorded.
+
 ## December 18 Playwright 1.66.0 test tooling — verified
 
 `@playwright/test` moves from 1.65.2 to 1.66.0 (test-only; no runtime or

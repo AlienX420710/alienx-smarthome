@@ -253,10 +253,6 @@
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
-    "scripts/scope-worker-types.mjs": {
-      "kind": "shared",
-      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
-    },
     "scripts/security-audit.mjs": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
@@ -715,6 +711,10 @@
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
+    "tests/worker-bindings.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
     "tests/workflow-security.test.cjs": {
       "kind": "site-test",
       "reason": "Independent acceptance fixtures for this site’s routes, schemas, rendered controls and identity. Shared engine suites are additionally byte checked."
@@ -722,10 +722,6 @@
     "tsconfig.json": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
-    },
-    "wrangler.json": {
-      "kind": "site-config",
-      "reason": "Explicit repository identity, deployment bindings or site capability inputs; dependency and workflow invariants remain separately enforced by verify:peer."
     }
   }
 }

@@ -110,11 +110,12 @@ const files = [
   '.github/copilot-instructions.md',
   '.prettierrc.json',
   '.prettierignore',
+  'cloudflare.config.ts',
   'scripts/verify-deploy-target.mjs',
   'scripts/security-history-audit.mjs',
-  'scripts/scope-worker-types.mjs',
   'scripts/verify-peer-engineering.mjs',
   'tests/deploy-target.test.cjs',
+  'tests/worker-bindings.test.mjs',
   'tests/preflight-contract.test.cjs',
 ];
 for (const file of files) {
