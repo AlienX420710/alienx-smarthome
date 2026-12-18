@@ -52,6 +52,8 @@ const files = [
   'public/navigation.js',
   'tests/navigation-engine.test.mjs',
   'tests/navigation-engine.spec.cjs',
+  'public/viewport-activation.js',
+  'tests/viewport-activation.test.mjs',
   'scripts/webkit-diagnostics.cjs',
   'tests/webkit-diagnostics.test.cjs',
   '.github/workflows/browser-diagnostics.yml',

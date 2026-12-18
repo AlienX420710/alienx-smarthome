@@ -9,6 +9,14 @@ import { SITE_TITLE } from '../consts';
 const description =
   'AlienX designs and engineers websites that communicate clearly, work across devices, and connect the interface to the systems behind it.';
 
+// Touch devices highlight the reason card crossing the viewport centre.
+const reasonActivation = {
+  selector: '.motion-card',
+  activeClass: 'is-active',
+  media: '(hover: none) and (prefers-reduced-motion: no-preference)',
+  inset: 0.4,
+  motion: { attribute: 'data-alienx-motion', event: 'alienx:motion-change' },
+};
 const reasons = [
   {
     number: '01',
@@ -173,6 +181,11 @@ const projects = [
             <AnimatedReasonCard {...reason} />
           ))}
         </div>
+        <script
+          is:inline
+          src="/viewport-activation.js"
+          data-activation={JSON.stringify(reasonActivation)}
+        ></script>
       </section>
 
       <section class="proof" aria-labelledby="proof-title">

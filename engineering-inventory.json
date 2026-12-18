@@ -208,6 +208,10 @@
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
+    "public/viewport-activation.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
     "scripts/compare-cassi-history.mjs": {
       "kind": "adapter",
       "reason": "Site repository, output filename and documentation links passed to common read-only history inventory/CLI.",
@@ -320,6 +324,10 @@
     "scripts/write-release.mjs": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "src/components/AnimatedReasonCard.astro": {
+      "kind": "site-template",
+      "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
     },
     "src/components/BaseHead.astro": {
       "kind": "site-template",
@@ -696,6 +704,10 @@
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
     "tests/turnstile-engine.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "tests/viewport-activation.test.mjs": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },

@@ -10,6 +10,20 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 18 reason-card engine extraction — candidate
+
+The open classification gap for `src/components/AnimatedReasonCard.astro` is
+resolved in source. Its inline touch-motion script moved into the new shared
+`public/viewport-activation.js` engine, with `tests/viewport-activation.test.mjs`.
+The homepage passes the card selector, active class, media query, inset and
+AlienX motion preference names as `data-activation` JSON, so the card is now a
+behavior-free `site-template`. Touch, reduced-motion, saved motion-off, resize,
+page-load and swap behavior is unchanged. The counterpart in Cleaning by Cassi
+adds the identical engine, test and peer-list entries without loading the engine
+on that site. `verify:peer` passed in both directions with complete inventories
+and no pending extraction. Exact-head CI, merge and production evidence are not
+yet recorded.
+
 ## December 18 dependency audit and footer repair — verified
 
 Unchanged main `6fafd4f69566baa28b35babe789610824c36b256` failed the
