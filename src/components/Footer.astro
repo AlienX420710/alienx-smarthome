@@ -52,13 +52,14 @@ const today = new Date();
   </div>
   <div class="footer-bottom">
     <span>
-      &copy; {today.getFullYear()}
-      <span class="footer-brand-name">AlienX</span>
+      &copy; {today.getFullYear()} <span class="footer-brand-name">AlienX</span>{' '}
       <span class="footer-brand-name-secondary">SmartHome</span>
     </span>
     <span>
-      <span class="footer-tech">Built with Astro</span>
-      <span class="footer-separator">·</span>
+      <span class="footer-tech">Built with Astro</span>{' '}
+      <span class="footer-separator" aria-hidden="true">
+        ·
+      </span>{' '}
       <span class="footer-tech-secondary">Deployed on Cloudflare</span>
     </span>
   </div>
