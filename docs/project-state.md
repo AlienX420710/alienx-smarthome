@@ -10,7 +10,7 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 18 dependency audit and footer repair — candidate
+## December 18 dependency audit and footer repair — verified
 
 Unchanged main `6fafd4f69566baa28b35babe789610824c36b256` failed the
 mandatory all-severity audit with eleven findings: ws (GHSA-37g9-w4hg-h9qr,
@@ -38,8 +38,24 @@ technology. `src/components/AnimatedReasonCard.astro` remains absent from
 engineering-inventory.json and contains a behavioral script body, which the
 site-template kind forbids; it needs an explicit classification or shared-engine
 extraction decision. The Cleaning counterpart for the shared dependency change
-is pending; this session had no access to that repository. Exact-head CI,
-merge and production evidence are not yet recorded.
+is [Cleaning #139](https://github.com/Cassileigh/cleaning-by-cassi/pull/139);
+`verify:peer` stopped on that unclassified file in both directions, so the
+shared pins, overrides, scripts, workflow pins and all 588 normalized lock
+entries were compared directly and matched.
+
+[PR #190](https://github.com/AlienX420710/alienx-smarthome/pull/190) head
+`da8a608cde51a396aa0a13b6b2e417748dda589c` matched the Node 22 prepared-source
+receipt and passed all five exact-head checks, then merged as
+`77f3cc258833c359c7be0d18e06be57a82e3bce1`. All five resulting-main push
+checks passed and `alienx-ci-approved-main` pointed to that exact commit.
+Cloudflare Workers Build `ff68c448-101d-41a8-9ecf-8a078fe98554` succeeded,
+followed by [push Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50224195918)
+and [post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50225119321),
+both successful. Three cache-busted reads from each production hostname returned
+HTTP 200 and that exact revision, and the live footer rendered the corrected
+text. Superseded PRs #182, #185, #186, #187, #188 and #189 were closed. This
+verifies deployment, not a real inquiry, inbox receipt or physical-device
+acceptance; the AnimatedReasonCard classification and Playwright 1.66 remain open.
 
 ## November 25 homepage motion and Safari release — verified
 
