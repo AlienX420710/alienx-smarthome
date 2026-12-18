@@ -171,6 +171,20 @@ explicit inputs to verification. Shared heartbeat retries cancel failed response
 bodies best-effort; cancellation errors never convert permanent errors into retries.
 The 05:00 Chicago schedule, fixed recipients and stable daily keys are unchanged.
 
+Owner-approved HSTS preload: `src/security.ts`, `public/_headers` and the integrity
+contract send and require `Strict-Transport-Security: max-age=31536000;
+includeSubDomains; preload`, matching the zone's Cloudflare edge HSTS setting. The
+apex is submitted to the browser preload list, so every current and future
+subdomain must serve valid HTTPS.
+
+`npm run typecheck` runs `astro check` with `typescript` 6.x, then the TypeScript 7
+compiler through the `typescript7` alias (`tsc --noEmit`). TypeScript 7 has no
+classic compiler API, so `typescript` stays on 6.x for `astro check` and the
+transpiling tests until `@astrojs/check` supports 7;
+`tests/typescript-toolchain.test.mjs` enforces that split. The
+security audit accepts an npm alias only as an exact pin locked to that registry
+package's tarball with an integrity hash.
+
 ## Shared Worker configuration
 
 `cloudflare.config.ts` (shared, byte-identical) defines the production Worker for

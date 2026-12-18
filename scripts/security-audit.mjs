@@ -153,9 +153,31 @@ const dependencies = {
   ...(packageJson.dependencies ?? {}),
   ...(packageJson.devDependencies ?? {}),
 };
+// An npm alias (`npm:<package>@<version>`) must still pin an exact version and
+// lock to that registry package's tarball with an integrity hash.
+const exactVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const aliasSpec =
+  /^npm:((?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*)@(.+)$/;
 for (const [name, version] of Object.entries(dependencies)) {
-  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version))
+  const alias = version.match(aliasSpec);
+  const pinned = alias ? alias[2] : version;
+  if (!exactVersion.test(pinned)) {
     fail(`package.json: ${name} must use an exact version, got ${version}`);
+    continue;
+  }
+  if (!alias) continue;
+  const [, target] = alias;
+  const locked = packageLock.packages?.[`node_modules/${name}`];
+  const tarball = `https://registry.npmjs.org/${target}/-/${target.split('/').pop()}-${pinned}.tgz`;
+  if (
+    locked?.name !== target ||
+    locked.version !== pinned ||
+    locked.resolved !== tarball ||
+    !/^sha512-/.test(locked.integrity ?? '')
+  )
+    fail(
+      `package-lock.json: ${name} must lock ${target}@${pinned} from the npm registry with integrity`,
+    );
 }
 
 const rootLock = packageLock.packages?.[''] ?? {};

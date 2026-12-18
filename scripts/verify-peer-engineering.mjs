@@ -116,6 +116,7 @@ const files = [
   'scripts/verify-peer-engineering.mjs',
   'tests/deploy-target.test.cjs',
   'tests/worker-bindings.test.mjs',
+  'tests/typescript-toolchain.test.mjs',
   'tests/preflight-contract.test.cjs',
 ];
 for (const file of files) {

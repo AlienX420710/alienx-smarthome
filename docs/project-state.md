@@ -10,6 +10,27 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 18 HSTS preload and TypeScript 7 type check — candidate
+
+Both owner-approved. Both zones already sent `max-age=31536000; includeSubDomains;
+preload` from Cloudflare's edge HSTS setting, with Always Use HTTPS on and a 301
+from HTTP to HTTPS on the apex and www; hstspreload.org's eligibility check
+returned no errors or warnings. All web hostnames in both zones are Cloudflare-proxied HTTPS, including three
+Home Assistant tunnel hostnames on this zone (one tunnel was offline with a 530
+response but valid TLS). alienxsmarthome.com and cleaningbycassi.com
+were submitted on December 18 and both report `pending`; browser-list inclusion is
+not yet evidence. The Worker header, `public/_headers` and the integrity contract
+now include `preload`, so the directive no longer depends only on the dashboard
+setting.
+
+TypeScript 7.1.2 has no classic compiler API (its `typescript` entry exports only
+the version), which `@astrojs/check` 0.9.12 (peer `^5 || ^6`) and the transpiling
+tests require. `typescript` stays 6.0.3, and the exactly pinned `typescript7` alias
+now runs `tsc --noEmit`. Locally it checked the same 121 project files as 6.0.3
+with 0 errors in both repositories and reported a deliberately planted type error.
+Paired with the matching Cleaning by Cassi change. Exact-head CI, merge and production
+evidence are not yet recorded.
+
 ## December 18 Cloudflare adapter 15 migration — verified
 
 `@astrojs/cloudflare` 15.0.0 no longer reads `wrangler.json`, so Dependabot #191

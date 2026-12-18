@@ -200,6 +200,14 @@ dashboard version rollback needs the same exact-revision evidence as any release
 - Check that rate-limit namespace `2107100911` does not collide with another
   Worker owned by this account. It is this site's documented namespace.
 
+HSTS preload: both apexes were submitted to hstspreload.org on December 18, 2026.
+Before adding any DNS name under the domain, make sure it serves valid HTTPS
+(Cloudflare-proxied or with its own certificate); browsers will refuse plain HTTP
+for every subdomain. While listed, do not drop `preload`, `includeSubDomains` or the
+one-year max-age from the Worker header or the Cloudflare edge HSTS setting. Removal
+goes through hstspreload.org's removal form and takes months to reach browsers.
+Check status at `https://hstspreload.org/api/v2/status?domain=<apex>`.
+
 ## Rollback
 
 Keep the last known-good full SHA and Cloudflare deployment version in the
