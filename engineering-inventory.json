@@ -703,6 +703,10 @@
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
+    "tests/typescript-toolchain.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
     "tests/viewport-activation.test.mjs": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."

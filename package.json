@@ -17,7 +17,8 @@
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "selenium-webdriver": "4.55.0",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "typescript7": "npm:typescript@7.1.2"
   },
   "engines": {
     "node": ">=22"
@@ -33,7 +34,7 @@
     "preview": "npm run build && astro preview --host 127.0.0.1",
     "security:audit": "node scripts/security-audit.mjs",
     "test": "node --test tests/*.test.*",
-    "typecheck": "node scripts/write-release.mjs && astro check && tsc --noEmit",
+    "typecheck": "node scripts/write-release.mjs && astro check && node node_modules/typescript7/bin/tsc --noEmit",
     "test:browser": "node scripts/test-browser.mjs responsive",
     "test:webkit": "node scripts/test-browser.mjs webkit",
     "test:a11y": "node scripts/test-browser.mjs accessibility",

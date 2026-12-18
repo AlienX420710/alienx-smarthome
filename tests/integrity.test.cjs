@@ -57,7 +57,7 @@ test('static assets retain frame protection independently of Worker middleware',
   assert.match(headers, /Content-Security-Policy: frame-ancestors 'none'/);
   assert.match(
     headers,
-    /Strict-Transport-Security: max-age=31536000; includeSubDomains/,
+    /Strict-Transport-Security: max-age=31536000; includeSubDomains; preload/,
   );
 });
 const policy =

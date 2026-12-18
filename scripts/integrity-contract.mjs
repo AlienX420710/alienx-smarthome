@@ -31,7 +31,8 @@ export function assertSecurityHeaders(headers, { status = false } = {}) {
     'cross-origin-opener-policy': /^same-origin$/i,
     'x-content-type-options': /^nosniff$/i,
     'x-frame-options': /^DENY$/i,
-    'strict-transport-security': /max-age=31536000.*includeSubDomains/i,
+    'strict-transport-security':
+      /max-age=31536000; includeSubDomains; preload/i,
     'cross-origin-resource-policy': /^same-origin$/i,
     'referrer-policy': status
       ? /^no-referrer$/
