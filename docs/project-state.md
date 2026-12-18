@@ -23,6 +23,12 @@ css-select 7.0.0 / css-what 8.1.0, the first patched line; svgo 4.1.0 still
 declares the vulnerable majors. A local svgo selector-inlining check passed on
 the overridden graph. It supersedes the ws/minimatch intent of #186.
 `@astrojs/cloudflare` 15 and TypeScript 7 are separate major-version reviews.
+Playwright stays at 1.65.2: with 1.66.1, the first PR-head Safari run
+([job 154882588124](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50219272641/job/154882588124))
+failed the WebKit contact keyboard test because `#name` was focused but
+reported a zero viewport ratio after invalid submission. The same test passed on
+main with 1.65.1 and on #189 with 1.65.2. Upgrading to 1.66 needs its own
+investigation of WebKit focus scrolling; the test was not weakened.
 
 The site-template footer rendered `© 2026AlienXSmartHome` and
 `Built with Astro·Deployed on Cloudflare` in production because compressed
