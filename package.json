@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "axe-core": "4.14.1",
     "lighthouse": "13.9.0",
     "parse5": "8.1.1",
