@@ -185,7 +185,11 @@ pull-request builds are not production evidence. If a production build fails
 closed before approval (gate timeout or a transient `git ls-remote` error), retry
 that exact build once after the approved ref names the same SHA. A Safari job
 cancelled because no macOS runner was acquired ran no tests; re-run it rather
-than treating it as a test result. To roll back, revert
+than treating it as a test result. A runner checkout failure (github.com
+unreachable or 503) also ran no tests. Production Integrity shares one concurrency
+group per SHA, so a later Smoke event can cancel the Smoke-triggered run; then run
+Integrity manually on `main` (`workflow_dispatch`) for the deployed SHA. To roll
+back, revert
 the change on `main` through a normal PR so the gated pipeline redeploys; a
 dashboard version rollback needs the same exact-revision evidence as any release.
 

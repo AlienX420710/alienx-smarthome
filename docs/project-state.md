@@ -10,7 +10,7 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 18 HSTS preload and TypeScript 7 type check — candidate
+## December 18 HSTS preload and TypeScript 7 type check — verified
 
 Both owner-approved. Both zones already sent `max-age=31536000; includeSubDomains;
 preload` from Cloudflare's edge HSTS setting, with Always Use HTTPS on and a 301
@@ -28,8 +28,19 @@ the version), which `@astrojs/check` 0.9.12 (peer `^5 || ^6`) and the transpilin
 tests require. `typescript` stays 6.0.3, and the exactly pinned `typescript7` alias
 now runs `tsc --noEmit`. Locally it checked the same 121 project files as 6.0.3
 with 0 errors in both repositories and reported a deliberately planted type error.
-Paired with the matching Cleaning by Cassi change. Exact-head CI, merge and production
-evidence are not yet recorded.
+Paired with Cleaning by Cassi #151.
+
+[PR #202](https://github.com/AlienX420710/alienx-smarthome/pull/202) head
+`cc10a2d1ff9b0f8227b8bf8a91a3360169333e5e` passed all five exact-head checks and
+merged as `8559a25e411c07e7ed67c5afba0dd2b93f480ff6`. A GitHub outage around 20:07
+UTC failed Accessibility and CodeQL `Analyze (actions)` at checkout, so no tests
+ran. Accessibility passed on re-run; the default-setup CodeQL run cannot be retried
+through the API and is not a required check. Safari got no macOS runner once, then
+passed. On main, all five checks passed (Safari on the first attempt) and Workers
+Build `b057596e` logged `CI approved main 8559a25…` and deployed version `45c90240`
+with both crons. Production Smoke and Integrity passed; both hostnames serve
+`/api/release` revision `8559a25` with `Strict-Transport-Security:
+max-age=31536000; includeSubDomains; preload`.
 
 ## December 18 Cloudflare adapter 15 migration — verified
 
