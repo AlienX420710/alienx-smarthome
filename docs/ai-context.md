@@ -22,7 +22,9 @@ Workers remain the stack. This is a technology showcase, not a home-control syst
   error identity, including after preference application.
 - `AnimatedReasonCard.astro` owns the homepage's four linked Why AlienX cards.
   Their original line icons and border sweep respond to pointer hover, keyboard
-  focus, or the viewport center on touch devices. OS and saved reduced-motion
+  focus, or the viewport center on touch devices; the homepage configures the
+  shared `public/viewport-activation.js` engine for that touch state, so the
+  card itself carries no script. OS and saved reduced-motion
   preferences keep the cards usable without animation, including after Astro
   page swaps; each link has a real destination.
 - src/styles/site-canvas.css owns the opaque root canvas on every page; global.css
@@ -176,6 +178,16 @@ The 05:00 Chicago schedule, fixed recipients and stable daily keys are unchanged
 resize and page lifecycle changes, and disconnects observers before Astro swaps.
 Re-executing the script does not duplicate handlers. Site markup and styles stay
 separate; neither a command button nor an extra navigation item is added to a site.
+
+## Shared viewport activation
+
+`public/viewport-activation.js` marks configured elements active while they cross
+the viewport centre on touch devices that allow motion. The including page passes
+`data-activation` JSON: selector, active class, media query, inset (0 to below
+0.5) and optional motion attribute/event. A saved motion value of `off` keeps
+elements inactive. It re-evaluates on media, preference, resize and Astro page
+loads, disconnects before swaps and binds once per selector. A site that does not
+include it is unaffected.
 
 ## Shared application primitives
 

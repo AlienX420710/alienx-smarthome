@@ -102,6 +102,7 @@
   "assets": [
     "/turnstile-engine.js",
     "/navigation.js",
+    "/viewport-activation.js",
     "/site-preferences.js",
     "/favicon.svg",
     "/robots.txt",

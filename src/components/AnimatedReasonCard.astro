@@ -57,49 +57,6 @@ const { number, title, description, href, icon, lead = false } = Astro.props;
   </span>
 </a>
 
-<script>
-  const motionWindow = window as Window & {
-    __alienxReasonMotionBound?: boolean;
-  };
-  if (!motionWindow.__alienxReasonMotionBound) {
-    motionWindow.__alienxReasonMotionBound = true;
-    const touchMotion = window.matchMedia(
-      '(hover: none) and (prefers-reduced-motion: no-preference)',
-    );
-    let observer: IntersectionObserver | undefined;
-
-    const observe = () => {
-      observer?.disconnect();
-      const cards = document.querySelectorAll<HTMLElement>('.motion-card');
-      cards.forEach((card) => card.classList.remove('is-active'));
-      if (
-        !touchMotion.matches ||
-        document.documentElement.dataset.alienxMotion === 'off'
-      )
-        return;
-      const margin = Math.round(window.innerHeight * 0.4);
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            entry.target.classList.toggle('is-active', entry.isIntersecting);
-          }
-        },
-        { rootMargin: `-${margin}px 0px -${margin}px 0px` },
-      );
-      cards.forEach((card) => observer?.observe(card));
-    };
-
-    observe();
-    touchMotion.addEventListener('change', observe);
-    document.addEventListener('alienx:motion-change', observe);
-    document.addEventListener('astro:page-load', observe);
-    document.addEventListener('astro:before-swap', () =>
-      observer?.disconnect(),
-    );
-    window.addEventListener('resize', observe);
-  }
-</script>
-
 <style>
   .motion-card {
     position: relative;
