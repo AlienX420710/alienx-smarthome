@@ -1,6 +1,6 @@
 # AlienX — current state
 
-Updated November 25, 2026. This file alone owns findings and dated release
+Updated December 18, 2026. This file alone owns findings and dated release
 evidence. AGENTS.md owns working rules, [architecture](ai-context.md) owns contracts,
 and [operations](release-runbook.md) owns procedures. Do not duplicate status.
 
@@ -9,6 +9,37 @@ release tied to the retired beta acceptance checklist. Versioned releases remain
 subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
+
+## December 18 dependency audit and footer repair — candidate
+
+Unchanged main `6fafd4f69566baa28b35babe789610824c36b256` failed the
+mandatory all-severity audit with eleven findings: ws (GHSA-37g9-w4hg-h9qr,
+high), minimatch (GHSA-3924-r96c-gp9w, low), semver (GHSA-rfgr-cjwv-66j6,
+moderate) and three css-what advisories published after #186 (moderate). Every
+open Dependabot PR (#182, #185, #187, #188, #189) failed Quality on this
+baseline. The consolidated candidate takes the latest same-major production and
+development pins, actions/setup-node v7.2.0 and a scoped `svgo` override to
+css-select 7.0.0 / css-what 8.1.0, the first patched line; svgo 4.1.0 still
+declares the vulnerable majors. A local svgo selector-inlining check passed on
+the overridden graph. It supersedes the ws/minimatch intent of #186.
+`@astrojs/cloudflare` 15 and TypeScript 7 are separate major-version reviews.
+Playwright stays at 1.65.2: with 1.66.1, the first PR-head Safari run
+([job 154882588124](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50219272641/job/154882588124))
+failed the WebKit contact keyboard test because `#name` was focused but
+reported a zero viewport ratio after invalid submission. The same test passed on
+main with 1.65.1 and on #189 with 1.65.2. Upgrading to 1.66 needs its own
+investigation of WebKit focus scrolling; the test was not weakened.
+
+The site-template footer rendered `© 2026AlienXSmartHome` and
+`Built with Astro·Deployed on Cloudflare` in production because compressed
+HTML removes newline whitespace between inline elements. Explicit spaces now
+render the intended text; the decorative separator is hidden from assistive
+technology. `src/components/AnimatedReasonCard.astro` remains absent from
+engineering-inventory.json and contains a behavioral script body, which the
+site-template kind forbids; it needs an explicit classification or shared-engine
+extraction decision. The Cleaning counterpart for the shared dependency change
+is pending; this session had no access to that repository. Exact-head CI,
+merge and production evidence are not yet recorded.
 
 ## November 25 homepage motion and Safari release — verified
 
