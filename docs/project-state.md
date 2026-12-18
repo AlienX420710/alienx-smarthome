@@ -10,7 +10,7 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 18 Cloudflare adapter 15 migration — candidate
+## December 18 Cloudflare adapter 15 migration — verified
 
 `@astrojs/cloudflare` 15.0.0 no longer reads `wrangler.json`, so Dependabot #191
 failed every check. The Worker now comes from a shared `cloudflare.config.ts` that
@@ -28,10 +28,26 @@ byte-identical and response headers (CSP, HSTS, framing, referrer and permission
 matched the previous build. `npm run check` passed and the responsive and
 accessibility suites passed 306/306 in Chromium. `worker-configuration.d.ts` stays
 hand-maintained with strict types and a new drift test, because `cf workers types`
-typed the rate-limit and assets bindings loosely. The first production `cf deploy`
-from Workers Builds is unproven until this merges. Paired with the Cleaning by
-Cassi migration; supersedes Dependabot #191. Exact-head CI, merge and production
-evidence are not yet recorded.
+typed the rate-limit and assets bindings loosely. Paired with the Cleaning by
+Cassi migration; supersedes Dependabot #191, which closed.
+
+[PR #198](https://github.com/AlienX420710/alienx-smarthome/pull/198) head
+`b8500d0bd7f64e2ea6d8f9a47e7ce43e47e1badf` passed all five exact-head checks
+and merged as `3921b54e662d2dba046b9c2b9d34a719a9c70fb5`. Its PR-branch Workers
+Build first failed because the dashboard non-production command still ran
+`npx wrangler versions upload`, which refuses cf Build Output; with owner approval
+that command is now `npx cf workers versions create --prebuilt`, and build
+`3278cbcc` then uploaded an unrouted version with the expected bindings. On main,
+Quality, Responsive, Accessibility and Lighthouse passed; Safari was cancelled
+twice without running because no macOS runner was acquired, then passed on the
+third attempt, after which Release Approval moved `alienx-ci-approved-main` to the
+merge SHA. The first production build (`43d8bc42`) failed closed before
+deploying: `git ls-remote` timed out while waiting for approval. Its single retry,
+build `85dd716c`, logged `CI approved main 3921b54…`, verified the deploy target
+and ran `cf deploy`, keeping both custom domains, both crons and the same
+bindings (version `84ed5fb1`). Production Smoke (re-run after the deploy) and
+Production Integrity passed; both hostnames serve `/api/release` revision
+`3921b54`.
 
 ## December 18 Playwright 1.66.0 test tooling — verified
 

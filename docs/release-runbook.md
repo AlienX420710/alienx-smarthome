@@ -179,8 +179,13 @@ release green.
 The Worker is defined by `cloudflare.config.ts` and the `worker` section of
 `engineering.config.json`; `wrangler.json` is retired and the deploy guard rejects
 it. Workers Builds settings stay unchanged (`npm run build`, then `npm run deploy`).
-The dashboard's non-production branch command, if enabled, may still call
-Wrangler; pull-request builds are not production evidence. To roll back, revert
+The dashboard's non-production branch command is
+`npx cf workers versions create --prebuilt`, which uploads an unrouted version;
+pull-request builds are not production evidence. If a production build fails
+closed before approval (gate timeout or a transient `git ls-remote` error), retry
+that exact build once after the approved ref names the same SHA. A Safari job
+cancelled because no macOS runner was acquired ran no tests; re-run it rather
+than treating it as a test result. To roll back, revert
 the change on `main` through a normal PR so the gated pipeline redeploys; a
 dashboard version rollback needs the same exact-revision evidence as any release.
 
