@@ -10,7 +10,7 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 18 Playwright 1.66.0 test tooling — candidate
+## December 18 Playwright 1.66.0 test tooling — verified
 
 `@playwright/test` moves from 1.65.2 to 1.66.0 (test-only; no runtime or
 production dependency changes). Dependabot #192 with exactly this lock change
@@ -21,8 +21,20 @@ dependency audit entry below). That job kept no trace for the test, and macOS
 WebKit is not available in the assistant container, so the 1.66.1 root cause is
 still unresolved: it may be a 1.66.1 WebKit regression or an intermittent
 focus-scroll failure. The test was not weakened. Paired with the identical
-Cleaning by Cassi change; supersedes Dependabot #192. Exact-head CI, merge and
-production evidence are not yet recorded.
+Cleaning by Cassi change; supersedes Dependabot #192, which was closed.
+
+[PR #196](https://github.com/AlienX420710/alienx-smarthome/pull/196) head
+`9b8018863874ece8e0bf4584eda0600bc45ea73a` matched the prepared-source receipt,
+passed all five exact-head checks including Safari / WebKit, and merged as
+`bbdbd1baa8e6b380c287a51d00d6915373d0adfd`, linked with
+[Cleaning #145](https://github.com/Cassileigh/cleaning-by-cassi/pull/145).
+Resulting-main Safari Compatibility also passed, all push checks passed and
+`alienx-ci-approved-main` pointed to that exact commit. Cloudflare Workers Build
+`2658e91b-57ff-48fc-94f7-babe37dd3126` succeeded, followed by
+[push Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50236077311)
+and [post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50236981381),
+both successful. Three cache-busted reads from each production hostname returned
+HTTP 200 and that exact revision. The 1.66.1 WebKit failure remains unresolved.
 
 ## December 18 mobile navigation edge fade — verified
 
