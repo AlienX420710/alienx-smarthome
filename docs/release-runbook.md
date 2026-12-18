@@ -141,7 +141,8 @@ Cloudflare Workers Builds remains the deployment executor. Keep the production
 branch `main`, the build command `npm run build`, and the production deploy command
 `npm run deploy`.
 
-The deploy command runs `scripts/verify-ci.mjs` before Wrangler. The verifier no
+The deploy command runs `scripts/verify-ci.mjs` and `scripts/verify-deploy-target.mjs`
+before `cf deploy --prebuilt` uploads the built Worker. The verifier no
 longer calls the GitHub REST API from Cloudflare and does not require a GitHub PAT.
 Instead, `.github/workflows/release-approval.yml` runs inside GitHub after any of
 the five required workflows completes. With GitHub's short-lived `GITHUB_TOKEN`,
@@ -172,8 +173,16 @@ stored in Cloudflare.
 
 After any gate change, inspect the GitHub Release Approval run and the Cloudflare
 build log. A successful release should show `CI approved main <sha>` immediately
-before Wrangler publishes. Do not weaken or bypass this gate to make a failed
+before `cf deploy` publishes. Do not weaken or bypass this gate to make a failed
 release green.
+
+The Worker is defined by `cloudflare.config.ts` and the `worker` section of
+`engineering.config.json`; `wrangler.json` is retired and the deploy guard rejects
+it. Workers Builds settings stay unchanged (`npm run build`, then `npm run deploy`).
+The dashboard's non-production branch command, if enabled, may still call
+Wrangler; pull-request builds are not production evidence. To roll back, revert
+the change on `main` through a normal PR so the gated pipeline redeploys; a
+dashboard version rollback needs the same exact-revision evidence as any release.
 
 - Production/release workflow failures are surfaced by the trusted
   `.github/workflows/operator-alert.yml` controller as GitHub issues. It validates

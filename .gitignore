@@ -193,6 +193,7 @@ dist
 
 ### Wrangler ###
 .wrangler/
+.cloudflare/
 .env*
 !.env.example
 .dev.vars*

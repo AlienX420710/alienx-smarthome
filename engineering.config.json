@@ -166,5 +166,15 @@
         "failure": "Resend delivery integration is not configured"
       }
     ]
+  },
+  "worker": {
+    "name": "alienx-smarthome",
+    "domains": ["alienxsmarthome.com", "www.alienxsmarthome.com"],
+    "rateLimiter": {
+      "binding": "INQUIRY_RATE_LIMITER",
+      "namespace": "2107100911",
+      "limit": 8,
+      "period": 60
+    }
   }
 }

@@ -2,6 +2,7 @@ node_modules
 dist
 .astro
 .wrangler
+.cloudflare
 worker-configuration.d.ts
 src/release.json
 package-lock.json

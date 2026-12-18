@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const productionWorker = JSON.parse(
@@ -12,6 +12,20 @@ export const forbiddenProductionArtifacts = [
   'scripts/recovery-drill.mjs',
   'wrangler.recovery-drill.json',
 ];
+
+// cf only reads cloudflare.config.ts; a leftover Wrangler file would be ignored
+// at deploy time and must not silently diverge from the deployed Worker.
+export const legacyWranglerConfigs = [
+  'wrangler.json',
+  'wrangler.jsonc',
+  'wrangler.toml',
+];
+
+export const sourceConfig = 'cloudflare.config.ts';
+
+// `cf deploy --prebuilt` uploads the default Worker from this build output.
+export const builtWorkerConfig =
+  '.cloudflare/output/v1/workers/default/worker.config.json';
 
 function readJson(path, label) {
   try {
@@ -38,70 +52,40 @@ export function verifyDeployTarget(root = process.cwd(), env = process.env) {
     }
   }
 
-  const sourceConfigPath = resolve(root, 'wrangler.json');
-  if (!existsSync(sourceConfigPath)) {
-    throw new Error('Production deployment requires wrangler.json');
+  for (const legacy of legacyWranglerConfigs) {
+    if (existsSync(resolve(root, legacy))) {
+      throw new Error(
+        `Production deployment blocked: ${legacy} is ignored by cf; keep Worker configuration in ${sourceConfig}`,
+      );
+    }
   }
 
-  const sourceConfig = readJson(sourceConfigPath, 'wrangler.json');
-  assertWorkerName(sourceConfig.name, 'wrangler.json');
+  if (!existsSync(resolve(root, sourceConfig))) {
+    throw new Error(`Production deployment requires ${sourceConfig}`);
+  }
 
   const overrideName = env.WRANGLER_CI_OVERRIDE_NAME;
   if (overrideName !== undefined) {
     assertWorkerName(overrideName, 'WRANGLER_CI_OVERRIDE_NAME');
   }
 
-  const redirectPath = resolve(root, '.wrangler/deploy/config.json');
-  if (!existsSync(redirectPath)) {
-    console.log(`Verified production deploy target: ${productionWorker}`);
-    return { worker: productionWorker, redirected: false };
-  }
-
-  const redirect = readJson(redirectPath, '.wrangler/deploy/config.json');
-  if (
-    !redirect ||
-    typeof redirect !== 'object' ||
-    Array.isArray(redirect) ||
-    typeof redirect.configPath !== 'string' ||
-    !redirect.configPath.trim()
-  ) {
+  const builtPath = resolve(root, builtWorkerConfig);
+  if (!existsSync(builtPath)) {
     throw new Error(
-      '.wrangler/deploy/config.json must contain a non-empty configPath',
+      `Production deployment requires the built Worker configuration ${builtWorkerConfig}; run the build first`,
     );
   }
 
-  const effectiveConfigPath = resolve(
-    dirname(redirectPath),
-    redirect.configPath,
-  );
-  const fromRoot = relative(root, effectiveConfigPath);
-  if (fromRoot.startsWith('..') || isAbsolute(fromRoot)) {
-    throw new Error(
-      `Redirected Wrangler configuration escapes the repository: ${effectiveConfigPath}`,
-    );
+  const built = readJson(builtPath, builtWorkerConfig);
+  if (!built || typeof built !== 'object' || Array.isArray(built)) {
+    throw new Error(`${builtWorkerConfig} must contain a configuration object`);
   }
-  if (!existsSync(effectiveConfigPath)) {
-    throw new Error(
-      `Redirected Wrangler configuration does not exist: ${effectiveConfigPath}`,
-    );
-  }
-
-  const effectiveConfig = readJson(
-    effectiveConfigPath,
-    'redirected Wrangler configuration',
-  );
-  if (Object.hasOwn(effectiveConfig, 'name')) {
-    assertWorkerName(effectiveConfig.name, 'redirected Wrangler configuration');
-  }
+  assertWorkerName(built.name, builtWorkerConfig);
 
   console.log(
-    `Verified production deploy target: ${productionWorker} via ${fromRoot}`,
+    `Verified production deploy target: ${productionWorker} via ${builtWorkerConfig}`,
   );
-  return {
-    worker: productionWorker,
-    redirected: true,
-    configPath: effectiveConfigPath,
-  };
+  return { worker: productionWorker, configPath: builtPath };
 }
 
 if (
