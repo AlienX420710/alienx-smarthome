@@ -24,14 +24,22 @@ function events() {
     },
   };
 }
-function fixture() {
+function fixture({ current = {}, geometry = {} } = {}) {
   const intersections = [],
     resizes = [],
     scrolls = [];
-  const current = {};
+  const attributes = new Map();
   const rail = {
+    ...events(),
+    scrollWidth: 100,
+    clientWidth: 100,
+    scrollLeft: 0,
+    ...geometry,
+    attributes,
     querySelector: () => current,
     scrollBy: (value) => scrolls.push(value),
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: (name) => attributes.delete(name),
   };
   const document = {
     ...events(),
@@ -81,7 +89,16 @@ function fixture() {
   });
   const run = () => vm.runInContext(source, context);
   run();
-  return { document, window, Element, intersections, resizes, scrolls, run };
+  return {
+    document,
+    window,
+    Element,
+    intersections,
+    resizes,
+    scrolls,
+    run,
+    rail,
+  };
 }
 const clipped = {
   intersectionRatio: 0.2,
@@ -146,4 +163,33 @@ test('command triggers preserve opener focus without scrolling and dispatch once
   f.document.dispatchEvent({ type: 'click', target });
   assert.equal(focused, 1);
   assert.equal(opened, 1);
+});
+
+test('navigation marks only the clipped rail edges and tracks manual scrolling', () => {
+  const fits = fixture();
+  assert.equal(fits.rail.attributes.has('data-overflow'), false);
+  const f = fixture({ geometry: { scrollWidth: 300, clientWidth: 100 } });
+  assert.equal(f.rail.attributes.get('data-overflow'), 'end');
+  f.rail.scrollLeft = 100;
+  f.rail.dispatchEvent({ type: 'scroll' });
+  assert.equal(f.rail.attributes.get('data-overflow'), 'start end');
+  f.rail.scrollLeft = 200;
+  f.rail.dispatchEvent({ type: 'scroll' });
+  assert.equal(f.rail.attributes.get('data-overflow'), 'start');
+  f.rail.clientWidth = 300;
+  f.rail.scrollLeft = 0;
+  f.resizes[0].callback();
+  assert.equal(f.rail.attributes.has('data-overflow'), false);
+});
+
+test('navigation edge tracking works without a current page and is removed on swap', () => {
+  const f = fixture({
+    current: null,
+    geometry: { scrollWidth: 300, clientWidth: 100 },
+  });
+  assert.equal(f.intersections[0].observed, 0);
+  assert.equal(f.rail.attributes.get('data-overflow'), 'end');
+  assert.equal(f.rail.count('scroll'), 1);
+  f.document.dispatchEvent({ type: 'astro:before-swap' });
+  assert.equal(f.rail.count('scroll'), 0);
 });

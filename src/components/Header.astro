@@ -114,6 +114,31 @@ import { SITE_TITLE } from '../consts';
   .internal-links {
     margin-left: auto;
   }
+  /* Fade only the rail edge that has more links; keyboard focus removes the hint. */
+  .internal-links[data-overflow] {
+    --rail-fade: 1.5rem;
+    -webkit-mask-image: var(--rail-mask);
+    mask-image: var(--rail-mask);
+  }
+  .internal-links[data-overflow='start'] {
+    --rail-mask: linear-gradient(to right, transparent, #000 var(--rail-fade));
+  }
+  .internal-links[data-overflow='end'] {
+    --rail-mask: linear-gradient(to left, transparent, #000 var(--rail-fade));
+  }
+  .internal-links[data-overflow='start end'] {
+    --rail-mask: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--rail-fade),
+      #000 calc(100% - var(--rail-fade)),
+      transparent
+    );
+  }
+  .internal-links:focus-within {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
   .external-links {
     margin-left: 0.5rem;
   }

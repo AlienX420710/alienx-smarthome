@@ -6,9 +6,21 @@
   const bind = () => {
     cleanup();
     const rail = document.querySelector('header .internal-links');
-    const current = rail?.querySelector('[aria-current="page"]');
-    if (!rail || !current) return;
+    if (!rail) return;
+    const current = rail.querySelector('[aria-current="page"]');
     let disposed = false;
+    // Expose clipped rail edges so site styles can hint at more links.
+    const edges = () => {
+      if (disposed) return;
+      const hidden = rail.scrollWidth - rail.clientWidth;
+      const tokens = [];
+      if (hidden > 1) {
+        if (rail.scrollLeft > 1) tokens.push('start');
+        if (rail.scrollLeft < hidden - 1) tokens.push('end');
+      }
+      if (tokens.length) rail.setAttribute('data-overflow', tokens.join(' '));
+      else rail.removeAttribute('data-overflow');
+    };
     // Reveal only after layout/lifecycle changes, never in response to scrolling.
     const observer = new IntersectionObserver(
       (entries) => {
@@ -24,22 +36,27 @@
             behavior: 'auto',
           });
         }
+        edges();
       },
       { root: rail, rootMargin: '0px -4px', threshold: 1 },
     );
     const reveal = () => {
       if (disposed) return;
+      edges();
+      if (!current) return;
       observer.disconnect();
       observer.observe(current);
     };
     const resize = new ResizeObserver(reveal);
     resize.observe(rail);
+    rail.addEventListener('scroll', edges, { passive: true });
     document.fonts.ready.then(reveal);
     document.fonts.addEventListener('loadingdone', reveal);
     cleanup = () => {
       disposed = true;
       observer.disconnect();
       resize.disconnect();
+      rail.removeEventListener('scroll', edges);
       document.fonts.removeEventListener('loadingdone', reveal);
     };
     reveal();

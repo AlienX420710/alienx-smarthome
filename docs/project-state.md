@@ -10,7 +10,19 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 18 reason-card engine extraction — candidate
+## December 18 mobile navigation edge fade — candidate
+
+On narrow screens the header rail auto-scrolls to the current page and clipped
+the first link with no cue (for example, `/contact/` at 390px showed `lome`).
+The shared `public/navigation.js` now marks the rail with `data-overflow`
+(`start`, `end` or `start end`) while links are hidden on those edges, and the
+header styles fade only those edges. The fade is removed while a rail link has
+keyboard focus, so focus outlines are never dimmed. Local Chromium checks at 320
+and 390px showed the expected tokens on home, contact and status, and focus
+removed the mask. The counterpart is Cleaning by Cassi's paired header change.
+Exact-head CI, merge and production evidence are not yet recorded.
+
+## December 18 reason-card engine extraction — verified
 
 The open classification gap for `src/components/AnimatedReasonCard.astro` is
 resolved in source. Its inline touch-motion script moved into the new shared
@@ -21,8 +33,20 @@ behavior-free `site-template`. Touch, reduced-motion, saved motion-off, resize,
 page-load and swap behavior is unchanged. The counterpart in Cleaning by Cassi
 adds the identical engine, test and peer-list entries without loading the engine
 on that site. `verify:peer` passed in both directions with complete inventories
-and no pending extraction. Exact-head CI, merge and production evidence are not
-yet recorded.
+and no pending extraction.
+
+[PR #194](https://github.com/AlienX420710/alienx-smarthome/pull/194) head
+`17966b40dbe6e543c34e8055eb4f6319aadc7759` passed all five exact-head checks
+and merged as `6e43de481fd2d93e0cb74fbf07c8d07d280cdcac`, linked with
+[Cleaning #143](https://github.com/Cassileigh/cleaning-by-cassi/pull/143). All
+resulting-main push checks passed and `alienx-ci-approved-main` pointed to that
+exact commit. Cloudflare Workers Build `eae4b955-88f2-4ad6-bfb0-390d8ef10a8e`
+succeeded, followed by
+[push Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50229230178)
+and [post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50230358600),
+both successful. Both production hostnames returned that exact revision and
+served `/viewport-activation.js`. This verifies deployment, not physical-device
+touch acceptance.
 
 ## December 18 dependency audit and footer repair — verified
 
