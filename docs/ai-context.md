@@ -176,7 +176,11 @@ The 05:00 Chicago schedule, fixed recipients and stable daily keys are unchanged
 `public/navigation.js` owns active-link rail visibility and optional
 `data-command-trigger` activation. It moves only the rail, reveals after font,
 resize and page lifecycle changes, and disconnects observers before Astro swaps.
-Re-executing the script does not duplicate handlers. Site markup and styles stay
+Re-executing the script does not duplicate handlers. It also sets `data-overflow` on the rail to `start`, `end` or
+`start end` while links are clipped on those edges, updating on rail scroll,
+resize, font and page lifecycle changes, and removes its scroll listener before
+swaps. Each site's header styles turn that into an edge fade and drop the fade
+while a rail link has keyboard focus. Site markup and styles stay
 separate; neither a command button nor an extra navigation item is added to a site.
 
 ## Shared viewport activation
