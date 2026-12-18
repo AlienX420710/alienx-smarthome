@@ -10,7 +10,21 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 18 mobile navigation edge fade — candidate
+## December 18 Playwright 1.66.0 test tooling — candidate
+
+`@playwright/test` moves from 1.65.2 to 1.66.0 (test-only; no runtime or
+production dependency changes). Dependabot #192 with exactly this lock change
+passed all five exact-head checks, including Safari / WebKit, on December 18.
+1.66.0 predates 1.66.1, whose single Safari run failed the contact keyboard test
+(`#name` focused with viewport ratio 0 after invalid submission; see the
+dependency audit entry below). That job kept no trace for the test, and macOS
+WebKit is not available in the assistant container, so the 1.66.1 root cause is
+still unresolved: it may be a 1.66.1 WebKit regression or an intermittent
+focus-scroll failure. The test was not weakened. Paired with the identical
+Cleaning by Cassi change; supersedes Dependabot #192. Exact-head CI, merge and
+production evidence are not yet recorded.
+
+## December 18 mobile navigation edge fade — verified
 
 On narrow screens the header rail auto-scrolls to the current page and clipped
 the first link with no cue (for example, `/contact/` at 390px showed `lome`).
@@ -20,7 +34,21 @@ header styles fade only those edges. The fade is removed while a rail link has
 keyboard focus, so focus outlines are never dimmed. Local Chromium checks at 320
 and 390px showed the expected tokens on home, contact and status, and focus
 removed the mask. The counterpart is Cleaning by Cassi's paired header change.
-Exact-head CI, merge and production evidence are not yet recorded.
+
+[PR #195](https://github.com/AlienX420710/alienx-smarthome/pull/195) head
+`d6536d22538afb296cc4fd8195aaf71ef008a821` matched the prepared-source receipt,
+passed all five exact-head checks and merged as
+`f9c9085894aecdf77286277cb353befb2c989f40`, linked with
+[Cleaning #144](https://github.com/Cassileigh/cleaning-by-cassi/pull/144). All
+resulting-main push checks passed and `alienx-ci-approved-main` pointed to that
+exact commit. Cloudflare Workers Build `45ab97d5-da9c-4b6a-a40a-aed6485be8a7`
+succeeded, followed by
+[push Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50232228529)
+and [post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50233218436),
+both successful. Three cache-busted reads from each production hostname returned
+HTTP 200 and that exact revision. Live Chromium at 390px showed `end` on home and
+`start` on contact with the matching mask. This verifies deployment, not
+physical-device acceptance.
 
 ## December 18 reason-card engine extraction — verified
 
