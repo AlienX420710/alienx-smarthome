@@ -417,6 +417,10 @@
       "kind": "site-asset",
       "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
     },
+    "src/images/jordan-family.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
     "src/layouts/PolicyLayout.astro": {
       "kind": "site-template",
       "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
