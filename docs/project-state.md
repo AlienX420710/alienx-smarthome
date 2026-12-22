@@ -10,7 +10,7 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 22 Cloudflare Web Analytics CSP allowance — candidate
+## December 22 Cloudflare Web Analytics CSP allowance — verified
 
 Owner decision (December 22): allow Cloudflare Web Analytics on both sites rather
 than disable it. Cloudflare's edge injects its beacon from
@@ -20,7 +20,19 @@ and `scripts/integrity-contract.mjs` now allow and require exactly that host; th
 beacon reports to the same origin's `/cdn-cgi/rum` under the existing
 `connect-src 'self'`, so no other directive changed. A local Chromium run with the
 injected tag added loaded the beacon with its integrity hash and no CSP violation.
-Production evidence is pending.
+
+[PR #206](https://github.com/AlienX420710/alienx-smarthome/pull/206) head
+`eb67fcd78bb9866262ac781e5704e543f952a673` passed all five exact-head checks
+(Safari after one re-run: the first attempt got no macOS runner and ran no steps)
+and merged as `b835eab2545f67e4027eeebe79e475a534b7703b`, linked with
+[Cleaning by Cassi #159](https://github.com/Cassileigh/cleaning-by-cassi/pull/159).
+All five resulting-main push workflows passed, `alienx-ci-approved-main` named that
+SHA, Workers Build succeeded, and [Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51060802434)
+and [post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51062179317)
+passed. Both production hostnames returned that exact revision. Live Chromium on
+both hostnames loaded the edge-injected beacon (200) and its report to
+`/cdn-cgi/rum` was accepted (204), with no CSP violation logged. This resolves the
+beacon block recorded in the holiday hero cube entry below.
 
 ## December 22 holiday hero cube — verified
 
