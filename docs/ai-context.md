@@ -131,6 +131,15 @@ Reduced-motion or disabled site motion leaves the static, timed dialog available
 The About page uses a linked story index leading to its chapter summaries and a
 separate `/about/home-assistant/` article. The tracked Home Assistant SVG is the
 article's cover artwork and appears on its story-index card.
+The story closes with Cleaning By Cassi (external link), then AlienX Orders.
+`/orders/` presents AlienX Orders, the separate private ordering system in
+`AlienX420710/alienx-orders`; AlienX Breakfast Burritos is the business it runs.
+The homepage's first project card opens it. The page is static content only: it
+links out to `https://orders.alienxsmarthome.com/` for sign-in and shares no
+account, data or code with it. The footer carries the same sign-in link. Its
+screenshots in `src/images/` come from the real app on a throwaway local database
+with invented names and orders; never replace them with production captures, and
+never name the customers' workplace.
 The Konami command and Up Up Down Down Left Right Left Right B A keyboard sequence
 toggle a retro presentation for the current tab, with a short origin-story
 dialog and internal links. The preference survives page navigation in that tab;

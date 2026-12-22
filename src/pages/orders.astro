@@ -1,0 +1,265 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+import builderShot from '../images/alienx-orders-builder.webp';
+import kitchenShot from '../images/alienx-orders-kitchen.webp';
+import ordersShot from '../images/alienx-orders-orders.webp';
+
+const signIn = 'https://orders.alienxsmarthome.com/';
+const shots = [
+  {
+    image: builderShot,
+    alt: 'Burrito builder on a phone: a tortilla topped with eggs, buffalo chicken and sriracha, a $6.00 price, and buttons for fillings, meat and sauce.',
+    title: 'Customers build it',
+    text: 'The burrito on screen and its price change with every tap. A saved usual order fills in on its own next time.',
+  },
+  {
+    image: kitchenShot,
+    alt: 'Kitchen board on a phone: 5 of 5 burritos and 4 of 4 drinks to make across 5 orders, with a count for each build.',
+    title: 'The kitchen sees one list',
+    text: 'Matching builds are added together, with what is still left to make and a prep count for every ingredient.',
+  },
+  {
+    image: ordersShot,
+    alt: 'Order list on a phone: three sample orders, each with Mark made and Mark delivered buttons.',
+    title: 'One tap moves an order',
+    text: 'Marking an order made or delivered updates the customer, who can get a notification on their phone.',
+  },
+];
+const parts = [
+  {
+    title: 'Sign-in without the hassle',
+    text: 'Passkeys, a password or an emailed code. Anyone who can open the kitchen also needs a passkey or an authenticator app.',
+  },
+  {
+    title: 'Limits the server enforces',
+    text: 'Cutoff times, drop-off times and per-person limits are checked on the server, not only in the form.',
+  },
+  {
+    title: 'Rewards that count themselves',
+    text: 'A punch card and a birthday freebie apply to the right order without anyone keeping track.',
+  },
+  {
+    title: 'Connected to Home Assistant',
+    text: 'Kitchen totals appear in the smart home, and an automation can mark a drop-off made when the driver leaves and delivered on arrival.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={`AlienX Orders — ${SITE_TITLE}`}
+      description="AlienX Orders is a private ordering system designed, built and run by AlienX: a live burrito builder, a kitchen board, phone notifications and Home Assistant."
+    />
+  </head>
+  <body>
+    <Header />
+    <main id="main-content" tabindex="-1">
+      <section class="intro">
+        <p class="eyebrow">REAL BUILD // IN USE NOW</p>
+        <h1>AlienX Orders</h1>
+        <p class="lede">
+          A private ordering system, designed, built and run by AlienX. It takes
+          the order, runs the kitchen and tells people when their food is here.
+          Today it runs AlienX Breakfast Burritos.
+        </p>
+        <div class="actions">
+          <a tabindex="0" class="action action--primary" href="/contact">
+            Start a project
+          </a>
+          <a tabindex="0" class="action" href={signIn}>
+            Sign in to order <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="note">
+          Ordering is invite-only. Already have an account? Sign in as usual.
+        </p>
+      </section>
+
+      <section aria-labelledby="flow-title">
+        <h2 id="flow-title">From craving to drop-off</h2>
+        <ul class="shots">
+          {shots.map((shot, index) => (
+            <li>
+              <img
+                src={shot.image.src}
+                width={shot.image.width}
+                height={shot.image.height}
+                alt={shot.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <h3>{shot.title}</h3>
+              <p>{shot.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="note">
+          Screens from the real app, with made-up names and orders.
+        </p>
+      </section>
+
+      <section aria-labelledby="parts-title">
+        <h2 id="parts-title">What is behind it</h2>
+        <ul class="parts">
+          {parts.map((part) => (
+            <li>
+              <h3>{part.title}</h3>
+              <p>{part.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-title">
+        <h2 id="closing-title">Need a system like this?</h2>
+        <p>
+          Bookings, orders, checklists, pickups: if it runs on texts and memory
+          today, it can run on something built for it.
+        </p>
+        <a tabindex="0" class="action action--primary" href="/contact">
+          Tell AlienX what you need
+        </a>
+      </section>
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main {
+    width: min(1100px, calc(100% - 32px));
+    max-width: none;
+    padding: 4rem 0 6rem;
+  }
+  section {
+    padding-bottom: 4.5rem;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--page-heading);
+  }
+  h1 {
+    margin: 0.5rem 0 1.25rem;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  h2 {
+    margin: 0 0 2rem;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+  p {
+    margin: 0;
+    color: var(--page-muted);
+    line-height: 1.65;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+  .lede {
+    max-width: 44rem;
+    font-size: 1.25rem;
+  }
+  .note {
+    margin-top: 1.25rem;
+    font-size: 0.95rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 48px;
+    padding: 0 1.25rem;
+    border: 1px solid var(--page-muted);
+    border-radius: 12px;
+    color: var(--page-heading);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .action--primary {
+    border-color: #39ff5a;
+    background: #39ff5a;
+    color: #061008;
+  }
+  .action:hover {
+    border-color: var(--page-heading);
+  }
+  .action:focus-visible {
+    outline: 2px solid var(--page-heading);
+    outline-offset: 3px;
+  }
+  .shots,
+  .parts {
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .shots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--page-border);
+    border-radius: 28px;
+  }
+  .parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .parts li {
+    padding: 1.5rem;
+    border: 1px solid var(--page-border);
+    border-radius: 20px;
+  }
+  .closing {
+    padding-bottom: 0;
+  }
+  .closing h2 {
+    margin-bottom: 1rem;
+  }
+  .closing p {
+    max-width: 40rem;
+    margin-bottom: 1.75rem;
+  }
+  @media (max-width: 760px) {
+    main {
+      padding-top: 2.5rem;
+    }
+    .shots,
+    .parts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .shots {
+      gap: 3rem;
+    }
+    .shots li {
+      width: min(100%, 360px);
+      margin-inline: auto;
+    }
+  }
+</style>

@@ -405,6 +405,18 @@
       "kind": "site-asset",
       "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
     },
+    "src/images/alienx-orders-builder.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/alienx-orders-kitchen.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/alienx-orders-orders.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
     "src/layouts/PolicyLayout.astro": {
       "kind": "site-template",
       "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
@@ -462,6 +474,10 @@
     "src/pages/index.astro": {
       "kind": "site-template",
       "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
+    },
+    "src/pages/orders.astro": {
+      "kind": "site-template",
+      "reason": "AlienX Orders project page: local content, screenshots, metadata and styles."
     },
     "src/pages/privacy.astro": {
       "kind": "site-template",

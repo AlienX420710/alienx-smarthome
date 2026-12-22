@@ -10,6 +10,16 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 22 AlienX Orders showcase — candidate
+
+Owner decision (December 22): the ordering system is named AlienX Orders, and
+AlienX Breakfast Burritos is the business it runs. The homepage gains an AlienX
+Orders project card, `/orders/` shows how the system works, and the page and the
+footer link to its separate sign-in. The About story gains two closing chapters,
+Cleaning By Cassi and then AlienX Orders. The screenshots were taken from the real app
+on a throwaway local database with invented names and orders. This is site content,
+so Cleaning by Cassi needs no matching change. Production evidence is pending.
+
 ## December 22 Cloudflare Web Analytics CSP allowance — verified
 
 Owner decision (December 22): allow Cloudflare Web Analytics on both sites rather
