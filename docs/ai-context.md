@@ -147,7 +147,7 @@ running the command again turns it off. Both dialogs keep keyboard focus inside
 their controls and respect reduced-motion preferences.
 
 The About page opens with the owner's personal story (first name only, the owner's
-family photo with metadata removed, no health, surname, workplace or location
+family photo with metadata removed, no health, child's name, surname, workplace or location
 details), then the chapter index and technical timeline, then a closing contact link.
 
 The image script decodes raster assets before build, with operation caching disabled
