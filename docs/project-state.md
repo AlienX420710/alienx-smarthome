@@ -10,7 +10,7 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 22 holiday hero cube — candidate
+## December 22 holiday hero cube — verified
 
 Owner request: bring the [3D cube with snowflakes](https://hcodes.github.io/snowflakes/examples/3d_cube.html)
 concept to the homepage as a showcase, with holiday themes. The hero panel centre
@@ -27,7 +27,22 @@ interaction test that failed when the motion-off rule was removed. WebKit was no
 run locally. The first exact-head Safari run failed that test: right after a live
 motion-off change, WebKit still reported a particle's pre-change `top`, though its
 animation had already stopped. The test now waits for the settled state, keeping
-the same assertions. Production evidence is pending.
+the same assertions.
+
+[PR #204](https://github.com/AlienX420710/alienx-smarthome/pull/204) head
+`d9bb65a55f68e3a4bd8b6a028afd07e0b97ea561` passed all five exact-head checks
+and merged as `663d9870b0d07faae9301c14c5aea586dba771b3`, linked with
+[Cleaning by Cassi #156](https://github.com/Cassileigh/cleaning-by-cassi/pull/156).
+All five resulting-main push workflows passed, `alienx-ci-approved-main` named that
+SHA, Workers Build succeeded, and [Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50969155697)
+and [post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/50970048774)
+passed. Both production hostnames returned that exact revision. Live Chromium
+showed all six faces with the `snow` theme and 48 particles. It also logged one
+pre-existing CSP block: Cloudflare injects its Web Analytics beacon
+(`static.cloudflareinsights.com`) at the edge for browser requests on both sites,
+and `script-src` blocks it, so that beacon likely records nothing. It is not in
+either repository; whether to disable the injection or allow it is an owner
+decision. This verifies deployment, not physical-device acceptance.
 
 ## December 18 HSTS preload and TypeScript 7 type check — verified
 
