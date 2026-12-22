@@ -103,6 +103,7 @@
     "/turnstile-engine.js",
     "/navigation.js",
     "/viewport-activation.js",
+    "/particle-field.js",
     "/site-preferences.js",
     "/favicon.svg",
     "/robots.txt",

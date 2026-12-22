@@ -184,6 +184,10 @@
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
+    "public/particle-field.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
     "public/robots.txt": {
       "kind": "site-asset",
       "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
@@ -620,6 +624,10 @@
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
     "tests/navigation-link.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "tests/particle-field.test.mjs": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },

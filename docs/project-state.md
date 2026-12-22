@@ -10,6 +10,22 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 22 holiday hero cube — candidate
+
+Owner request: bring the [3D cube with snowflakes](https://hcodes.github.io/snowflakes/examples/3d_cube.html)
+concept to the homepage as a showcase, with holiday themes. The hero panel centre
+(formerly two spinning rings and an X) is now a CSS 3D cube whose faces hold
+falling particles chosen by date in US Central time (snow, New Year confetti,
+hearts, shamrocks, Fourth of July stars, Halloween, Thanksgiving leaves; brand
+sparks otherwise). The demo's library injects styles, which the site's
+`style-src 'self'` would block, so the behavior is a new shared
+`public/particle-field.js` engine with `tests/particle-field.test.mjs`, added
+byte-identical to Cleaning by Cassi without loading it there. Reduced motion and
+a saved motion-off keep the cube and particles still and visible. Locally: unit
+tests, 249 responsive and 58 accessibility Chromium tests passed, with a new
+interaction test that failed when the motion-off rule was removed. WebKit was not
+run locally. Production evidence is pending.
+
 ## December 18 HSTS preload and TypeScript 7 type check — verified
 
 Both owner-approved. Both zones already sent `max-age=31536000; includeSubDomains;
