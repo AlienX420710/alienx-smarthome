@@ -21,6 +21,73 @@ test('Why AlienX cards link to real sections and respect reduced motion', async 
   await expect(page).toHaveURL(/\/#outcomes-title$/);
 });
 
+test('hero cube fills every face with the holiday’s particles and holds still on request', async ({
+  page,
+}) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  // December 22 in Chicago: snow. February 10: hearts. June 1: brand sparks.
+  await page.clock.setFixedTime(new Date('2026-12-22T18:00:00Z'));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(base);
+  const faces = page.locator('.cube__face');
+  const particles = page.locator('.cube__particle');
+  await expect(faces).toHaveCount(6);
+  await expect(particles).toHaveCount(48);
+  expect(
+    await faces.evaluateAll((all) => all.map((f) => f.dataset.particleTheme)),
+  ).toEqual(Array(6).fill('snow'));
+  expect(
+    await particles.first().evaluate((p) => getComputedStyle(p).animationName),
+  ).toBe('particle-fall');
+  expect(
+    await page
+      .locator('.cube__spin')
+      .evaluate((c) => getComputedStyle(c).animationName),
+  ).toBe('cube-turn');
+  await expect(page.locator('.system-core')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
+  for (const [iso, theme] of [
+    ['2027-02-10T18:00:00Z', 'hearts'],
+    ['2027-06-01T18:00:00Z', 'sparks'],
+  ]) {
+    await page.clock.setFixedTime(new Date(iso));
+    await page.reload();
+    await expect(faces.first()).toHaveAttribute('data-particle-theme', theme);
+  }
+  // Reduced motion, or motion off in the site's settings: nothing moves, and
+  // the particles stay visible at their resting spots.
+  // WebKit can report the previous position until its next style update after
+  // a live preference change, so wait for the settled state.
+  const still = () =>
+    expect
+      .poll(() =>
+        page.evaluate(() => {
+          const particle = getComputedStyle(
+            document.querySelector('.cube__particle'),
+          );
+          const spin = getComputedStyle(document.querySelector('.cube__spin'));
+          return {
+            particle: particle.animationName,
+            spin: spin.animationName,
+            onFace: parseFloat(particle.top) >= 0,
+          };
+        }),
+      )
+      .toEqual({ particle: 'none', spin: 'none', onFace: true });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await still();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() =>
+    document.documentElement.setAttribute('data-alienx-motion', 'off'),
+  );
+  await still();
+  expect(errors).toEqual([]);
+});
+
 test('Why AlienX cards activate while scrolling on touch screens', async ({
   browser,
 }) => {

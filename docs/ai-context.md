@@ -27,6 +27,16 @@ Workers remain the stack. This is a technology showcase, not a home-control syst
   card itself carries no script. OS and saved reduced-motion
   preferences keep the cards usable without animation, including after Astro
   page swaps; each link has a real destination.
+- The homepage hero panel centre is a decorative, `aria-hidden` rotating 3D
+  cube (CSS only) whose six faces hold falling particles. The page owns the
+  cube, its styles and the SVG particle symbols, and configures the shared
+  `public/particle-field.js` engine with a dated theme list in US Central time:
+  snow December 1–31, New Year confetti January 1–2, hearts February 7–14,
+  shamrocks March 10–17, red, white and blue stars June 28–July 4, bats and
+  pumpkins October 17–31, leaves for the 6 days up to Thanksgiving (4th
+  Thursday of November), brand sparks otherwise. OS reduced motion (unless the
+  saved motion value is `on`) and a saved `off` stop the cube at an angle and
+  rest each particle at its own spot, still visible.
 - src/styles/site-canvas.css owns the opaque root canvas on every page; global.css
   supplies the theme palette. Branded error pages keep their terminal treatment.
   src/styles/page-themes.css
@@ -225,6 +235,21 @@ the viewport centre on touch devices that allow motion. The including page passe
 elements inactive. It re-evaluates on media, preference, resize and Astro page
 loads, disconnects before swaps and binds once per selector. A site that does not
 include it is unaffected.
+
+## Shared particle field
+
+`public/particle-field.js` fills containers with decorative particles. The
+including page passes `data-particles` JSON: container selector, particle class,
+particles per container (1–40), time zone, size and duration ranges, a theme list
+and a fallback theme. Each theme names SVG symbol ids already in the page and hex
+colors, and is either a fixed `MM-DD` range (which may wrap the new year) or the
+`daysBefore` days up to the `n`th weekday of a month. The first matching theme
+wins. Names, symbols and colors are validated; anything else stops the engine.
+Each particle is an `aria-hidden` span with an SVG `<use>` and CSS variables
+(`--particle-x`, `-y`, `-size`, `-duration`, `-delay`, `-drift`, `-spin`,
+`-color`); the page's CSS animates it and handles motion preferences. Containers
+are marked with `data-particle-theme`, filled once, and new ones are filled on
+Astro page loads. A site that does not include it is unaffected.
 
 ## Shared application primitives
 

@@ -54,6 +54,8 @@ const files = [
   'tests/navigation-engine.spec.cjs',
   'public/viewport-activation.js',
   'tests/viewport-activation.test.mjs',
+  'public/particle-field.js',
+  'tests/particle-field.test.mjs',
   'scripts/webkit-diagnostics.cjs',
   'tests/webkit-diagnostics.test.cjs',
   '.github/workflows/browser-diagnostics.yml',

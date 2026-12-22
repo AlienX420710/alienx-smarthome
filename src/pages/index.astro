@@ -85,6 +85,74 @@ const projects = [
       'The deployed revision has to match the revision that passed the release gates.',
   },
 ];
+
+// Decorative particles inside the hero cube, themed by holiday (US Central
+// dates); brand sparks the rest of the year. public/particle-field.js picks
+// the theme and places them; the artwork is the SVG symbols in the hero.
+const particleField = {
+  selector: '.cube__face',
+  particleClass: 'cube__particle',
+  perContainer: 8,
+  timeZone: 'America/Chicago',
+  size: [8, 17],
+  duration: [5, 10],
+  themes: [
+    {
+      name: 'snow',
+      symbols: ['p-flake', 'p-dot'],
+      colors: ['#ffffff', '#dbeafe', '#bfdbfe'],
+      from: '12-01',
+      to: '12-31',
+    },
+    {
+      name: 'new-year',
+      symbols: ['p-confetti', 'p-spark'],
+      colors: ['#ffd700', '#39ff5a', '#f472b6', '#7dd3fc'],
+      from: '01-01',
+      to: '01-02',
+    },
+    {
+      name: 'hearts',
+      symbols: ['p-heart'],
+      colors: ['#f472b6', '#fb7185', '#ffffff'],
+      from: '02-07',
+      to: '02-14',
+    },
+    {
+      name: 'shamrocks',
+      symbols: ['p-shamrock'],
+      colors: ['#39ff5a', '#22c55e', '#86efac'],
+      from: '03-10',
+      to: '03-17',
+    },
+    {
+      name: 'stars',
+      symbols: ['p-star'],
+      colors: ['#ef4444', '#ffffff', '#60a5fa'],
+      from: '06-28',
+      to: '07-04',
+    },
+    {
+      name: 'spooky',
+      symbols: ['p-bat', 'p-pumpkin'],
+      colors: ['#f97316', '#c084fc', '#fdba74'],
+      from: '10-17',
+      to: '10-31',
+    },
+    {
+      name: 'harvest',
+      symbols: ['p-leaf'],
+      colors: ['#f97316', '#eab308', '#d97706'],
+      nth: { month: 11, weekday: 4, n: 4 },
+      daysBefore: 6,
+    },
+  ],
+  fallback: {
+    name: 'sparks',
+    symbols: ['p-spark', 'p-dot'],
+    colors: ['#39ff5a', '#9affaa', '#7dd3fc'],
+  },
+};
 ---
 
 <!doctype html>
@@ -134,10 +202,137 @@ const projects = [
             </div>
 
             <div class="system-core" aria-hidden="true">
-              <div class="core-ring core-ring--outer"></div>
-              <div class="core-ring core-ring--inner"></div>
-              <div class="core-center">X</div>
+              <div class="cube">
+                <div class="cube__spin">
+                  <div class="cube__face cube__face--front">
+                    <svg class="cube__mark" focusable="false">
+                      <use href="#p-mark"></use>
+                    </svg>
+                  </div>
+                  <div class="cube__face cube__face--back">
+                    <svg class="cube__mark" focusable="false">
+                      <use href="#p-mark"></use>
+                    </svg>
+                  </div>
+                  <div class="cube__face cube__face--left"></div>
+                  <div class="cube__face cube__face--right"></div>
+                  <div class="cube__face cube__face--top"></div>
+                  <div class="cube__face cube__face--bottom"></div>
+                </div>
+              </div>
+              <svg
+                class="particle-symbols"
+                width="0"
+                height="0"
+                focusable="false"
+              >
+                <symbol id="p-mark" viewBox="0 0 24 24">
+                  <path
+                    d="M5 5l14 14M19 5L5 19"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                  ></path>
+                </symbol>
+                <symbol id="p-flake" viewBox="0 0 24 24">
+                  <path
+                    d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.4l3.6-.7-1.3-3.4M20.4 13.6l-3.6.7 1.3 3.4M3.6 13.6l3.6.7-1.3 3.4M20.4 10.4l-3.6-.7 1.3-3.4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </symbol>
+                <symbol id="p-dot" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="6" fill="currentColor"></circle>
+                </symbol>
+                <symbol id="p-spark" viewBox="0 0 24 24">
+                  <path
+                    d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"
+                    fill="currentColor"
+                  ></path>
+                </symbol>
+                <symbol id="p-confetti" viewBox="0 0 24 24">
+                  <rect
+                    x="8"
+                    y="3"
+                    width="8"
+                    height="18"
+                    rx="2"
+                    fill="currentColor"
+                  ></rect>
+                </symbol>
+                <symbol id="p-heart" viewBox="0 0 24 24">
+                  <path
+                    d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.2 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.8 3.5 4.3 7.2C19.5 16.4 12 21 12 21z"
+                    fill="currentColor"
+                  ></path>
+                </symbol>
+                <symbol id="p-shamrock" viewBox="0 0 24 24">
+                  <circle cx="12" cy="6.8" r="4.3" fill="currentColor"></circle>
+                  <circle
+                    cx="6.8"
+                    cy="12.4"
+                    r="4.3"
+                    fill="currentColor"
+                  ></circle>
+                  <circle
+                    cx="17.2"
+                    cy="12.4"
+                    r="4.3"
+                    fill="currentColor"
+                  ></circle>
+                  <path
+                    d="M12 12.5c0 4 1 7 3 9.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  ></path>
+                </symbol>
+                <symbol id="p-star" viewBox="0 0 24 24">
+                  <path
+                    d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"
+                    fill="currentColor"
+                  ></path>
+                </symbol>
+                <symbol id="p-bat" viewBox="0 0 24 24">
+                  <path
+                    d="M12 9c.9 0 1.5-1.3 1.9-2.4.5 1.4 1.2 2.3 2.3 2.3 1.9 0 3.6-1.3 5.8-1.3-1.2 1.4-1.6 3-1.3 4.7-1.4-.8-3-.6-4.2.5-1.1-1-2.2-.5-2.9.5-.6.8-1 1.9-1.6 2.7-.6-.8-1-1.9-1.6-2.7-.7-1-1.8-1.5-2.9-.5-1.2-1.1-2.8-1.3-4.2-.5.3-1.7-.1-3.3-1.3-4.7 2.2 0 3.9 1.3 5.8 1.3 1.1 0 1.8-.9 2.3-2.3.4 1.1 1 2.4 1.9 2.4z"
+                    fill="currentColor"
+                  ></path>
+                </symbol>
+                <symbol id="p-pumpkin" viewBox="0 0 24 24">
+                  <ellipse
+                    cx="12"
+                    cy="14.5"
+                    rx="9"
+                    ry="7"
+                    fill="currentColor"
+                  ></ellipse>
+                  <path
+                    d="M12 7.5c0-2 1-3.6 3-4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  ></path>
+                </symbol>
+                <symbol id="p-leaf" viewBox="0 0 24 24">
+                  <path
+                    d="M20 3C9.5 3 4 8.5 4 15c0 1.9.5 3.6 1.4 5L3.5 22l1.3 1 1.9-1.9C8 21.7 9.4 22 11 22c6 0 9-6.2 9-19z"
+                    fill="currentColor"
+                  ></path>
+                </symbol>
+              </svg>
             </div>
+            <script
+              is:inline
+              src="/particle-field.js"
+              data-particles={JSON.stringify(particleField)}
+            ></script>
 
             <dl class="system-readout">
               <div>
@@ -626,42 +821,105 @@ const projects = [
     margin: 3.2rem auto 2.25rem;
   }
 
-  .core-ring {
+  .system-core {
+    perspective: 760px;
+  }
+
+  /* The hero cube: a slow wobble (outer) around a steady turn (inner). */
+  .cube {
+    --cube: 128px;
+    width: var(--cube);
+    height: var(--cube);
+    transform-style: preserve-3d;
+    animation: cube-wobble 9s ease-in-out infinite alternate;
+  }
+
+  .cube__spin {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: cube-turn 22s linear infinite;
+  }
+
+  .cube__face {
+    --tint: 57, 255, 90;
     position: absolute;
     inset: 0;
-    border: 1px solid rgba(57, 255, 90, 0.38);
-    border-radius: 50%;
-  }
-
-  .core-ring--outer {
-    border-top-color: rgba(57, 255, 90, 0.85);
-    border-right-color: transparent;
-    animation: spin 18s linear infinite;
-  }
-
-  .core-ring--inner {
-    inset: 28px;
-    border-bottom-color: rgba(154, 255, 170, 0.85);
-    border-left-color: transparent;
-    animation: spin-reverse 12s linear infinite;
-  }
-
-  .core-center {
-    width: 88px;
-    height: 88px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(57, 255, 90, 0.55);
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      rgba(57, 255, 90, 0.22),
-      rgba(5, 7, 12, 0.8)
+    overflow: hidden;
+    border: 1px solid rgba(var(--tint), 0.6);
+    background: linear-gradient(
+      150deg,
+      rgba(var(--tint), 0.22),
+      rgba(5, 7, 12, 0.82) 70%
     );
-    box-shadow: 0 0 60px rgba(57, 255, 90, 0.2);
-    color: #effff2;
-    font-size: 2rem;
-    font-weight: 700;
+    box-shadow:
+      inset 0 0 26px rgba(var(--tint), 0.2),
+      0 0 18px rgba(var(--tint), 0.12);
+  }
+
+  .cube__face--front {
+    transform: translateZ(calc(var(--cube) / 2));
+  }
+
+  .cube__face--back {
+    --tint: 125, 211, 252;
+    transform: rotateY(180deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .cube__face--left {
+    --tint: 192, 132, 252;
+    transform: rotateY(-90deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .cube__face--right {
+    --tint: 45, 212, 191;
+    transform: rotateY(90deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .cube__face--top {
+    --tint: 154, 255, 170;
+    transform: rotateX(90deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .cube__face--bottom {
+    --tint: 96, 165, 250;
+    transform: rotateX(-90deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .cube__mark {
+    position: absolute;
+    inset: 30%;
+    width: 40%;
+    height: 40%;
+    color: rgba(239, 255, 242, 0.9);
+    filter: drop-shadow(0 0 8px rgba(var(--tint), 0.7));
+  }
+
+  .particle-symbols {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* Particles are added by particle-field.js, outside Astro's scoping. */
+  .cube__face :global(.cube__particle) {
+    position: absolute;
+    top: -14%;
+    left: var(--particle-x);
+    width: var(--particle-size);
+    height: var(--particle-size);
+    color: var(--particle-color);
+    animation: particle-fall var(--particle-duration) linear
+      var(--particle-delay) infinite;
+    pointer-events: none;
+  }
+
+  .cube__face :global(.cube__particle svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .system-readout {
@@ -941,15 +1199,32 @@ const projects = [
     margin: 0 auto 2rem;
   }
 
-  @keyframes spin {
+  @keyframes cube-wobble {
+    from {
+      transform: rotateX(-26deg) rotateZ(-4deg);
+    }
     to {
-      transform: rotate(360deg);
+      transform: rotateX(-10deg) rotateZ(4deg);
     }
   }
 
-  @keyframes spin-reverse {
+  @keyframes cube-turn {
+    from {
+      transform: rotateY(0deg);
+    }
     to {
-      transform: rotate(-360deg);
+      transform: rotateY(360deg);
+    }
+  }
+
+  @keyframes particle-fall {
+    to {
+      transform: translate3d(
+          var(--particle-drift),
+          calc(var(--cube, 128px) * 1.3),
+          0
+        )
+        rotate(var(--particle-spin));
     }
   }
 
@@ -1016,9 +1291,8 @@ const projects = [
       margin-block: 2.4rem 1.8rem;
     }
 
-    .core-center {
-      width: 72px;
-      height: 72px;
+    .cube {
+      --cube: 108px;
     }
 
     .panel-topline {
@@ -1047,8 +1321,62 @@ const projects = [
     }
   }
 
+  /* Still, not hidden: the cube rests at an angle and each particle at its
+     own resting spot. */
+  :global(html[data-alienx-motion='off']) .cube {
+    animation: none;
+    transform: rotateX(-18deg);
+  }
+
+  :global(html[data-alienx-motion='off']) .cube__spin {
+    animation: none;
+    transform: rotateY(-35deg);
+  }
+
+  :global(html[data-alienx-motion='off']) .cube__face :global(.cube__particle) {
+    top: var(--particle-y);
+    animation: none;
+    transform: rotate(var(--particle-spin));
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .core-ring,
+    :global(html:not([data-alienx-motion='on'])) .cube {
+      animation: none;
+      transform: rotateX(-18deg);
+    }
+
+    :global(html:not([data-alienx-motion='on'])) .cube__spin {
+      animation: none;
+      transform: rotateY(-35deg);
+    }
+
+    :global(html:not([data-alienx-motion='on']))
+      .cube__face
+      :global(.cube__particle) {
+      top: var(--particle-y);
+      animation: none;
+      transform: rotate(var(--particle-spin));
+    }
+
+    /* Motion turned on in the site's settings outlasts the global
+       reduced-motion rule for the cube. */
+    :global(html[data-alienx-motion='on']) .cube {
+      animation-duration: 9s !important;
+      animation-iteration-count: infinite !important;
+    }
+
+    :global(html[data-alienx-motion='on']) .cube__spin {
+      animation-duration: 22s !important;
+      animation-iteration-count: infinite !important;
+    }
+
+    :global(html[data-alienx-motion='on'])
+      .cube__face
+      :global(.cube__particle) {
+      animation-duration: var(--particle-duration) !important;
+      animation-iteration-count: infinite !important;
+    }
+
     .orb {
       animation: none;
     }
@@ -1097,16 +1425,6 @@ const projects = [
 
     :global(html:where(:not([data-alienx-theme]))) .status {
       color: #52617d;
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .core-center {
-      background: radial-gradient(
-        circle,
-        rgba(22, 163, 74, 0.16),
-        rgba(255, 255, 255, 0.82)
-      );
-      box-shadow: 0 0 60px rgba(22, 163, 74, 0.14);
-      color: #17451f;
     }
 
     :global(html:where(:not([data-alienx-theme]))) .system-readout div {
@@ -1173,16 +1491,6 @@ const projects = [
 
   :global(html[data-alienx-theme='light']) .status {
     color: #52617d;
-  }
-
-  :global(html[data-alienx-theme='light']) .core-center {
-    background: radial-gradient(
-      circle,
-      rgba(22, 163, 74, 0.16),
-      rgba(255, 255, 255, 0.82)
-    );
-    box-shadow: 0 0 60px rgba(22, 163, 74, 0.14);
-    color: #17451f;
   }
 
   :global(html[data-alienx-theme='light']) .system-readout div {
