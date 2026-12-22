@@ -10,6 +10,18 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 22 Cloudflare Web Analytics CSP allowance — candidate
+
+Owner decision (December 22): allow Cloudflare Web Analytics on both sites rather
+than disable it. Cloudflare's edge injects its beacon from
+`static.cloudflareinsights.com` for browser requests, and `script-src` had blocked
+it. The shared `src/security.ts` header policy, `astro.config.mjs` generated policy
+and `scripts/integrity-contract.mjs` now allow and require exactly that host; the
+beacon reports to the same origin's `/cdn-cgi/rum` under the existing
+`connect-src 'self'`, so no other directive changed. A local Chromium run with the
+injected tag added loaded the beacon with its integrity hash and no CSP violation.
+Production evidence is pending.
+
 ## December 22 holiday hero cube — verified
 
 Owner request: bring the [3D cube with snowflakes](https://hcodes.github.io/snowflakes/examples/3d_cube.html)

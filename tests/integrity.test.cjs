@@ -61,7 +61,7 @@ test('static assets retain frame protection independently of Worker middleware',
   );
 });
 const policy =
-  "default-src 'self';base-uri 'self';object-src 'none';form-action 'self';img-src 'self' data: blob:;font-src 'self';connect-src 'self' https://challenges.cloudflare.com;frame-src https://challenges.cloudflare.com;script-src 'self' https://challenges.cloudflare.com 'sha256-YWJj';style-src 'self' 'sha256-YWJj'";
+  "default-src 'self';base-uri 'self';object-src 'none';form-action 'self';img-src 'self' data: blob:;font-src 'self';connect-src 'self' https://challenges.cloudflare.com;frame-src https://challenges.cloudflare.com;script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com 'sha256-YWJj';style-src 'self' 'sha256-YWJj'";
 const header = "frame-ancestors 'none'";
 const html = (value) =>
   `<html><head><meta content="${value}" http-equiv="content-security-policy"></head><body></body></html>`;
@@ -91,6 +91,15 @@ test('CSP requires effective frame header and a complete resource policy', async
     policy.replace(
       "script-src 'self' https://challenges.cloudflare.com",
       "script-src 'self' https://evil.example/https://challenges.cloudflare.com",
+    ),
+    policy.replace(' https://static.cloudflareinsights.com', ''),
+    policy.replace(
+      'https://static.cloudflareinsights.com',
+      'https://static.cloudflareinsights.com.evil.example',
+    ),
+    policy.replace(
+      'https://static.cloudflareinsights.com',
+      'https://evil.example',
     ),
   ])
     assert.throws(() => assertCsp(header, html(weakened)));

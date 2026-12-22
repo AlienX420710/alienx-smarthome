@@ -8,7 +8,9 @@ const resourcePolicy = [
   `img-src ${site.csp.imageSources.join(' ')}`,
   "font-src 'self'",
   "style-src 'self'",
-  "script-src 'self' https://challenges.cloudflare.com",
+  // Cloudflare Web Analytics: the edge injects this beacon, which reports to
+  // the same origin's /cdn-cgi/rum (allowed by connect-src 'self').
+  "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
   'frame-src https://challenges.cloudflare.com',
   "connect-src 'self' https://challenges.cloudflare.com",
 ].join('; ');
