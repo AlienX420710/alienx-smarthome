@@ -563,9 +563,7 @@ test('Contact retries preserve input and submit the honeypot after navigation', 
     .getByRole('link', { name: 'About Me', exact: true })
     .click();
   await expect(page).toHaveURL(/\/about\/?$/);
-  await expect(page.locator('main h1')).toHaveText(
-    'From emulators and gaming to smart home and smart technology.',
-  );
+  await expect(page.locator('main h1')).toHaveText('Hi, I’m Jordan.');
   await page
     .getByRole('navigation', { name: 'Primary navigation' })
     .getByRole('link', { name: 'Start a project', exact: true })

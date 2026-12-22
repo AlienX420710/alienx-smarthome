@@ -3,6 +3,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
+import familyPhoto from '../images/jordan-family.webp';
 import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-light.svg?url';
 ---
 
@@ -11,22 +12,91 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
   <head>
     <BaseHead
       title={`About Me — ${SITE_TITLE}`}
-      description="From emulators and gaming to smart home technology, networking, self-hosting, and live websites."
+      description="Meet Jordan, the person behind AlienX: a husband and dad who builds websites, apps, and smart homes with patience and understanding."
     />
   </head>
   <body>
     <Header />
     <main id="main-content" tabindex="-1">
       <section class="intro" aria-labelledby="title">
-        <p class="eyebrow">ALIENX / ABOUT ME</p>
-        <h1 id="title">
-          From emulators and gaming to smart home and smart technology.
-        </h1>
-        <p class="lede">
-          AlienX started with a smart home, but my curiosity about technology
-          began much earlier. Games and homebrew led me to networking, Home
-          Assistant, Unraid, and eventually websites, software, and automation.
-        </p>
+        <div>
+          <p class="eyebrow">THE PERSON BEHIND ALIENX</p>
+          <h1 id="title">Hi, I’m Jordan.</h1>
+          <p class="lede">
+            I’m a husband, a dad, and the person behind AlienX. I build
+            websites, apps, and smart homes, and I believe technology should
+            come with patience.
+          </p>
+          <div class="intro-actions">
+            <a class="primary-action" href="/contact" tabindex="0">
+              Tell me your idea →
+            </a>
+            <a class="secondary-action" href="#journey-title" tabindex="0">
+              See the tech story
+            </a>
+          </div>
+        </div>
+        <img
+          class="intro-photo"
+          src={familyPhoto.src}
+          width={familyPhoto.width}
+          height={familyPhoto.height}
+          alt="Jordan and Cassi smiling with their family beside the water"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </section>
+      <section class="personal" aria-labelledby="roots-title">
+        <p class="eyebrow">WHERE IT STARTED</p>
+        <h2 id="roots-title">One desktop, two brothers, and a patient dad.</h2>
+        <div class="personal-copy">
+          <p>
+            My brother and I grew up sharing one desktop computer. We spent
+            hours on NES and SNES games, usually with the cheats on.
+          </p>
+          <p>
+            We didn’t know much about computers, and my dad never made us feel
+            bad about it. He met every question with patience and understanding.
+            That stayed with me longer than any game did.
+          </p>
+        </div>
+      </section>
+      <section class="personal" aria-labelledby="why-title">
+        <p class="eyebrow">WHY I DO THIS</p>
+        <h2 id="why-title">Now it’s my turn to be patient.</h2>
+        <div class="personal-copy">
+          <p>
+            What my dad gave us is what I strive to give both of our boys: room
+            to be curious, and someone who is glad to explain it again.
+          </p>
+          <p>
+            You’ll get the same from me. You don’t need to know the right words
+            or have it all figured out. Tell me what you’re hoping for, and
+            we’ll work it out from there.
+          </p>
+        </div>
+      </section>
+      <section class="personal" aria-labelledby="life-title">
+        <p class="eyebrow">AWAY FROM THE KEYBOARD</p>
+        <h2 id="life-title">I’m human, too.</h2>
+        <ul class="life-grid">
+          <li>
+            <strong>Under the hood</strong>
+            <span>Working on vehicles takes up a good part of my time.</span>
+          </li>
+          <li>
+            <strong>Out in nature</strong>
+            <span>Walks, swimming, and fresh air clear my head.</span>
+          </li>
+          <li>
+            <strong>In the game</strong>
+            <span>I love sports, whatever the season.</span>
+          </li>
+          <li>
+            <strong>Building in blocks</strong>
+            <span>I still love video games, Minecraft especially.</span>
+          </li>
+        </ul>
       </section>
       <nav class="story-index" aria-label="Explore my story">
         <p class="eyebrow">CHOOSE A CHAPTER</p>
@@ -218,24 +288,19 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
           </li>
         </ol>
       </section>
-      <section class="story" aria-labelledby="story-title">
-        <p class="eyebrow">THE STORY</p>
-        <h2 id="story-title">Built one layer at a time.</h2>
+      <section class="promise" aria-labelledby="promise-title">
+        <p class="eyebrow">FROM ME TO YOU</p>
+        <h2 id="promise-title">
+          I want to be the missing piece between the dream you thought was lost
+          and the future you never thought you could have.
+        </h2>
         <p>
-          I was changing files and learning how devices worked before I knew the
-          formal names for those systems. Games and homebrew taught me to keep
-          exploring. That same curiosity carried into smart-home projects,
-          self-hosting, and the networks underneath them. Home Assistant and
-          Unraid gave me places to experiment; web development gave me a way to
-          turn those ideas into interfaces people can use.
+          Whatever you bring me, I’ll meet it with goodwill and understanding.
         </p>
-        <p>
-          This website brings that approach into a public project: an Astro
-          frontend, Cloudflare hosting, and a release process that checks
-          accessibility, browser compatibility, performance, and the deployed
-          revision. The homepage shows the production platform and systems that
-          can be explored today.
-        </p>
+        <a class="primary-action" href="/contact" tabindex="0">
+          Let’s talk about your idea →
+        </a>
+        <p class="signature">— Jordan</p>
       </section>
     </main>
     <Footer />
@@ -278,8 +343,7 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     line-height: 1;
   }
   h1 {
-    max-width: 900px;
-    font-size: clamp(3.2rem, 7vw, 6.8rem);
+    font-size: clamp(3.2rem, 7vw, 6rem);
   }
   .lede {
     max-width: 760px;
@@ -413,16 +477,99 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
       gap: 0.75rem;
     }
   }
-  .story {
-    max-width: 760px;
-    margin-top: 8rem;
-    padding-top: 5rem;
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  .intro-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--about-card-border);
+    border-radius: 24px;
+  }
+  .intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .primary-action,
+  .secondary-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid var(--about-accent);
+    border-radius: 999px;
+    color: var(--about-accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .primary-action {
+    background: var(--about-accent);
+    color: var(--about-background);
+  }
+  .primary-action:focus-visible,
+  .secondary-action:focus-visible {
+    outline: 2px solid var(--about-accent);
+    outline-offset: 3px;
+  }
+  .personal,
+  .promise {
+    margin-top: 6rem;
+    padding-top: 4rem;
     border-top: 1px solid var(--about-border);
   }
-  .story p:not(.eyebrow) {
+  .personal-copy {
+    max-width: 760px;
+    margin-top: 2rem;
+  }
+  .personal-copy p,
+  .promise > p:not(.eyebrow, .signature) {
     color: var(--about-muted);
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     line-height: 1.8;
+  }
+  .life-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .life-grid li {
+    padding: 1.75rem;
+    border: 1px solid var(--about-card-border);
+    border-radius: 20px;
+    background: var(--about-surface);
+  }
+  .life-grid strong {
+    display: block;
+    color: var(--about-heading);
+    font-size: 1.3rem;
+  }
+  .life-grid span {
+    display: block;
+    margin-top: 0.6rem;
+    color: var(--about-eyebrow);
+    line-height: 1.65;
+  }
+  .promise h2 {
+    font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+    line-height: 1.15;
+  }
+  .promise .primary-action {
+    margin-top: 1.5rem;
+  }
+  .signature {
+    margin-top: 2rem;
+    color: var(--about-heading);
+    font-size: 1.3rem;
+    font-weight: 700;
   }
   @media (prefers-color-scheme: light) {
     :global(html:where(:not([data-alienx-theme]))) :global(body) {
@@ -485,8 +632,13 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
       width: min(100% - 28px, 680px);
       padding-top: 3rem;
     }
+    .intro,
+    .life-grid {
+      grid-template-columns: 1fr;
+    }
     .journey,
-    .story {
+    .personal,
+    .promise {
       margin-top: 5rem;
     }
     .timeline .timeline-item {
