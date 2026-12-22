@@ -59,20 +59,24 @@ test('hero cube fills every face with the holiday’s particles and holds still 
   }
   // Reduced motion, or motion off in the site's settings: nothing moves, and
   // the particles stay visible at their resting spots.
-  const still = async () => {
-    const [particle, spin] = await Promise.all([
-      particles.first().evaluate((p) => ({
-        name: getComputedStyle(p).animationName,
-        top: getComputedStyle(p).top,
-      })),
-      page
-        .locator('.cube__spin')
-        .evaluate((c) => getComputedStyle(c).animationName),
-    ]);
-    expect(particle.name).toBe('none');
-    expect(spin).toBe('none');
-    expect(parseFloat(particle.top)).toBeGreaterThanOrEqual(0);
-  };
+  // WebKit can report the previous position until its next style update after
+  // a live preference change, so wait for the settled state.
+  const still = () =>
+    expect
+      .poll(() =>
+        page.evaluate(() => {
+          const particle = getComputedStyle(
+            document.querySelector('.cube__particle'),
+          );
+          const spin = getComputedStyle(document.querySelector('.cube__spin'));
+          return {
+            particle: particle.animationName,
+            spin: spin.animationName,
+            onFace: parseFloat(particle.top) >= 0,
+          };
+        }),
+      )
+      .toEqual({ particle: 'none', spin: 'none', onFace: true });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   await still();

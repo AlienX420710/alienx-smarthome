@@ -24,7 +24,10 @@ byte-identical to Cleaning by Cassi without loading it there. Reduced motion and
 a saved motion-off keep the cube and particles still and visible. Locally: unit
 tests, 249 responsive and 58 accessibility Chromium tests passed, with a new
 interaction test that failed when the motion-off rule was removed. WebKit was not
-run locally. Production evidence is pending.
+run locally. The first exact-head Safari run failed that test: right after a live
+motion-off change, WebKit still reported a particle's pre-change `top`, though its
+animation had already stopped. The test now waits for the settled state, keeping
+the same assertions. Production evidence is pending.
 
 ## December 18 HSTS preload and TypeScript 7 type check — verified
 
