@@ -268,6 +268,48 @@ test('Matrix plays green code rain and stops after ten seconds', async ({
   await expect(page).toHaveURL(/\/$/);
 });
 
+test('homepage project card opens AlienX Orders, which links to sign-in', async ({
+  page,
+}) => {
+  await page.goto(base + '/');
+  await page
+    .locator('.project-card', { hasText: 'AlienX Orders' })
+    .getByRole('link', { name: /Open build/ })
+    .click();
+  await expect(page).toHaveURL(/\/orders\/?$/);
+  await expect(page.locator('h1')).toHaveText('AlienX Orders');
+  await expect(
+    page.getByRole('link', { name: /^Sign in to order/ }),
+  ).toHaveAttribute('href', 'https://orders.alienxsmarthome.com/');
+  for (const image of await page.locator('.shots img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => image.evaluate((img) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+});
+
+test('About story ends with Cleaning By Cassi, then AlienX Orders', async ({
+  page,
+}) => {
+  await page.goto(base + '/about/');
+  const chapters = page.locator('.timeline-item h3');
+  await expect(chapters.nth(-2)).toHaveText('Cleaning By Cassi');
+  await expect(chapters.last()).toHaveText('AlienX Orders');
+  await expect(
+    page.getByRole('link', { name: /^Visit Cleaning By Cassi/ }),
+  ).toHaveAttribute('href', 'https://cleaningbycassi.com/');
+  // Every chapter card points at a chapter that exists.
+  for (const href of await page
+    .locator('.story-index__grid a[href^="#"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href'))))
+    await expect(page.locator(href)).toHaveCount(1);
+  await page
+    .getByRole('link', { name: /^See how AlienX Orders works/ })
+    .click();
+  await expect(page).toHaveURL(/\/orders\/?$/);
+});
+
 test('About chapter menu opens the Home Assistant story', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + '/about/');
