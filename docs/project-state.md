@@ -10,7 +10,7 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 22 AlienX Orders showcase — candidate
+## December 22 AlienX Orders showcase and personal About page — verified
 
 Owner decision (December 22): the ordering system is named AlienX Orders, and
 AlienX Breakfast Burritos is the business it runs. The homepage gains an AlienX
@@ -18,7 +18,29 @@ Orders project card, `/orders/` shows how the system works, and the page and the
 footer link to its separate sign-in. The About story gains two closing chapters,
 Cleaning By Cassi and then AlienX Orders. The screenshots were taken from the real app
 on a throwaway local database with invented names and orders. This is site content,
-so Cleaning by Cassi needs no matching change. Production evidence is pending.
+so Cleaning by Cassi needs no matching change.
+
+Owner decision (December 22): the About page opens with the owner's personal story
+and family photo before the technical chapters. The owner approved the photo and
+the wording. During drafting the accessibility suite caught card text at 4.18:1 in
+the light theme; it was darkened before publication.
+
+[PR #210](https://github.com/AlienX420710/alienx-smarthome/pull/210) head
+`5c33291fcd79f1d6b002d7776ee6bf83bac24e06` passed all five exact-head checks and
+merged as `f8520454b6e8def8691af6c74c9cf8f048d3bf2f`. That revision was never
+approved or deployed: its main Safari run got no macOS runner twice, and it was
+superseded by [PR #212](https://github.com/AlienX420710/alienx-smarthome/pull/212), whose
+head `a770cf42b9731c97b6340a22a0f18219a28d2166` passed all five exact-head checks
+(Safari on its third attempt; the first two got no runner) and merged as
+`49f3bfd7d8abfbcc0888b5d61570265c3e5acac0`. All five resulting-main push workflows
+passed (Safari on its second attempt, same cause) and `alienx-ci-approved-main`
+named that SHA. The first Workers Build had failed closed waiting for that approval;
+its one retry succeeded. The first Smoke run failed because nothing had deployed;
+its [re-run](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51142260710) and
+[post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51160162006)
+passed. Both production hostnames returned that exact revision, and live Chromium
+loaded `/`, `/about/` and `/orders/` with no console errors or sideways overflow.
+This verifies deployment, not physical-device acceptance.
 
 ## December 22 Cloudflare Web Analytics CSP allowance — verified
 
