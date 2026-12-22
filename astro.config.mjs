@@ -35,7 +35,11 @@ export default defineConfig({
               'frame-src https://challenges.cloudflare.com',
             ],
             scriptDirective: {
-              resources: ["'self'", 'https://challenges.cloudflare.com'],
+              resources: [
+                "'self'",
+                'https://challenges.cloudflare.com',
+                'https://static.cloudflareinsights.com',
+              ],
             },
           },
         },

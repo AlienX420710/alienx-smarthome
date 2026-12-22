@@ -80,7 +80,11 @@ export function assertHeaders(
   expect('style-src', ["'self'"]);
   expect('font-src', ["'self'"]);
   expect('img-src', ["'self'", 'data:']);
-  expect('script-src', ["'self'", 'https://challenges.cloudflare.com']);
+  expect('script-src', [
+    "'self'",
+    'https://challenges.cloudflare.com',
+    'https://static.cloudflareinsights.com',
+  ]);
   expect('frame-src', ['https://challenges.cloudflare.com']);
   expect('connect-src', ["'self'", 'https://challenges.cloudflare.com']);
   if (candidate)
@@ -175,6 +179,7 @@ export function assertCsp(header, html) {
     if (
       !scriptSources.has("'self'") ||
       !scriptSources.has('https://challenges.cloudflare.com') ||
+      !scriptSources.has('https://static.cloudflareinsights.com') ||
       (site.csp.generatedHashes && !scripts.some((value) => hash.test(value)))
     )
       return false;
@@ -183,6 +188,7 @@ export function assertCsp(header, html) {
         (value) =>
           value !== "'self'" &&
           value !== 'https://challenges.cloudflare.com' &&
+          value !== 'https://static.cloudflareinsights.com' &&
           !hash.test(value),
       )
     )

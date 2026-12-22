@@ -93,7 +93,7 @@ notification receipt and rollback drill require their own evidence. See
 Validate CSP against built/deployed output, not astro dev. Astro generates script
 hashes; manual allowances require exact emitted-byte mapping. AX-004 removed
 obsolete hashes; do not restore them speculatively. Preserve separate frame/resource
-policies and Turnstile allowances. Static assets may bypass middleware: _headers
+policies and Turnstile allowances. Cloudflare Web Analytics is owner-approved on both sites: `script-src` allows `https://static.cloudflareinsights.com` for the beacon Cloudflare's edge injects (it carries Subresource Integrity), and the beacon reports to the same origin's `/cdn-cgi/rum`, already allowed by `connect-src 'self'`. Integrity requires exactly that host and rejects any other script host. Static assets may bypass middleware: _headers
 and dynamic responses both need validation. No blanket COEP/unsafe-inline or blind
 replacement by Cleaning's host-only policy.
 
