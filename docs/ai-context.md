@@ -128,10 +128,14 @@ contact retries preserve request identity without reusing verification tokens.
 The command palette's Matrix command opens ten seconds of animated green code
 rain with a visible close control; it automatically closes and restores focus.
 Reduced-motion or disabled site motion leaves the static, timed dialog available.
-The About page uses a linked story index leading to its chapter summaries and a
-separate `/about/home-assistant/` article. The tracked Home Assistant SVG is the
-article's cover artwork and appears on its story-index card.
-The story closes with Cleaning By Cassi (external link), then AlienX Orders.
+The About page's story index has one picture card per chapter, and every chapter is
+its own page under `/about/<slug>/` built with `src/layouts/ChapterLayout.astro`:
+cover, introduction, "In this chapter" menu, sections and a link to the next one.
+`src/about-chapters.ts` owns chapter order, titles and card teasers. The Home
+Assistant chapter keeps the tracked Home Assistant SVG as its cover. Chapter
+illustrations are decorative artwork, never presented as real photos; Cleaning By
+Cassi uses its own logo. The story closes with Cleaning By Cassi, then AlienX Orders.
+Chapter text states only what the owner has said; do not invent details.
 `/orders/` presents AlienX Orders, the separate private ordering system in
 `AlienX420710/alienx-orders`; AlienX Breakfast Burritos is the business it runs.
 The homepage's first project card opens it. The page is static content only: it
@@ -148,7 +152,7 @@ their controls and respect reduced-motion preferences.
 
 The About page opens with the owner's personal story (first name only, the owner's
 family photo with metadata removed, no health, child's name, surname, workplace or location
-details), then the chapter index and technical timeline, then a closing contact link.
+details), then the chapter index, then a closing contact link.
 
 The image script decodes raster assets before build, with operation caching disabled
 so generated files can be replaced on repeated Windows builds. Preserve originals and only

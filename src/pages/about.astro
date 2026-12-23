@@ -3,16 +3,27 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
+import { ABOUT_CHAPTERS } from '../about-chapters';
 import familyPhoto from '../images/jordan-family.webp';
 import cleaningArt from '../images/about-cleaning-by-cassi.webp';
 import desktopArt from '../images/about-desktop.webp';
 import handheldArt from '../images/about-handheld.webp';
 import homebrewArt from '../images/about-homebrew.webp';
 import phonesArt from '../images/about-phones.webp';
-import smartHomeArt from '../images/about-smart-home.webp';
 import firstWebsiteArt from '../images/about-first-website.webp';
 import breakfastArt from '../images/about-breakfast.webp';
 import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-light.svg?url';
+
+const covers: Record<string, { src: string; width: number; height: number }> = {
+  emulators: desktopArt,
+  handheld: handheldArt,
+  homebrew: homebrewArt,
+  connections: phonesArt,
+  'home-assistant': { src: homeAssistantMark, width: 240, height: 240 },
+  websites: firstWebsiteArt,
+  'cleaning-by-cassi': cleaningArt,
+  'alienx-orders': breakfastArt,
+};
 ---
 
 <!doctype html>
@@ -111,326 +122,31 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
           </li>
         </ul>
       </section>
-      <nav class="story-index" aria-label="Explore my story">
-        <p class="eyebrow">CHOOSE A CHAPTER</p>
-        <h2>Go deeper into the story.</h2>
-        <div class="story-index__grid">
-          <a href="#chapter-emulators" tabindex="0">
-            <span>01 / ORIGINS</span>
-            <strong>Emulators and Windows 98</strong>
-            <small>The brother, the desktop, and the Contra code →</small>
-          </a>
-          <a href="#chapter-handheld" tabindex="0">
-            <span>02 / HANDHELD</span>
-            <strong>A Game Boy of my own</strong>
-            <small>Playing by street lamp →</small>
-          </a>
-          <a href="#chapter-homebrew" tabindex="0">
-            <span>03 / HOMEBREW</span>
-            <strong>Wii and Nintendo DS</strong>
-            <small>The DS that made a phone call →</small>
-          </a>
-          <a href="#chapter-connections" tabindex="0">
-            <span>04 / CONNECTIONS</span>
-            <strong>Consoles and networks</strong>
-            <small>Bootloops and a first side business →</small>
-          </a>
-          <a
-            class="story-index__featured"
-            href="/about/home-assistant/"
-            tabindex="0"
-          >
-            <span class="story-index__cover">
-              <img src={homeAssistantMark} width="240" height="240" alt="" />
-            </span>
-            <span>05 / INDEPENDENT JOURNEY</span>
-            <strong>Home Assistant, Docker and Unraid</strong>
-            <small>Read the Home Assistant story →</small>
-          </a>
-          <a href="#chapter-websites" tabindex="0">
-            <span>06 / BUILDING</span>
-            <strong>VLANs and live websites</strong>
-            <small>Like waking up for the first time →</small>
-          </a>
-          <a href="#chapter-cleaning" tabindex="0">
-            <span>07 / FOR A BUSINESS</span>
-            <strong>Cleaning By Cassi</strong>
-            <small>How my wife’s business took off →</small>
-          </a>
-          <a href="#chapter-orders" tabindex="0">
-            <span>08 / A WHOLE SYSTEM</span>
-            <strong>AlienX Orders</strong>
-            <small>When breakfast outgrew the group chat →</small>
-          </a>
-        </div>
-      </nav>
-      <section class="journey" aria-labelledby="journey-title">
+      <nav class="story-index" aria-labelledby="journey-title">
         <p class="eyebrow">THE JOURNEY</p>
         <h2 id="journey-title">One chapter led to the next.</h2>
-        <ol class="timeline">
-          <li class="timeline-item" id="chapter-emulators">
-            <span class="number">01</span>
-            <div>
-              <h3>Windows 98 and emulators</h3>
+        <div class="story-index__grid">
+          {ABOUT_CHAPTERS.map(({ slug, label, title, teaser }) => (
+            <a id={`chapter-${slug}`} href={`/about/${slug}/`} tabindex="0">
               <img
-                class="chapter-art"
-                src={desktopArt.src}
-                width={desktopArt.width}
-                height={desktopArt.height}
-                alt="Illustration of a beige late-90s desktop computer with two chairs pulled up to one desk"
+                class:list={[
+                  'story-index__cover',
+                  { 'story-index__cover--logo': slug === 'home-assistant' },
+                ]}
+                src={covers[slug].src}
+                width={covers[slug].width}
+                height={covers[slug].height}
+                alt=""
                 loading="lazy"
                 decoding="async"
               />
-              <p>
-                My dad introduced us to NES, SNES, and N64 emulators on Windows
-                98. The first game I ever played was Super Mario 64, on the N64
-                emulator. He showed us the warp zones and the warp whistles, but
-                the first cheat I ever learned and used was the Contra code: up,
-                up, down, down, left, right, left, right, B, A, start.
-              </p>
-              <p>
-                My brother hogged that computer all the time, and it made me
-                jealous. So when I got my turn, I made it count. Super Mario 64
-                was where it all started, and from there I played Zelda,
-                Backyard Baseball, and Dragon Quest. I came for the games, but
-                that computer is where my curiosity started.
-              </p>
-            </div>
-          </li>
-          <li class="timeline-item" id="chapter-handheld">
-            <span class="number">02</span>
-            <div>
-              <h3>Game Boy and iPod Nano</h3>
-              <img
-                class="chapter-art"
-                src={handheldArt.src}
-                width={handheldArt.width}
-                height={handheldArt.height}
-                alt="Illustration of a gray handheld game with an unlit screen on a car’s back seat, lit only by a street lamp"
-                loading="lazy"
-                decoding="async"
-              />
-              <p>
-                My first handheld was a Game Boy with no backlight, which made
-                playing at night a challenge. In the car, I played by the light
-                of the street lamps coming through the window. Between them, in
-                the dark stretches of each city block, I waited for the next one
-                so I could see the screen again.
-              </p>
-              <p>
-                Tetris and Zelda were my games, and an iPod Nano carried my
-                music. They were small devices, but they were mine, and they
-                went wherever I did.
-              </p>
-            </div>
-          </li>
-          <li class="timeline-item" id="chapter-homebrew">
-            <span class="number">03</span>
-            <div>
-              <h3>Homebrew on the Wii and DS</h3>
-              <img
-                class="chapter-art"
-                src={homebrewArt.src}
-                width={homebrewArt.width}
-                height={homebrewArt.height}
-                alt="Illustration of a dual-screen handheld game beside memory cards and a ringing cell phone"
-                loading="lazy"
-                decoding="async"
-              />
-              <p>
-                On the Wii, homebrew and an external hard drive opened up a
-                whole new world, and I spent a lot of time in Super Mario
-                Galaxy. The Nintendo DS was where I really experimented. We went
-                through plenty of SD cards trying things out, and played a lot
-                of New Super Mario Bros. along the way.
-              </p>
-              <p>
-                Then I found out a DS could make phone calls. The first number I
-                tried was my own. By the time I got to my phone, I had run out
-                of free credits. It was a very short call, but I had made a game
-                console ring a phone, and I wanted to know what else was
-                possible.
-              </p>
-            </div>
-          </li>
-          <li class="timeline-item" id="chapter-connections">
-            <span class="number">04</span>
-            <div>
-              <h3>Consoles, phones, and connections</h3>
-              <img
-                class="chapter-art"
-                src={phonesArt.src}
-                width={phonesArt.width}
-                height={phonesArt.height}
-                alt="Illustration of older smartphones on a workbench, one stuck on a loading circle"
-                loading="lazy"
-                decoding="async"
-              />
-              <p>
-                Next came rooting Androids and jailbreaking iPhones. I was my
-                own test subject, and I bootlooped my phone plenty of times
-                learning what not to do. Once I could do it reliably, other kids
-                paid me to jailbreak theirs. Breaking my own phone first meant I
-                didn’t have to learn on somebody else’s, and I still test that
-                way today.
-              </p>
-              <p>
-                Phones and the PS4 also got me asking how everything connected.
-                That led me to routers, IP addresses, DNS, Wi-Fi, and Bluetooth:
-                the pieces nobody notices until they stop working.
-              </p>
-            </div>
-          </li>
-          <li class="timeline-item" id="chapter-home-assistant">
-            <span class="number">05</span>
-            <div>
-              <h3>Home Assistant, Docker, and Unraid</h3>
-              <img
-                class="chapter-art"
-                src={smartHomeArt.src}
-                width={smartHomeArt.width}
-                height={smartHomeArt.height}
-                alt="Illustration of a smart speaker talking beside an outlet in a cozy kitchen"
-                loading="lazy"
-                decoding="async"
-              />
-              <p>
-                Home Assistant is where technology became part of our family. We
-                were trying to teach one of our boys not to play with the
-                outlets, and I noticed he kept clicking them on and off around
-                the same time. So I built an automation. If an outlet went on
-                and off over and over while we were out of the room, Siri
-                announced in our bedroom that she was telling on him. Then, in
-                the kitchen, she told Mom.
-              </p>
-              <p>
-                He never messed with electrical equipment again without asking
-                first. That automation taught me that the best technology solves
-                a real problem for the people you love, and it can make them
-                laugh while it does.
-              </p>
-              <p>
-                Docker then helped me understand how apps could run as services,
-                and Unraid gave me one place to bring them all together.
-              </p>
-              <a
-                class="chapter-link"
-                href="/about/home-assistant/"
-                tabindex="0"
-              >
-                Read the independent Home Assistant journey →
-              </a>
-            </div>
-          </li>
-          <li class="timeline-item" id="chapter-websites">
-            <span class="number">06</span>
-            <div>
-              <h3>VLANs and live websites</h3>
-              <img
-                class="chapter-art"
-                src={firstWebsiteArt.src}
-                width={firstWebsiteArt.width}
-                height={firstWebsiteArt.height}
-                alt="Illustration of a laptop glowing brightly on a dark desk"
-                loading="lazy"
-                decoding="async"
-              />
-              <p>
-                I kept learning about the network underneath it all, including
-                VLANs and DNS. At home, that means safe search and a safer place
-                online for both of our kids. Then I put my first website live,
-                and everything changed.
-              </p>
-              <p>
-                It was astonishing. It felt magical and completely unreal. I
-                could feel the adrenaline rushing through me, and all I could
-                think was, “What did I just unleash in my brain?” It was like
-                waking up for the first time. I’ve been building ever since.
-              </p>
-            </div>
-          </li>
-          <li class="timeline-item" id="chapter-cleaning">
-            <span class="number">07</span>
-            <div>
-              <h3>Cleaning By Cassi</h3>
-              <img
-                class="chapter-art"
-                src={cleaningArt.src}
-                width={cleaningArt.width}
-                height={cleaningArt.height}
-                alt="Cleaning by Cassi logo with a pink house, bubbles, and sparkles"
-                loading="lazy"
-                decoding="async"
-              />
-              <p>
-                My wife, Cassi, grew up spending her summers helping her mom run
-                a cleaning business. After two years working for other
-                companies, she took the leap in July 2025 and started her own.
-              </p>
-              <p>
-                When she asked me to help with a website, the stakes changed:
-                this was no longer a project to learn from, but the front door
-                to something she was building. I take care of the work visitors
-                never see: safety, security, search visibility, performance,
-                testing, and debugging. She makes it hers, with ideas, polish,
-                and an honest opinion on everything.
-              </p>
-              <p>
-                Then business took off. Today her calendar is nearly full, and
-                she still makes room for new customers.
-              </p>
-              <a
-                class="chapter-link"
-                href="https://cleaningbycassi.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                tabindex="0"
-              >
-                Visit Cleaning By Cassi ↗
-              </a>
-              <a
-                class="chapter-link"
-                href="https://cleaningbycassi.com/about"
-                target="_blank"
-                rel="noopener noreferrer"
-                tabindex="0"
-              >
-                Read her story in her own words ↗
-              </a>
-            </div>
-          </li>
-          <li class="timeline-item" id="chapter-orders">
-            <span class="number">08</span>
-            <div>
-              <h3>AlienX Orders</h3>
-              <img
-                class="chapter-art"
-                src={breakfastArt.src}
-                width={breakfastArt.width}
-                height={breakfastArt.height}
-                alt="Illustration of a sandwich, a breakfast taco, a burrito, and a coffee in a row"
-                loading="lazy"
-                decoding="async"
-              />
-              <p>
-                It started with lunchmeat sandwiches. Cassi made them first,
-                they evolved into breakfast tacos, and today it’s burritos and
-                coffee.
-              </p>
-              <p>
-                The food was never the hard part. Keeping track of it was.
-                Orders arrived from iPhones, Androids, Snapchat, and more than
-                one group chat, where any message could be buried by the next.
-                So I built one dependable place where customers order with
-                confidence and the kitchen knows exactly what to make.
-              </p>
-              <a class="chapter-link" href="/orders/" tabindex="0">
-                See how AlienX Orders works →
-              </a>
-            </div>
-          </li>
-        </ol>
-      </section>
+              <span>{label}</span>
+              <strong>{title}</strong>
+              <small>{teaser} →</small>
+            </a>
+          ))}
+        </div>
+      </nav>
       <section class="promise" aria-labelledby="promise-title">
         <p class="eyebrow">FROM ME TO YOU</p>
         <h2 id="promise-title">
@@ -460,7 +176,6 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     --about-muted: #a5afc3;
     --about-soft: #96a1b7;
     --about-eyebrow: #8f9ab2;
-    --about-number: #7f8ba2;
     --about-border: #151b29;
     --about-card-border: #192033;
     --about-accent: var(--brand-green);
@@ -516,13 +231,12 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     text-decoration: none;
   }
   .story-index__grid a:hover,
-  .story-index__grid a:focus-visible,
-  .chapter-link:focus-visible {
+  .story-index__grid a:focus-visible {
     border-color: var(--about-accent);
     outline: 2px solid var(--about-accent);
     outline-offset: 3px;
   }
-  .story-index__grid span:not(.story-index__cover) {
+  .story-index__grid span {
     color: var(--about-eyebrow);
     font-size: 0.72rem;
     font-weight: 700;
@@ -541,96 +255,25 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     font-weight: 700;
   }
   .story-index__cover {
-    display: grid;
-    place-items: center;
-    min-height: 210px;
+    display: block;
+    width: calc(100% + 3rem);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 8 / 5;
     margin: -1.5rem -1.5rem 1.5rem;
     border-radius: 19px 19px 0 0;
+    object-fit: cover;
+  }
+  .story-index__cover--logo {
+    padding: 3.5rem;
     background: linear-gradient(135deg, #eafaff, #c0edf9);
-  }
-  .story-index__cover img {
-    width: 118px;
-    height: 118px;
-  }
-  .chapter-link {
-    display: inline-block;
-    margin: 1rem 1.5rem 0 0;
-    color: var(--about-accent);
-    font-weight: 700;
-  }
-  .journey {
-    margin-top: 8rem;
-    padding-top: 5rem;
-    border-top: 1px solid var(--about-border);
+    object-fit: contain;
   }
   h2 {
     max-width: 850px;
     font-size: clamp(2.5rem, 5vw, 4.5rem);
   }
-  .timeline {
-    display: grid;
-    gap: 1rem;
-    margin: 3rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .timeline-item {
-    container-type: inline-size;
-    scroll-margin-top: 6rem;
-    display: grid;
-    grid-template-columns: 72px 1fr;
-    gap: 1.5rem;
-    align-items: start;
-    padding: 2rem;
-    border: 1px solid var(--about-card-border);
-    border-radius: 24px;
-    background: linear-gradient(
-      145deg,
-      var(--about-surface),
-      var(--about-surface-alt)
-    );
-    transition:
-      border-color 180ms ease,
-      transform 180ms ease;
-  }
-  .timeline-item:hover {
-    border-color: color-mix(in srgb, var(--about-accent) 36%, transparent);
-    transform: translateY(-2px);
-  }
-  .number {
-    color: var(--about-number);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    padding-top: 0.25rem;
-  }
-  .timeline-item h3 {
-    margin: 0;
-    font-size: 1.6rem;
-  }
-  .timeline-item > div {
-    display: flow-root;
-  }
-  .chapter-art {
-    float: right;
-    width: 46%;
-    height: auto;
-    margin: 0.4rem 0 1rem 2rem;
-    border: 1px solid var(--about-card-border);
-    border-radius: 16px;
-  }
-  .timeline-item p {
-    margin: 0.8rem 0 0;
-    color: var(--about-soft);
-    line-height: 1.65;
-  }
 
-  @container (max-width: 420px) {
-    .timeline-item {
-      grid-template-columns: 1fr;
-      gap: 0.75rem;
-    }
-  }
   .intro {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
@@ -735,16 +378,9 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
       --about-muted: #60739f;
       --about-soft: #687797;
       --about-eyebrow: #64708f;
-      --about-number: #687797;
       --about-border: #e1e6ef;
       --about-card-border: #dce2ec;
       --about-accent: var(--brand-green-dark);
-    }
-    :global(html:where(:not([data-alienx-theme]))) .timeline-item {
-      box-shadow: 0 10px 30px rgba(42, 55, 80, 0.05);
-    }
-    :global(html:where(:not([data-alienx-theme]))) .timeline-item:hover {
-      border-color: color-mix(in srgb, var(--about-accent) 42%, transparent);
     }
   }
   :global(html[data-alienx-theme='light']) :global(body) {
@@ -756,16 +392,9 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     --about-muted: #60739f;
     --about-soft: #687797;
     --about-eyebrow: #64708f;
-    --about-number: #687797;
     --about-border: #e1e6ef;
     --about-card-border: #dce2ec;
     --about-accent: var(--brand-green-dark);
-  }
-  :global(html[data-alienx-theme='light']) .timeline-item {
-    box-shadow: 0 10px 30px rgba(42, 55, 80, 0.05);
-  }
-  :global(html[data-alienx-theme='light']) .timeline-item:hover {
-    border-color: color-mix(in srgb, var(--about-accent) 42%, transparent);
   }
   :global(html:where([data-alienx-theme='light'])) :global(body) {
     --about-background: #fff;
@@ -776,7 +405,6 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     --about-muted: #60739f;
     --about-soft: #687797;
     --about-eyebrow: #64708f;
-    --about-number: #687797;
     --about-border: #e1e6ef;
     --about-card-border: #dce2ec;
     --about-accent: var(--brand-green-dark);
@@ -790,31 +418,12 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     .life-grid {
       grid-template-columns: 1fr;
     }
-    .journey,
     .personal,
     .promise {
       margin-top: 5rem;
     }
-    .timeline .timeline-item {
-      grid-template-columns: 1fr;
-      gap: 0.5rem;
-    }
     .story-index__grid {
       grid-template-columns: 1fr;
-    }
-    .chapter-art {
-      float: none;
-      display: block;
-      width: 100%;
-      margin: 1.25rem 0 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .timeline-item {
-      transition: none;
-    }
-    .timeline-item:hover {
-      transform: none;
     }
   }
 </style>

@@ -1,0 +1,40 @@
+---
+import ChapterLayout from '../../layouts/ChapterLayout.astro';
+import art from '../../images/about-first-website.webp';
+---
+
+<ChapterLayout
+  slug="websites"
+  lede="I put my first website live, and everything changed."
+  description="From VLANs and DNS at home to the moment my first website went live."
+  cover={{
+    src: art.src,
+    width: art.width,
+    height: art.height,
+    alt: 'Illustration of a laptop glowing brightly on a dark desk',
+  }}
+  sections={[
+    { id: 'the-network', label: 'The network underneath' },
+    { id: 'going-live', label: 'Going live' },
+  ]}
+>
+  <section id="the-network">
+    <h2>The network underneath</h2>
+    <p>
+      I kept learning about the network underneath it all, including VLANs and
+      DNS. At home, that means safe search and a safer place online for both of
+      our kids.
+    </p>
+  </section>
+  <section id="going-live">
+    <h2>Going live</h2>
+    <p>
+      Then I put my first website live. It was astonishing. It felt magical and
+      completely unreal. I could feel the adrenaline rushing through me, and all
+      I could think was, “What did I just unleash in my brain?”
+    </p>
+    <p>
+      It was like waking up for the first time. I’ve been building ever since.
+    </p>
+  </section>
+</ChapterLayout>

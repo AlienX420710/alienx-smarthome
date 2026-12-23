@@ -1,0 +1,48 @@
+---
+import ChapterLayout from '../../layouts/ChapterLayout.astro';
+import art from '../../images/about-homebrew.webp';
+---
+
+<ChapterLayout
+  slug="homebrew"
+  lede="This is where I stopped only playing with consoles and started seeing what else they could do."
+  description="Wii homebrew, plenty of SD cards, and the day a Nintendo DS called my own phone."
+  cover={{
+    src: art.src,
+    width: art.width,
+    height: art.height,
+    alt: 'Illustration of a dual-screen handheld game beside memory cards and a ringing cell phone',
+  }}
+  sections={[
+    { id: 'the-wii', label: 'A whole new world on the Wii' },
+    { id: 'sd-cards', label: 'Going through SD cards' },
+    { id: 'phone-call', label: 'The DS that made a phone call' },
+  ]}
+>
+  <section id="the-wii">
+    <h2>A whole new world on the Wii</h2>
+    <p>
+      On the Wii, homebrew and an external hard drive opened up a whole new
+      world, and I spent a lot of time in Super Mario Galaxy.
+    </p>
+  </section>
+  <section id="sd-cards">
+    <h2>Going through SD cards</h2>
+    <p>
+      The Nintendo DS was where I really experimented. We went through plenty of
+      SD cards trying things out, and played a lot of New Super Mario Bros.
+      along the way.
+    </p>
+  </section>
+  <section id="phone-call">
+    <h2>The DS that made a phone call</h2>
+    <p>
+      Then I found out a DS could make phone calls. The first number I tried was
+      my own. By the time I got to my phone, I had run out of free credits.
+    </p>
+    <p>
+      It was a very short call, but I had made a game console ring a phone, and
+      I wanted to know what else was possible.
+    </p>
+  </section>
+</ChapterLayout>

@@ -365,6 +365,10 @@
       "kind": "site-template",
       "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
     },
+    "src/about-chapters.ts": {
+      "kind": "site-data",
+      "reason": "Business catalog/identity or compile-time declarations; independent runtime I/O/lifecycle functions forbidden."
+    },
     "src/consts.ts": {
       "kind": "site-data",
       "reason": "Business catalog/identity or compile-time declarations; independent runtime I/O/lifecycle functions forbidden."
@@ -453,6 +457,10 @@
       "kind": "site-asset",
       "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
     },
+    "src/layouts/ChapterLayout.astro": {
+      "kind": "site-template",
+      "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
+    },
     "src/layouts/PolicyLayout.astro": {
       "kind": "site-template",
       "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
@@ -483,6 +491,34 @@
       "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
     },
     "src/pages/about/home-assistant.astro": {
+      "kind": "site-template",
+      "reason": "Local personal story, cover artwork, metadata and styles."
+    },
+    "src/pages/about/emulators.astro": {
+      "kind": "site-template",
+      "reason": "Local personal story, cover artwork, metadata and styles."
+    },
+    "src/pages/about/handheld.astro": {
+      "kind": "site-template",
+      "reason": "Local personal story, cover artwork, metadata and styles."
+    },
+    "src/pages/about/homebrew.astro": {
+      "kind": "site-template",
+      "reason": "Local personal story, cover artwork, metadata and styles."
+    },
+    "src/pages/about/connections.astro": {
+      "kind": "site-template",
+      "reason": "Local personal story, cover artwork, metadata and styles."
+    },
+    "src/pages/about/websites.astro": {
+      "kind": "site-template",
+      "reason": "Local personal story, cover artwork, metadata and styles."
+    },
+    "src/pages/about/cleaning-by-cassi.astro": {
+      "kind": "site-template",
+      "reason": "Local personal story, cover artwork, metadata and styles."
+    },
+    "src/pages/about/alienx-orders.astro": {
       "kind": "site-template",
       "reason": "Local personal story, cover artwork, metadata and styles."
     },
