@@ -4,6 +4,13 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
 import familyPhoto from '../images/jordan-family.webp';
+import desktopArt from '../images/about-desktop.webp';
+import handheldArt from '../images/about-handheld.webp';
+import homebrewArt from '../images/about-homebrew.webp';
+import phonesArt from '../images/about-phones.webp';
+import smartHomeArt from '../images/about-smart-home.webp';
+import firstWebsiteArt from '../images/about-first-website.webp';
+import breakfastArt from '../images/about-breakfast.webp';
 import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-light.svg?url';
 ---
 
@@ -159,11 +166,21 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
       <section class="journey" aria-labelledby="journey-title">
         <p class="eyebrow">THE JOURNEY</p>
         <h2 id="journey-title">One chapter led to the next.</h2>
+        <p class="art-note">Chapter illustrations are AI-generated.</p>
         <ol class="timeline">
           <li class="timeline-item" id="chapter-emulators">
             <span class="number">01</span>
             <div>
               <h3>Windows 98 and emulators</h3>
+              <img
+                class="chapter-art"
+                src={desktopArt.src}
+                width={desktopArt.width}
+                height={desktopArt.height}
+                alt="Illustration of a beige late-90s desktop computer with two chairs pulled up to one desk"
+                loading="lazy"
+                decoding="async"
+              />
               <p>
                 My dad introduced us to NES, SNES, and N64 emulators on Windows
                 98. Super Mario 64 was the first game I played. He showed us the
@@ -184,6 +201,15 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
             <span class="number">02</span>
             <div>
               <h3>Game Boy and iPod Nano</h3>
+              <img
+                class="chapter-art"
+                src={handheldArt.src}
+                width={handheldArt.width}
+                height={handheldArt.height}
+                alt="Illustration of a gray handheld game with an unlit screen on a car’s back seat, lit only by a street lamp"
+                loading="lazy"
+                decoding="async"
+              />
               <p>
                 My first handheld was a Game Boy with no backlight, which made
                 playing at night a challenge. In the car, I played by the light
@@ -202,6 +228,15 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
             <span class="number">03</span>
             <div>
               <h3>Homebrew on the Wii and DS</h3>
+              <img
+                class="chapter-art"
+                src={homebrewArt.src}
+                width={homebrewArt.width}
+                height={homebrewArt.height}
+                alt="Illustration of a dual-screen handheld game beside memory cards and a ringing cell phone"
+                loading="lazy"
+                decoding="async"
+              />
               <p>
                 On the Wii, homebrew and an external hard drive opened up a
                 whole new world, and I spent a lot of time in Super Mario
@@ -222,6 +257,15 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
             <span class="number">04</span>
             <div>
               <h3>Consoles, phones, and connections</h3>
+              <img
+                class="chapter-art"
+                src={phonesArt.src}
+                width={phonesArt.width}
+                height={phonesArt.height}
+                alt="Illustration of older smartphones on a workbench, one stuck on a loading circle"
+                loading="lazy"
+                decoding="async"
+              />
               <p>
                 Next came rooting Androids and jailbreaking iPhones. I was my
                 own test subject, and I bootlooped my phone plenty of times
@@ -241,6 +285,15 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
             <span class="number">05</span>
             <div>
               <h3>Home Assistant, Docker, and Unraid</h3>
+              <img
+                class="chapter-art"
+                src={smartHomeArt.src}
+                width={smartHomeArt.width}
+                height={smartHomeArt.height}
+                alt="Illustration of a smart speaker talking beside an outlet in a cozy kitchen"
+                loading="lazy"
+                decoding="async"
+              />
               <p>
                 Home Assistant is where technology became part of our family. We
                 were trying to teach one of our boys not to play with the
@@ -273,6 +326,15 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
             <span class="number">06</span>
             <div>
               <h3>VLANs and live websites</h3>
+              <img
+                class="chapter-art"
+                src={firstWebsiteArt.src}
+                width={firstWebsiteArt.width}
+                height={firstWebsiteArt.height}
+                alt="Illustration of a laptop glowing brightly on a dark desk"
+                loading="lazy"
+                decoding="async"
+              />
               <p>
                 I kept learning about the network underneath it all, including
                 VLANs and DNS. At home, that means safe search and a safer place
@@ -332,6 +394,15 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
             <span class="number">08</span>
             <div>
               <h3>AlienX Orders</h3>
+              <img
+                class="chapter-art"
+                src={breakfastArt.src}
+                width={breakfastArt.width}
+                height={breakfastArt.height}
+                alt="Illustration of a sandwich, a breakfast taco, a burrito, and a coffee in a row"
+                loading="lazy"
+                decoding="async"
+              />
               <p>
                 It started with lunchmeat sandwiches. Cassi made them first,
                 they evolved into breakfast tacos, and today it’s burritos and
@@ -528,6 +599,22 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     margin: 0;
     font-size: 1.6rem;
   }
+  .art-note {
+    margin: 1.25rem 0 0;
+    color: var(--about-eyebrow);
+    font-size: 0.85rem;
+  }
+  .timeline-item > div {
+    display: flow-root;
+  }
+  .chapter-art {
+    float: right;
+    width: 46%;
+    height: auto;
+    margin: 0.4rem 0 1rem 2rem;
+    border: 1px solid var(--about-card-border);
+    border-radius: 16px;
+  }
   .timeline-item p {
     margin: 0.8rem 0 0;
     color: var(--about-soft);
@@ -710,6 +797,12 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
     }
     .story-index__grid {
       grid-template-columns: 1fr;
+    }
+    .chapter-art {
+      float: none;
+      display: block;
+      width: 100%;
+      margin: 1.25rem 0 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -417,6 +417,34 @@
       "kind": "site-asset",
       "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
     },
+    "src/images/about-desktop.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/about-handheld.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/about-homebrew.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/about-phones.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/about-smart-home.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/about-first-website.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/about-breakfast.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
     "src/images/jordan-family.webp": {
       "kind": "site-asset",
       "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
