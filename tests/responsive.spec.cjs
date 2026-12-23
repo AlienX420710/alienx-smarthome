@@ -40,6 +40,16 @@ for (const [width, height] of viewports)
           },
         }),
       );
+      // The recorded history lives in a production database.
+      await page.route('**/api/uptime', (route) =>
+        route.fulfill({
+          json: {
+            today: '2026-09-11',
+            lastCheckAt: 1789084800000,
+            days: [{ day: '2026-09-11', checks: 288, answered: 287 }],
+          },
+        }),
+      );
       await page.route(
         'https://challenges.cloudflare.com/turnstile/v0/api.js**',
         (route) =>
