@@ -826,3 +826,93 @@ for (const width of [320, 393]) {
     await expectCurrentVisible('Start a project');
   });
 }
+
+test('Status help opens the problem report form, which sends a report', async ({
+  page,
+}) => {
+  const submissions = [];
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.turnstile={render(el){const i=document.createElement('input');i.type='hidden';i.name='website';i.value='mock-token';el.appendChild(i);return 'mock-widget'},remove(){},reset(){}};window.alienxTurnstileLoad();`,
+    }),
+  );
+  await page.route('**/api/inquiry', (route) => {
+    submissions.push(route.request().postDataJSON());
+    return submissions.length === 1
+      ? route.fulfill({ status: 502, json: { error: 'Mock unavailable' } })
+      : route.fulfill({ json: { ok: true } });
+  });
+  await page.goto(base + '/status/');
+  await page
+    .locator('main')
+    .getByRole('link', { name: 'Report a problem' })
+    .click();
+  await expect(page).toHaveURL(/\/status\/report\/?$/);
+  await expect(page.locator('h1')).toHaveText('What went wrong?');
+  const send = page.getByRole('button', { name: 'Send the report' });
+  await expect(page.locator('[name=website]')).toHaveValue('mock-token');
+  await send.click();
+  await expect(page.getByLabel('What happened?')).toBeFocused();
+  await expect(page.locator('[data-error=email]')).not.toBeEmpty();
+  expect(submissions).toEqual([]);
+  await page.getByLabel('What happened?').fill('The menu did not open.');
+  await page.getByLabel('Which page were you on?').fill('Home');
+  await page.getByLabel('Your name').fill('Test Person');
+  await page.getByLabel('Your email').fill('test@example.test');
+  await send.click();
+  await expect(page.locator('#form-status')).toHaveText('Mock unavailable');
+  await expect(page.getByLabel('What happened?')).toHaveValue(
+    'The menu did not open.',
+  );
+  await send.click();
+  await expect(page).toHaveURL(/\/status\/report\/sent\/?$/);
+  await expect(page.locator('h1')).toHaveText('Thank you, Test!');
+  expect(submissions[1]).toEqual({
+    kind: 'report',
+    name: 'Test Person',
+    email: 'test@example.test',
+    page: 'Home',
+    device: '',
+    message: 'The menu did not open.',
+    faxNumber: '',
+    website: 'mock-token',
+  });
+});
+
+test('Uptime history shows recorded days, misses and gaps honestly', async ({
+  page,
+}) => {
+  let reply = {
+    json: {
+      today: '2027-01-02',
+      lastCheckAt: Date.parse('2027-01-02T18:00:00Z'),
+      days: [
+        { day: '2026-12-31', checks: 288, answered: 288 },
+        { day: '2027-01-01', checks: 288, answered: 286 },
+        { day: '2027-01-02', checks: 144, answered: 144 },
+      ],
+    },
+  };
+  await page.route('**/api/uptime', (route) => route.fulfill(reply));
+  await page.goto(base + '/status/');
+  const history = page.locator('.history');
+  await expect(history.locator('[data-uptime-percent]')).toHaveText('99.72%');
+  await expect(history.locator('[data-uptime-summary]')).toHaveText(
+    'Missed checks: January 1 (2 of 288).',
+  );
+  await expect(history.locator('[data-uptime-checks]')).toHaveText('720');
+  await expect(history.locator('i')).toHaveCount(90);
+  await expect(history.locator('[data-day=unchecked]')).toHaveCount(87);
+  await expect(history.locator('i').last()).toHaveAttribute(
+    'title',
+    'January 2: 144 of 144 checks answered',
+  );
+  reply = { status: 503, json: { error: 'unavailable' } };
+  await page.reload();
+  await expect(history.locator('[data-uptime-summary]')).toContainText(
+    'couldn’t be loaded',
+  );
+  await expect(history.locator('[data-uptime-percent]')).toHaveText('—');
+  await expect(history.locator('[data-day]')).toHaveCount(0);
+});

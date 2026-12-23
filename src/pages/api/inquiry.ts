@@ -28,6 +28,8 @@ const STRING_SCHEMA = {
   company: { max: MAX_COMPANY_LENGTH },
   timezone: { max: MAX_TIMEZONE_LENGTH },
   message: { min: MIN_MESSAGE_LENGTH, max: MAX_MESSAGE_LENGTH },
+  page: { max: 200 },
+  device: { max: 120 },
 };
 const CONTACT_METHODS = new Set(['email', 'phone', 'text', 'either']),
   CONTACT_TIMES = new Set(['morning', 'afternoon', 'evening', 'anytime']),
@@ -59,6 +61,9 @@ const CONTACT_METHODS = new Set(['email', 'phone', 'text', 'either']),
   ]),
   SOURCES = new Set(['google', 'social', 'referral', 'experience', 'other']);
 interface InquiryPayload {
+  kind?: unknown;
+  page?: unknown;
+  device?: unknown;
   name?: unknown;
   email?: unknown;
   phone?: unknown;
@@ -80,9 +85,99 @@ const text = trimmedText,
   allowed = (value: string, values: Set<string>) =>
     validateString(value, { allowed: values }),
   cleanSingleLine = singleLineText,
-  cleanMessage = multilineText;
+  cleanMessage = multilineText,
+  singleLine = (value: unknown) =>
+    typeof value === 'string' ? cleanSingleLine(value) : '';
 const label = (value: string) =>
   value.replaceAll('-', ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+type Delivery = {
+  subject: string;
+  label: string;
+  heading: string;
+  messageLabel: string;
+  details: ReadonlyArray<readonly [string, string]>;
+  websiteUrl?: string;
+};
+async function deliver(
+  requestId: string,
+  email: string,
+  message: string,
+  { subject, label, heading, messageLabel, details, websiteUrl }: Delivery,
+) {
+  const resendApiKey = (env as unknown as { RESEND_API_KEY?: string })
+    .RESEND_API_KEY;
+  if (!resendApiKey) {
+    console.error('RESEND_API_KEY is not configured.', { requestId });
+    return json(
+      { error: 'Email service is not configured.', requestId },
+      503,
+      requestId,
+    );
+  }
+  const plainText = [
+    label === 'INQUIRY'
+      ? 'ALIENX SMARTHOME — NEW INQUIRY'
+      : `ALIENX SMARTHOME — ${label}`,
+    '',
+    ...details.map(([key, value]) => `${key}: ${value}`),
+    '',
+    messageLabel,
+    message,
+  ].join('\n');
+  const htmlDetails = details
+    .map(
+      ([key, value]) =>
+        `<tr><td style="padding:9px 0;color:#667085;width:180px;vertical-align:top;">${escapeHtml(key)}</td><td style="padding:9px 0;color:#101828;vertical-align:top;font-weight:600;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join('');
+  const safeMessage = escapeHtml(message).replaceAll('\n', '<br />'),
+    safeWebsite = websiteUrl ? escapeHtml(websiteUrl) : '';
+  const idempotencyKey =
+    'alienx-' + (await contentDigest([requestId, details, message]));
+  const acceptance = await acceptMail(() =>
+    sendProductionMail(resendApiKey, idempotencyKey, {
+      reply_to: email,
+      subject,
+      html: `<!doctype html><html><body style="margin:0;background:#f4f6fa;font-family:Arial,Helvetica,sans-serif;color:#172033;"><div style="max-width:700px;margin:32px auto;padding:0 16px;"><div style="overflow:hidden;border:1px solid #dfe4ec;border-radius:18px;background:#fff;box-shadow:0 8px 30px rgba(16,24,40,.08);"><div style="padding:24px 28px;background:#080d18;color:#fff;"><div style="font-size:12px;letter-spacing:2px;font-weight:700;color:#9eabc4;">ALIENX / ${label}</div><h1 style="margin:10px 0 0;font-size:26px;line-height:1.2;color:#fff;">${heading}</h1></div><div style="padding:26px 28px;"><table role="presentation" style="width:100%;border-collapse:collapse;">${htmlDetails}</table><div style="margin:18px 0 22px;border-top:1px solid #e7eaf0;"></div><div style="font-size:12px;letter-spacing:1.5px;font-weight:700;color:#667085;margin-bottom:10px;">${messageLabel}</div><div style="font-size:16px;line-height:1.7;color:#344054;">${safeMessage}</div>${safeWebsite ? `<div style="margin-top:20px;font-size:13px;"><a href="${safeWebsite}" style="color:#315bdc;text-decoration:none;">Open submitted website →</a></div>` : ''}</div></div><p style="margin:16px 0;text-align:center;font-size:12px;color:#98a2b3;">Submitted through alienxsmarthome.com · ${escapeHtml(requestId)}</p></div></body></html>`,
+      text: plainText,
+    }),
+  );
+  if (
+    acceptance.outcome === 'request-failed' ||
+    acceptance.outcome === 'rejected'
+  ) {
+    console.error('Resend email request failed.', {
+      requestId,
+      ...(acceptance.outcome === 'rejected'
+        ? { status: acceptance.status }
+        : {}),
+    });
+    return json(
+      { error: 'We could not send your message. Please try again.', requestId },
+      502,
+      requestId,
+    );
+  }
+  if (acceptance.outcome === 'unconfirmed') {
+    console.error('Resend returned success without an email ID.', {
+      requestId,
+    });
+    return json(
+      {
+        error:
+          'We could not confirm that your message was accepted. Please try again.',
+        requestId,
+      },
+      502,
+      requestId,
+    );
+  }
+  console.info('Inquiry email accepted by Resend.', {
+    requestId,
+    emailId: acceptance.id,
+  });
+  return json({ ok: true, requestId }, 200, requestId);
+}
 export const POST: APIRoute = async ({ locals }) => {
   const verified = locals.verifiedInquiry;
   if (!verified)
@@ -130,6 +225,43 @@ export const POST: APIRoute = async ({ locals }) => {
       400,
       requestId,
     );
+  if (payload.kind === 'report') {
+    const page = singleLine(payload.page),
+      device = singleLine(payload.device);
+    if (
+      !validateString(page, STRING_SCHEMA.page) ||
+      !validateString(device, STRING_SCHEMA.device)
+    )
+      return json(
+        { error: 'Please shorten the page or device details.', requestId },
+        400,
+        requestId,
+      );
+    if (!validateString(message, STRING_SCHEMA.message))
+      return json(
+        {
+          error: 'Please say a little more about what happened.',
+          requestId,
+        },
+        400,
+        requestId,
+      );
+    return deliver(requestId, email, message, {
+      subject: `AlienX problem report — ${name}`,
+      label: 'PROBLEM REPORT',
+      heading: 'Something needs a look',
+      messageLabel: 'WHAT HAPPENED',
+      details: [
+        ['Name', name],
+        ['Email', email],
+        ['Page', page || 'Not provided'],
+        ['Device or browser', device || 'Not provided'],
+        ['Request ID', requestId],
+      ],
+    });
+  }
+  if (payload.kind !== undefined)
+    return json({ error: 'Invalid request.', requestId }, 400, requestId);
   if (phone && !validPhone(phone, MAX_PHONE_LENGTH, /^[+()\d\s.-]+$/))
     return json(
       { error: 'Please provide a valid phone number.', requestId },
@@ -215,96 +347,32 @@ export const POST: APIRoute = async ({ locals }) => {
       400,
       requestId,
     );
-  const resendApiKey = (env as unknown as { RESEND_API_KEY?: string })
-    .RESEND_API_KEY;
-  if (!resendApiKey) {
-    console.error('RESEND_API_KEY is not configured.', { requestId });
-    return json(
-      { error: 'Email service is not configured.', requestId },
-      503,
-      requestId,
-    );
-  }
-  const details = [
-    ['Name', name],
-    ['Email', email],
-    ['Phone', phone || 'Not provided'],
-    ['Company', company || 'Not provided'],
-    ['Website', websiteUrl || 'Not provided'],
-    ['Best contact method', label(contactMethod)],
-    ['Best time', contactTime ? label(contactTime) : 'Not provided'],
-    ['Time zone', timezone || 'Not provided'],
-    ['Project', label(projectType)],
-    [
-      'Current website',
-      currentWebsite ? label(currentWebsite) : 'Not provided',
+  return deliver(requestId, email, message, {
+    subject: `New AlienX inquiry — ${name}${company ? ` / ${company}` : ''}`,
+    label: 'INQUIRY',
+    heading: 'New conversation started',
+    messageLabel: 'PROJECT DETAILS',
+    websiteUrl,
+    details: [
+      ['Name', name],
+      ['Email', email],
+      ['Phone', phone || 'Not provided'],
+      ['Company', company || 'Not provided'],
+      ['Website', websiteUrl || 'Not provided'],
+      ['Best contact method', label(contactMethod)],
+      ['Best time', contactTime ? label(contactTime) : 'Not provided'],
+      ['Time zone', timezone || 'Not provided'],
+      ['Project', label(projectType)],
+      [
+        'Current website',
+        currentWebsite ? label(currentWebsite) : 'Not provided',
+      ],
+      ['Timeline', timeline ? label(timeline) : 'Not provided'],
+      ['Budget', budget ? label(budget) : 'Not sure / not provided'],
+      ['Source', source ? label(source) : 'Not provided'],
+      ['Request ID', requestId],
     ],
-    ['Timeline', timeline ? label(timeline) : 'Not provided'],
-    ['Budget', budget ? label(budget) : 'Not sure / not provided'],
-    ['Source', source ? label(source) : 'Not provided'],
-    ['Request ID', requestId],
-  ] as const;
-  const plainText = [
-    'ALIENX SMARTHOME — NEW INQUIRY',
-    '',
-    ...details.map(([key, value]) => `${key}: ${value}`),
-    '',
-    'PROJECT DETAILS',
-    message,
-  ].join('\n');
-  const htmlDetails = details
-    .map(
-      ([key, value]) =>
-        `<tr><td style="padding:9px 0;color:#667085;width:180px;vertical-align:top;">${escapeHtml(key)}</td><td style="padding:9px 0;color:#101828;vertical-align:top;font-weight:600;">${escapeHtml(value)}</td></tr>`,
-    )
-    .join('');
-  const safeMessage = escapeHtml(message).replaceAll('\n', '<br />'),
-    safeWebsite = websiteUrl ? escapeHtml(websiteUrl) : '';
-  const idempotencyKey =
-    'alienx-' + (await contentDigest([requestId, details, message]));
-  const acceptance = await acceptMail(() =>
-    sendProductionMail(resendApiKey, idempotencyKey, {
-      reply_to: email,
-      subject: `New AlienX inquiry — ${name}${company ? ` / ${company}` : ''}`,
-      html: `<!doctype html><html><body style="margin:0;background:#f4f6fa;font-family:Arial,Helvetica,sans-serif;color:#172033;"><div style="max-width:700px;margin:32px auto;padding:0 16px;"><div style="overflow:hidden;border:1px solid #dfe4ec;border-radius:18px;background:#fff;box-shadow:0 8px 30px rgba(16,24,40,.08);"><div style="padding:24px 28px;background:#080d18;color:#fff;"><div style="font-size:12px;letter-spacing:2px;font-weight:700;color:#9eabc4;">ALIENX / INQUIRY</div><h1 style="margin:10px 0 0;font-size:26px;line-height:1.2;color:#fff;">New conversation started</h1></div><div style="padding:26px 28px;"><table role="presentation" style="width:100%;border-collapse:collapse;">${htmlDetails}</table><div style="margin:18px 0 22px;border-top:1px solid #e7eaf0;"></div><div style="font-size:12px;letter-spacing:1.5px;font-weight:700;color:#667085;margin-bottom:10px;">PROJECT DETAILS</div><div style="font-size:16px;line-height:1.7;color:#344054;">${safeMessage}</div>${safeWebsite ? `<div style="margin-top:20px;font-size:13px;"><a href="${safeWebsite}" style="color:#315bdc;text-decoration:none;">Open submitted website →</a></div>` : ''}</div></div><p style="margin:16px 0;text-align:center;font-size:12px;color:#98a2b3;">Submitted through alienxsmarthome.com · ${escapeHtml(requestId)}</p></div></body></html>`,
-      text: plainText,
-    }),
-  );
-  if (
-    acceptance.outcome === 'request-failed' ||
-    acceptance.outcome === 'rejected'
-  ) {
-    console.error('Resend email request failed.', {
-      requestId,
-      ...(acceptance.outcome === 'rejected'
-        ? { status: acceptance.status }
-        : {}),
-    });
-    return json(
-      { error: 'We could not send your message. Please try again.', requestId },
-      502,
-      requestId,
-    );
-  }
-  if (acceptance.outcome === 'unconfirmed') {
-    console.error('Resend returned success without an email ID.', {
-      requestId,
-    });
-    return json(
-      {
-        error:
-          'We could not confirm that your message was accepted. Please try again.',
-        requestId,
-      },
-      502,
-      requestId,
-    );
-  }
-  console.info('Inquiry email accepted by Resend.', {
-    requestId,
-    emailId: acceptance.id,
   });
-  return json({ ok: true, requestId }, 200, requestId);
 };
 export const ALL: APIRoute = async () =>
   json({ error: 'Method not allowed.' }, 405);

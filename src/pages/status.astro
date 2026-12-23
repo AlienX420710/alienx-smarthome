@@ -69,6 +69,15 @@ const live = {
     YYZ: 'Toronto',
   },
 };
+const history = {
+  endpoint: '/api/uptime',
+  empty: '—',
+  noChecks: 'No checks recorded yet.',
+  noMisses: 'No missed checks.',
+  missedDays: 'Missed checks:',
+  unavailable: 'The history couldn’t be loaded just now. Try again later.',
+};
+const historyDays = Array.from({ length: 90 });
 const meanings = [
   {
     state: 'operational',
@@ -354,6 +363,54 @@ const meanings = [
         </dl>
       </section>
 
+      <section
+        class="history"
+        aria-labelledby="history-title"
+        data-uptime-history={JSON.stringify(history)}
+      >
+        <div class="live__head">
+          <div>
+            <p class="eyebrow">THE LAST 90 DAYS</p>
+            <h2 id="history-title">And the rest of the time?</h2>
+          </div>
+          <p class="live__latest" data-uptime-percent>
+            …
+          </p>
+        </div>
+        <div class="history__bars" data-uptime-bars aria-hidden="true">
+          {historyDays.map(() => (
+            <i />
+          ))}
+        </div>
+        <p class="history__ends" aria-hidden="true">
+          <span>90 days ago</span>
+          <span>Today</span>
+        </p>
+        <p class="history__summary" data-uptime-summary aria-live="polite">
+          Loading the history…
+        </p>
+        <p class="live__note">
+          A separate system visits this site every five minutes, day and night.
+          If it gets no answer, it tries once more before counting a miss. Empty
+          days were not checked, so they count neither way. Checking began
+          December 23, 2026.
+        </p>
+        <dl class="live__facts history__facts">
+          <div>
+            <dt>Checks recorded</dt>
+            <dd data-uptime-checks>…</dd>
+          </div>
+          <div>
+            <dt>Checks missed</dt>
+            <dd data-uptime-missed>…</dd>
+          </div>
+          <div>
+            <dt>Last recorded check</dt>
+            <dd data-uptime-last>…</dd>
+          </div>
+        </dl>
+      </section>
+
       <section class="path" aria-labelledby="overall-title">
         <p class="eyebrow">FOLLOW THE SIGNAL</p>
         <h2 id="overall-title">The path your message takes.</h2>
@@ -398,6 +455,10 @@ const meanings = [
             This page rechecks everything while you have it open.
           </li>
           <li>
+            <strong>Every five minutes</strong>A separate system visits the site
+            and keeps the history above.
+          </li>
+          <li>
             <strong>Day and night</strong>
             Automated tests visit the live site around the clock and after every
             release.
@@ -420,14 +481,15 @@ const meanings = [
       <section class="help" aria-labelledby="help-title">
         <h2 id="help-title">Something still not working?</h2>
         <p>Tell me what you saw, and I’ll take a look.</p>
-        <a href="/contact" tabindex="0">
-          Tell me about it →
+        <a href="/status/report/" tabindex="0">
+          Report a problem →
         </a>
       </section>
     </main>
     <Footer />
     <script is:inline type="module" src="/status-dashboard.js"></script>
     <script is:inline type="module" src="/live-signal.js"></script>
+    <script is:inline type="module" src="/uptime-history.js"></script>
   </body>
 </html>
 
@@ -713,6 +775,56 @@ const meanings = [
   .live__facts a {
     color: inherit;
     text-underline-offset: 0.2em;
+  }
+
+  /* Recorded days. Shape carries the state too: missed days are short, and
+     days without checks are hollow. */
+  .history {
+    margin-top: 7rem;
+  }
+  .history__bars {
+    display: grid;
+    grid-template-columns: repeat(90, minmax(0, 1fr));
+    align-items: end;
+    gap: clamp(1px, 0.3vw, 4px);
+    height: 5rem;
+    margin-top: 2.5rem;
+  }
+  .history__bars i {
+    box-sizing: border-box;
+    height: 100%;
+    border: 1px solid var(--label);
+    border-radius: 3px;
+    opacity: 0.45;
+  }
+  .history__bars i[data-day='answered'] {
+    border-color: var(--ok);
+    background: var(--ok);
+    opacity: 1;
+  }
+  .history__bars i[data-day='missed'] {
+    height: 55%;
+    border-color: var(--bad);
+    background: var(--bad);
+    opacity: 1;
+  }
+  .history__ends {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.6rem 0 0;
+    color: var(--detail);
+    font-size: 0.9rem;
+  }
+  .history__summary {
+    margin: 1.75rem 0 0;
+    color: var(--page-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .history__facts {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    column-gap: 4rem;
   }
 
   /* The four stops along one dotted trail. */
@@ -1229,6 +1341,7 @@ const meanings = [
       margin: 0 auto;
     }
     .live,
+    .history,
     .path,
     .meanings,
     .behind,
@@ -1285,6 +1398,18 @@ const meanings = [
     .live__facts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       justify-content: stretch;
+    }
+    .history__facts {
+      column-gap: 2rem;
+    }
+    .history__facts div:last-child {
+      grid-column: 1 / -1;
+    }
+    /* Too narrow for outlines: empty days become a faint fill. */
+    .history__bars i {
+      border: 0;
+      background: var(--label);
+      opacity: 0.22;
     }
     .live__bars {
       height: 6.5rem;

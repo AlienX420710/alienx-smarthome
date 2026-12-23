@@ -20,9 +20,25 @@
 </p>
 
 [alienxsmarthome.com](https://alienxsmarthome.com) · [Current state](docs/project-state.md) ·
-[Quality](QUALITY.md) · [Security reporting](SECURITY.md)
+[Quality](QUALITY.md) · [Live status](https://alienxsmarthome.com/status/)
 
-Technology showcase and automation portfolio; no invented clients or results.
+The home of AlienX SmartHome: websites, smart-home automation and the systems behind
+them, built by Jordan. Everything shown is real work; no invented clients or results.
+
+| On the site                                          | What it shows                                                                           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Home](https://alienxsmarthome.com)                  | The work, the engineering behind it and why it is built this way                        |
+| [About Me](https://alienxsmarthome.com/about/)       | The personal story, told in illustrated chapters                                        |
+| [AlienX Orders](https://alienxsmarthome.com/orders/) | The ordering system that runs a real breakfast-burrito business                         |
+| [Live status](https://alienxsmarthome.com/status/)   | Real replies timed in your browser, and 90 days of uptime recorded by a separate system |
+
+## Something wrong?
+
+- **A problem with the site:** use the [report form](https://alienxsmarthome.com/status/report/), or
+  [open an issue](https://github.com/AlienX420710/alienx-smarthome/issues/new/choose) if you use GitHub.
+- **A security problem:** keep it private and use
+  [GitHub's private report form](https://github.com/AlienX420710/alienx-smarthome/security/advisories/new).
+  [SECURITY.md](SECURITY.md) has the details.
 
 ## Maintainer map
 

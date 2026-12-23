@@ -1,0 +1,32 @@
+name: Report a problem
+description: Something on the website is broken, confusing or hard to use
+title: 'Problem: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This report is public. Leave out passwords, contact details and anything
+        else private. For a security problem, go back and choose the private
+        security report instead.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you tapped or typed, and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      placeholder: The page's address, or its name
+  - type: input
+    id: device
+    attributes:
+      label: What were you using?
+      placeholder: iPhone with Safari, for example

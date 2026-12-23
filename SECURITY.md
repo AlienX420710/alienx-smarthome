@@ -4,7 +4,12 @@
 
 If you discover a security vulnerability in AlienX SmartHome, please report it privately rather than opening a public GitHub issue.
 
-Email security reports to **alienx@alienxsmarthome.com**.
+Use either private route:
+
+- [GitHub's private report form](https://github.com/AlienX420710/alienx-smarthome/security/advisories/new) (recommended). Only the owners can see it, and the fix can be worked on there.
+- Email **alienx@alienxsmarthome.com**.
+
+For an ordinary problem that is not a security risk, [open an issue](https://github.com/AlienX420710/alienx-smarthome/issues/new/choose) or use the [report form on the site](https://alienxsmarthome.com/status/report/).
 
 Please include, when possible:
 

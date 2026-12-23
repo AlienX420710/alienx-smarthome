@@ -830,6 +830,48 @@
     "tsconfig.json": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "src/uptime.ts": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "public/uptime-history.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "tests/uptime.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "src/pages/api/uptime.ts": {
+      "kind": "adapter",
+      "reason": "Binds this site's read-only uptime database and response cache to the shared history reader.",
+      "engines": ["uptimeResponse"]
+    },
+    "public/report-form.js": {
+      "kind": "adapter",
+      "reason": "Problem report field rules, JSON payload and response copy for shared submission lifecycle.",
+      "engines": ["createSiteFormClient"]
+    },
+    "public/.well-known/security.txt": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/pages/status/report.astro": {
+      "kind": "site-template",
+      "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
+    },
+    "src/pages/status/report/sent.astro": {
+      "kind": "site-template",
+      "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
+    },
+    ".github/ISSUE_TEMPLATE/problem.yml": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    ".github/ISSUE_TEMPLATE/config.yml": {
+      "kind": "site-data",
+      "reason": "Site-specific reporting links for the GitHub issue chooser."
     }
   }
 }
