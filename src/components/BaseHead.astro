@@ -17,8 +17,8 @@ const {
   title,
   description,
   image = '/alienx-social-preview.webp',
-  robots = ['/contact/success', '/status/report/sent'].some((path) =>
-    Astro.url.pathname.startsWith(path),
+  robots = ['/contact/success', '/status/report/sent', '/account'].some(
+    (path) => Astro.url.pathname.startsWith(path),
   )
     ? 'noindex, follow'
     : 'index, follow',
@@ -60,6 +60,7 @@ const preferences = {
     '/orders': 'orders',
     '/contact': 'contact',
     '/contact/success': 'contact-success',
+    '/account': 'account',
   },
 };
 const structuredData = {

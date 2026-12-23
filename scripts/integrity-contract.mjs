@@ -158,7 +158,11 @@ export function assertCsp(header, html) {
     'form-action': ["'self'"],
     'img-src': site.csp.imageSources,
     'font-src': ["'self'"],
-    'connect-src': ["'self'", 'https://challenges.cloudflare.com'],
+    'connect-src': [
+      "'self'",
+      'https://challenges.cloudflare.com',
+      ...(site.csp.connectSources ?? []),
+    ],
     'frame-src': ['https://challenges.cloudflare.com'],
   };
   const policies = [...headers, ...metas];

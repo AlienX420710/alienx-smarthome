@@ -872,6 +872,26 @@
     ".github/ISSUE_TEMPLATE/config.yml": {
       "kind": "site-data",
       "reason": "Site-specific reporting links for the GitHub issue chooser."
+    },
+    "public/account.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "tests/account.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "src/pages/account.astro": {
+      "kind": "site-template",
+      "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
+    },
+    "public/_redirects": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "tests/account.spec.cjs": {
+      "kind": "site-test",
+      "reason": "Independent acceptance fixtures for this site’s routes, schemas, rendered controls and identity. Shared engine suites are additionally byte checked."
     }
   }
 }

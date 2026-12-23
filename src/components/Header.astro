@@ -66,6 +66,18 @@ import { SITE_TITLE } from '../consts';
         </svg>
         <span>Source</span>
       </a>
+      <a
+        tabindex="0"
+        class="account-link"
+        href="/account/"
+        aria-label="Account"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+        </svg>
+        <span>Account</span>
+      </a>
     </div>
   </nav>
 </header>
@@ -143,7 +155,8 @@ import { SITE_TITLE } from '../consts';
     margin-left: 0.5rem;
   }
   .ha-link,
-  .source-link {
+  .source-link,
+  .account-link {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -156,7 +169,9 @@ import { SITE_TITLE } from '../consts';
       color 180ms ease;
   }
   .ha-link:hover,
-  .ha-link:focus-visible {
+  .ha-link:focus-visible,
+  .account-link:hover,
+  .account-link:focus-visible {
     color: var(--brand-green);
     opacity: 1;
   }
@@ -166,7 +181,8 @@ import { SITE_TITLE } from '../consts';
     opacity: 1;
   }
   .ha-link svg,
-  .source-link svg {
+  .source-link svg,
+  .account-link svg {
     width: 1rem;
     height: 1rem;
     fill: none;
@@ -261,7 +277,8 @@ import { SITE_TITLE } from '../consts';
       padding: 0.3rem;
     }
     .ha-link,
-    .source-link {
+    .source-link,
+    .account-link {
       min-width: 44px;
       min-height: 44px;
       justify-content: center;
@@ -270,13 +287,18 @@ import { SITE_TITLE } from '../consts';
       gap: 0.35rem;
     }
     .ha-link span,
-    .source-link span {
+    .account-link span {
+      display: none;
+    }
+    /* The footer carries the source link here; four controls do not fit. */
+    .source-link {
       display: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .ha-link,
-    .source-link {
+    .source-link,
+    .account-link {
       transition: none;
     }
     .internal-links {

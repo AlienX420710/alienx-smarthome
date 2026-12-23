@@ -50,6 +50,17 @@ for (const [width, height] of viewports)
           },
         }),
       );
+      // Other services a page may ask answer only the production origin.
+      for (const origin of site.csp.connectSources ?? [])
+        await page.route(`${origin}/**`, (route) =>
+          route.fulfill({
+            headers: {
+              'Access-Control-Allow-Origin': baseURL,
+              'Access-Control-Allow-Credentials': 'true',
+            },
+            json: { signedIn: false },
+          }),
+        );
       await page.route(
         'https://challenges.cloudflare.com/turnstile/v0/api.js**',
         (route) =>

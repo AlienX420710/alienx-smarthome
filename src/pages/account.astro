@@ -1,0 +1,235 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+
+const service = 'https://orders.alienxsmarthome.com';
+const account = {
+  session: `${service}/account/session`,
+  end: `${service}/account/session/end`,
+  signIn: 'Sign in',
+  greeting: 'Hi,',
+  noName: 'You’re signed in.',
+  signedOut: 'You’re signed out here and on the burrito site.',
+  unavailable:
+    'I couldn’t check whether you’re signed in. You can still sign in below.',
+  endFailed: 'That didn’t work, so you’re still signed in. Please try again.',
+};
+const places = [
+  {
+    href: `${service}/order`,
+    title: 'Order burritos',
+    text: 'Build yours for the next open day.',
+  },
+  {
+    href: `${service}/orders`,
+    title: 'My orders',
+    text: 'What’s coming up, and what you had before.',
+  },
+  {
+    href: `${service}/profile`,
+    title: 'Profile and security',
+    text: 'Your name, password, passkeys, notifications and devices.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={`Account — ${SITE_TITLE}`}
+      description="Sign in to AlienX SmartHome with the same account you use for AlienX Breakfast Burritos."
+    />
+  </head>
+  <body>
+    <Header />
+    <main id="main-content" tabindex="-1">
+      <div data-account={JSON.stringify(account)} data-state="checking">
+        <p class="eyebrow">ALIENX ACCOUNT</p>
+        <p class="message" role="status" data-account-message></p>
+
+        <h1 tabindex="-1" data-account-title>
+          {account.signIn}
+        </h1>
+        <div data-account-out>
+          <p class="lede">
+            One account for AlienX SmartHome and AlienX Breakfast Burritos. Sign
+            in to either one and you’re signed in to both.
+          </p>
+          <div class="actions">
+            <a
+              tabindex="0"
+              class="action primary"
+              href={`${service}/?return=alienx`}
+            >
+              Sign in
+            </a>
+            <a
+              tabindex="0"
+              class="action"
+              href={`${service}/signup?return=alienx`}
+            >
+              Create an account
+            </a>
+          </div>
+          <p class="note">
+            Use a passkey, a password or an emailed code. New accounts need an
+            invite code.
+          </p>
+        </div>
+
+        <div data-account-in hidden>
+          <p class="lede">Signed in here and on the burrito site.</p>
+          <ul>
+            {places.map(({ href, title, text }) => (
+              <li>
+                <a tabindex="0" href={href}>
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button class="action" type="button" data-account-end>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </main>
+    <Footer />
+    <script is:inline type="module" src="/account.js"></script>
+  </body>
+</html>
+
+<style>
+  main {
+    --detail: #a0acc1;
+    --accent: #39ff5a;
+    --line: #3a4763;
+    width: min(760px, calc(100% - 40px));
+    min-height: 60vh;
+    margin: 0 auto;
+    padding: 5rem 0 7rem;
+  }
+  @media (prefers-color-scheme: light) {
+    :global(html:not([data-alienx-theme])) main {
+      --detail: #46566f;
+      --accent: #16803b;
+      --line: #8c98b0;
+    }
+  }
+  :global(html[data-alienx-theme='light']) main {
+    --detail: #46566f;
+    --accent: #16803b;
+    --line: #8c98b0;
+  }
+  .eyebrow {
+    margin: 0 0 1rem;
+    color: var(--page-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+  }
+  .message {
+    margin: 0 0 1.25rem;
+    color: var(--detail);
+    line-height: 1.6;
+  }
+  .message:empty {
+    margin: 0;
+  }
+  h1 {
+    margin: 0;
+    color: var(--page-heading);
+    font-size: clamp(3rem, 8vw, 5.2rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
+  }
+  h1:focus {
+    outline: none;
+  }
+  .lede {
+    max-width: 36rem;
+    margin: 1.5rem 0 0;
+    color: var(--detail);
+    font-size: 1.12rem;
+    line-height: 1.65;
+  }
+  .note {
+    margin: 1.5rem 0 0;
+    color: var(--detail);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.2rem;
+    padding: 0 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--page-heading);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .action:hover {
+    border-color: var(--accent);
+  }
+  .action.primary {
+    border-color: #39ff5a;
+    background: #39ff5a;
+    color: #05070c;
+  }
+  .action:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  ul {
+    margin: 2.5rem 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+  li a {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.1rem 0;
+    color: var(--page-heading);
+    text-decoration: none;
+  }
+  li strong {
+    font-size: 1.2rem;
+  }
+  li span {
+    color: var(--detail);
+    line-height: 1.5;
+  }
+  li a:hover strong {
+    color: var(--accent);
+  }
+  @media (max-width: 520px) {
+    main {
+      width: calc(100% - 28px);
+      padding: 3rem 0 5rem;
+    }
+    .action {
+      width: 100%;
+    }
+  }
+</style>

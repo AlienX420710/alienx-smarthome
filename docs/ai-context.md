@@ -64,6 +64,13 @@ noindex `/status/report/sent/`. The Status page, footer, error pages and command
 link to it; `/contact/` stays the project form. `public/.well-known/security.txt` and
 SECURITY.md carry the private route for security problems.
 
+`/account/` (and `/login`, which redirects there) is the sign-in page. AlienX Orders is the
+only account system: `public/account.js` asks `https://orders.alienxsmarthome.com/account/session`
+who is signed in, gets a name, and can ask it to sign out. This site stores no session,
+password or customer data and never reads the ordering database. `csp.connectSources` in
+`engineering.config.json` lists the outside addresses pages may contact; the integrity check
+rejects any other. The page is noindex and is linked from the header and command palette.
+
 `POST /api/inquiry` and `/api/inquiry/` share the same middleware boundary.
 Origin (when supplied) must match; Origin is not authentication. JSON only,
 16,384 streamed bytes maximum regardless of Content-Length, object payloads,
