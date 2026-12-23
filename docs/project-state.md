@@ -1,6 +1,6 @@
 # AlienX — current state
 
-Updated December 18, 2026. This file alone owns findings and dated release
+Updated December 23, 2026. This file alone owns findings and dated release
 evidence. AGENTS.md owns working rules, [architecture](ai-context.md) owns contracts,
 and [operations](release-runbook.md) owns procedures. Do not duplicate status.
 
@@ -9,6 +9,45 @@ release tied to the retired beta acceptance checklist. Versioned releases remain
 subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
+
+## December 23 live status page — verified
+
+Owner request: replace the "Configured" labels on `/status/` with evidence a visitor
+can watch. The page now times real replies in the visitor's browser, shows an
+animated night scene, and lights the path a message takes. No status request calls a
+provider or consumes a limiter counter. The shared `public/live-signal.js` engine is
+byte-identical in the paired
+[Cleaning by Cassi #162](https://github.com/Cassileigh/cleaning-by-cassi/pull/162),
+which has its own quiet page. Adoption there: adapted.
+
+[PR #222](https://github.com/AlienX420710/alienx-smarthome/pull/222) first head
+`41d7482` failed the accessibility check: the refresh button kept its busy colour for
+a frame after it was re-enabled. It now dims instead. Final head
+`4e41af58519bd9fbfb385b759f247a31edf09d0b` passed all five exact-head checks (Safari
+on its fourth attempt; the earlier ones got no macOS runner) and merged as
+`094dba54569061fa5a2c1b1c3f47ea57cb2bcec4`. On main, Safari passed on its third
+attempt after two with no runner. Meanwhile the first Workers Build had timed out
+waiting for approval ("deployment blocked") and Smoke had timed out waiting for the
+revision. Once `alienx-ci-approved-main` named that SHA, one retry of that exact build
+deployed it, and the
+[Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51272150004) re-run
+and [post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51290710010)
+passed. Both hostnames returned that revision. Live Chromium at 1280px dark and 390px
+light showed the page answering, all four checks ready, no console errors and no
+sideways overflow. This is not physical-device acceptance.
+
+## December 22 illustrated About chapters — verified
+
+The About chapters became scrolling stories with illustrations and their own pages.
+[PR #217](https://github.com/AlienX420710/alienx-smarthome/pull/217) merged as
+`5147c1f913c681fa393e354f1066c6b2ca9a3392` but its main Safari run never passed in
+three attempts, so it was not approved. It was superseded by
+[PR #220](https://github.com/AlienX420710/alienx-smarthome/pull/220), whose head
+`656a801806ac096030f9d6567f04a7da9dd14d9e` passed all five exact-head checks and merged
+as `0b54bc0952d163f1fd3e7f90e3c5ffebf3d14841`. Its five main push workflows,
+[Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51244919343) and
+[post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51246461806)
+passed on their first attempts.
 
 ## December 22 AlienX Orders showcase and personal About page — verified
 
