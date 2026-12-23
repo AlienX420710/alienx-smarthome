@@ -1,3 +1,7 @@
+// Imported, not listed as separate tags: the client router starts a page's
+// scripts all at once, so tags alone do not guarantee this order.
+import './turnstile-engine.js';
+
 (() => {
   if (window.__alienxContactSecurityBound) return;
   window.__alienxContactSecurityBound = true;

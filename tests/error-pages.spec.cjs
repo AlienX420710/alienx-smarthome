@@ -111,3 +111,30 @@ for (const mode of [
     }
   });
 }
+
+// Moving between pages keeps the first document's CSP, so a page whose styles
+// are inlined arrives unstyled when a visitor clicks through to it.
+for (const from of ['/status/', '/__alienx_missing_error_test__/'])
+  test(`report form keeps its styling when opened from ${from}`, async ({
+    page,
+  }) => {
+    const refused = [];
+    page.on('console', (message) => {
+      if (/Content Security Policy/i.test(message.text()))
+        refused.push(message.text());
+    });
+    await page.route(/^https:\/\/challenges\.cloudflare\.com\//, (route) =>
+      route.abort(),
+    );
+    await page.goto(base + from);
+    await page.evaluate(() => (window.__sameDocument = true));
+    await page.locator('main a[href="/status/report/"]').first().click();
+    await expect(page).toHaveURL(/\/status\/report\/$/);
+    await expect(page.locator('textarea[name="message"]')).toHaveCSS(
+      'border-top-left-radius',
+      '12px',
+    );
+    await expect(page.locator('.honeypot')).toHaveCSS('position', 'absolute');
+    expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
+    expect(refused).toEqual([]);
+  });

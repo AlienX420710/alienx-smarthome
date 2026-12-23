@@ -1,10 +1,16 @@
+// Imported, not listed as separate tags: the client router starts a page's
+// scripts all at once, so tags alone do not guarantee this order.
+import './confirmation-engine.js';
+import './form-client-engine.js';
+
 (() => {
   function initializeReport() {
     const form = document.querySelector('#report-form');
     if (!form) return;
+    const button = form.querySelector('#submit-button');
     window.createSiteFormClient({
       form,
-      button: form.querySelector('#submit-button'),
+      button,
       label: form.querySelector('[data-button-label]'),
       status: form.querySelector('#form-status'),
       fields: ['message', 'page', 'device', 'name', 'email'],
@@ -68,6 +74,8 @@
         };
       },
     });
+    // It starts disabled: an earlier press would send the raw form instead.
+    button.disabled = false;
   }
   window.bindSiteFormInitializer('report', initializeReport);
 })();

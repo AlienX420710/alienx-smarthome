@@ -10,6 +10,34 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 23 uptime history and problem reports — released, two form defects corrected
+
+[PR #227](https://github.com/AlienX420710/alienx-smarthome/pull/227) added the 90-day
+history, `/status/report/`, reporting routes and assistant-file pointers. Head
+`10bbd71a72b05658ce78b66d7f4a821da7cc7628` passed all five checks and merged as
+`1c9ffa4fdad58c14aeb4a4ebe2f053d4cd4d0952`. GitHub had no macOS runner for the main Safari
+run until its sixth attempt, so the first Workers Build timed out ("deployment blocked").
+After `alienx-ci-approved-main` named that SHA, one retry of that build deployed it; the
+[Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51358449093) re-run
+and [post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51424649585)
+passed. Both hostnames returned that revision, and live Chromium showed the history (71 of
+71 checks answered on its first day). No report was submitted.
+
+The live check also found that the report form lost its styling when opened by a click from
+another page. The client router keeps the first document's CSP, which did not list the
+form's inlined style. Opening the URL directly worked, so the page tests missed it. Page
+styles are now external files, as Cleaning already does (adoption there: already present),
+and `tests/error-pages.spec.cjs` opens the form by clicking. That test failed without the
+change and passes with it. Release evidence for the correction is pending.
+
+Its CI run then failed a report-form test, which exposed an older defect on both forms. The
+router inserts a page's scripts together, so a form script could run before the engine it
+needs and never start. On the live site, fresh Chromium visits that clicked through from
+another page never started the security check on 8 of 25 contact visits and 11 of 25 report
+visits, so those visitors could not send. Opening the URL directly was unaffected. The form
+scripts now import their engines; the same local measurement gave 0 of 25 on each form.
+Cleaning has no client router (adoption there: not applicable).
+
 ## December 23 live status page — verified
 
 Owner request: replace the "Configured" labels on `/status/` with evidence a visitor

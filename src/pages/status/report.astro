@@ -113,7 +113,7 @@ import { SITE_TITLE } from '../../consts';
           </div>
         </div>
         <HoneypotField />
-        <button type="submit" id="submit-button">
+        <button type="submit" id="submit-button" disabled>
           <span data-button-label>Send the report</span>
         </button>
         <p
@@ -151,9 +151,7 @@ import { SITE_TITLE } from '../../consts';
       </section>
     </main>
     <Footer />
-    <script is:inline src="/confirmation-engine.js"></script>
-    <script is:inline src="/form-client-engine.js"></script>
-    <script is:inline src="/report-form.js"></script>
+    <script is:inline type="module" src="/report-form.js"></script>
   </body>
 </html>
 

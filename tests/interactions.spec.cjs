@@ -880,6 +880,57 @@ test('Status help opens the problem report form, which sends a report', async ({
   });
 });
 
+for (const [route, name] of [
+  ['/contact/', 'Start a project'],
+  ['/status/report/', 'Report a problem'],
+])
+  test(`${route} starts when its engines arrive last after a click`, async ({
+    page,
+  }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route('https://challenges.cloudflare.com/**', (request) =>
+      request.fulfill({
+        contentType: 'application/javascript',
+        body: `window.turnstile={render(el){el.dataset.rendered='true';return 'mock-widget'},remove(){},reset(){}};window.alienxTurnstileLoad();`,
+      }),
+    );
+    await page.route(
+      /\/(?:form-client|confirmation|turnstile)-engine\.js$/,
+      async (request) => {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await request.continue();
+      },
+    );
+    await page.goto(base + '/privacy/');
+    await page.getByRole('link', { name, exact: true }).first().click();
+    await expect(page.locator('form[method=post]')).toHaveAttribute(
+      'data-bound',
+      'true',
+    );
+    await expect(page.locator('#alienx-turnstile')).toHaveAttribute(
+      'data-rendered',
+      'true',
+    );
+    expect(errors).toEqual([]);
+  });
+
+test('The report form cannot be sent before its script is ready', async ({
+  page,
+}) => {
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/report-form.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(base + '/status/report/', { waitUntil: 'commit' });
+  const send = page.getByRole('button', { name: 'Send the report' });
+  await expect(send).toBeDisabled();
+  release();
+  await expect(send).toBeEnabled();
+});
+
 test('Uptime history shows recorded days, misses and gaps honestly', async ({
   page,
 }) => {
