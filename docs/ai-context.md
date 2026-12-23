@@ -128,7 +128,9 @@ contact retries preserve request identity without reusing verification tokens.
 The command palette's Matrix command opens ten seconds of animated green code
 rain with a visible close control; it automatically closes and restores focus.
 Reduced-motion or disabled site motion leaves the static, timed dialog available.
-The About page's story index has one picture card per chapter, and every chapter is
+The About page's story index shows one chapter at a time along a winding trail, with
+CSS-only scroll animation that is fully off under reduced motion or the site's motion
+switch. Every chapter is
 its own page under `/about/<slug>/` built with `src/layouts/ChapterLayout.astro`:
 cover, introduction, "In this chapter" menu, sections and a link to the next one.
 `src/about-chapters.ts` owns chapter order, titles and card teasers. The Home

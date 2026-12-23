@@ -126,24 +126,47 @@ const covers: Record<string, { src: string; width: number; height: number }> = {
         <p class="eyebrow">THE JOURNEY</p>
         <h2 id="journey-title">One chapter led to the next.</h2>
         <div class="story-index__grid">
-          {ABOUT_CHAPTERS.map(({ slug, label, title, teaser }) => (
-            <a id={`chapter-${slug}`} href={`/about/${slug}/`} tabindex="0">
-              <img
-                class:list={[
-                  'story-index__cover',
-                  { 'story-index__cover--logo': slug === 'home-assistant' },
-                ]}
-                src={covers[slug].src}
-                width={covers[slug].width}
-                height={covers[slug].height}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <span>{label}</span>
-              <strong>{title}</strong>
-              <small>{teaser} →</small>
-            </a>
+          {ABOUT_CHAPTERS.map(({ slug, label, title, teaser }, position) => (
+            <>
+              {position > 0 && (
+                <svg
+                  class="story-trail"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M27 0 C27 62 73 38 73 100" />
+                </svg>
+              )}
+              <a
+                id={`chapter-${slug}`}
+                class="story-stop"
+                href={`/about/${slug}/`}
+                tabindex="0"
+              >
+                <div class="story-stop__art">
+                  <img
+                    class:list={[
+                      'story-index__cover',
+                      {
+                        'story-index__cover--logo': slug === 'home-assistant',
+                      },
+                    ]}
+                    src={covers[slug].src}
+                    width={covers[slug].width}
+                    height={covers[slug].height}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="story-stop__text">
+                  <span>{label}</span>
+                  <strong>{title}</strong>
+                  <small>{teaser}&nbsp;→</small>
+                </div>
+              </a>
+            </>
           ))}
         </div>
       </nav>
@@ -214,60 +237,176 @@ const covers: Record<string, { src: string; width: number; height: number }> = {
     margin-top: 6rem;
   }
   .story-index__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 2.5rem;
+    margin-top: 3.5rem;
   }
-  .story-index__grid a {
-    display: flex;
-    flex-direction: column;
-    min-height: 180px;
-    padding: 1.5rem;
-    border: 1px solid var(--about-card-border);
-    border-radius: 20px;
-    background: var(--about-surface);
+  .story-stop {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.5rem, 5vw, 4.5rem);
+    align-items: center;
+    border-radius: 24px;
     color: var(--about-heading);
     text-decoration: none;
   }
-  .story-index__grid a:hover,
-  .story-index__grid a:focus-visible {
-    border-color: var(--about-accent);
-    outline: 2px solid var(--about-accent);
-    outline-offset: 3px;
+  /* Stops alternate sides, with a trail winding between them. */
+  .story-stop:nth-of-type(even) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   }
-  .story-index__grid span {
+  .story-stop:nth-of-type(even) .story-stop__art {
+    order: 2;
+  }
+  .story-stop:focus-visible {
+    outline: 2px solid var(--about-accent);
+    outline-offset: 10px;
+  }
+  .story-stop__art {
+    position: relative;
+  }
+  .story-stop__art::before {
+    position: absolute;
+    inset: 4%;
+    border-radius: 24px;
+    background: var(--about-accent);
+    content: '';
+    filter: blur(60px);
+    opacity: 0.16;
+    transition: opacity 500ms ease;
+  }
+  .story-stop:hover .story-stop__art::before,
+  .story-stop:focus-visible .story-stop__art::before {
+    opacity: 0.42;
+  }
+  .story-index__cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    border-radius: 24px;
+    object-fit: cover;
+    transition: scale 600ms ease;
+  }
+  .story-stop:hover .story-index__cover,
+  .story-stop:focus-visible .story-index__cover {
+    scale: 1.03;
+  }
+  .story-index__cover--logo {
+    padding: 4.5rem;
+    background: linear-gradient(135deg, #eafaff, #c0edf9);
+    object-fit: contain;
+  }
+  .story-stop__text > * {
+    display: block;
+  }
+  .story-stop span {
     color: var(--about-eyebrow);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.16em;
   }
-  .story-index__grid strong {
-    margin-top: 1rem;
-    font-size: clamp(1.3rem, 2vw, 1.8rem);
-    line-height: 1.15;
+  .story-stop strong {
+    margin-top: 0.9rem;
+    font-size: clamp(1.7rem, 3.4vw, 2.7rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
-  .story-index__grid small {
-    margin-top: auto;
-    padding-top: 1.5rem;
+  .story-stop small {
+    margin-top: 1.1rem;
     color: var(--about-accent);
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 700;
+    transition: translate 300ms ease;
   }
-  .story-index__cover {
+  .story-stop:hover small,
+  .story-stop:focus-visible small {
+    translate: 8px 0;
+  }
+  .story-trail {
     display: block;
-    width: calc(100% + 3rem);
-    max-width: none;
-    height: auto;
-    aspect-ratio: 8 / 5;
-    margin: -1.5rem -1.5rem 1.5rem;
-    border-radius: 19px 19px 0 0;
-    object-fit: cover;
+    width: 100%;
+    height: 130px;
+    overflow: visible;
   }
-  .story-index__cover--logo {
-    padding: 3.5rem;
-    background: linear-gradient(135deg, #eafaff, #c0edf9);
-    object-fit: contain;
+  .story-trail:nth-of-type(even) {
+    scale: -1 1;
+  }
+  .story-trail path {
+    fill: none;
+    stroke: var(--about-accent);
+    stroke-dasharray: 2 14;
+    stroke-linecap: round;
+    stroke-width: 4px;
+    opacity: 0.75;
+    vector-effect: non-scaling-stroke;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-alienx-motion='off'])) .story-stop__art {
+      animation: story-float 7s ease-in-out infinite alternate;
+    }
+    :global(html:not([data-alienx-motion='off']))
+      .story-stop:nth-of-type(even)
+      .story-stop__art {
+      animation-delay: -3.5s;
+    }
+    :global(html:not([data-alienx-motion='off'])) .story-trail path {
+      animation: story-walk 2.4s linear infinite;
+    }
+    /* Browsers without scroll-driven animation simply show the finished path. */
+    @supports (animation-timeline: view()) {
+      :global(html:not([data-alienx-motion='off'])) .story-index__cover {
+        animation: story-arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+      :global(html:not([data-alienx-motion='off'])) .story-stop__text {
+        --from: 60px;
+        animation: story-slide linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+      :global(html:not([data-alienx-motion='off']))
+        .story-stop:nth-of-type(even)
+        .story-stop__text {
+        --from: -60px;
+      }
+      :global(html:not([data-alienx-motion='off'])) .story-trail {
+        animation: story-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+  @keyframes story-float {
+    from {
+      transform: translateY(-7px);
+    }
+    to {
+      transform: translateY(7px);
+    }
+  }
+  @keyframes story-walk {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+  @keyframes story-arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+  }
+  @keyframes story-slide {
+    from {
+      transform: translateX(var(--from));
+    }
+  }
+  @keyframes story-draw {
+    from {
+      clip-path: inset(-10px 0 100% 0);
+    }
+    to {
+      clip-path: inset(-10px 0 -10px 0);
+    }
   }
   h2 {
     max-width: 850px;
@@ -333,16 +472,15 @@ const covers: Record<string, { src: string; width: number; height: number }> = {
   .life-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 2.5rem 3rem;
     margin: 2.5rem 0 0;
     padding: 0;
     list-style: none;
   }
   .life-grid li {
-    padding: 1.75rem;
-    border: 1px solid var(--about-card-border);
-    border-radius: 20px;
-    background: var(--about-surface);
+    padding: 0.4rem 0 0.4rem 1.5rem;
+    border-left: 3px solid var(--about-accent);
+    border-radius: 3px;
   }
   .life-grid strong {
     display: block;
@@ -422,8 +560,39 @@ const covers: Record<string, { src: string; width: number; height: number }> = {
     .promise {
       margin-top: 5rem;
     }
-    .story-index__grid {
+    .story-stop,
+    .story-stop:nth-of-type(even) {
       grid-template-columns: 1fr;
+      gap: 1.5rem;
+      text-align: center;
+    }
+    .story-stop:nth-of-type(even) .story-stop__art {
+      order: 0;
+    }
+    .story-index__cover--logo {
+      padding: 3rem;
+    }
+    .story-stop__text {
+      --from: 0px !important;
+    }
+    .story-trail {
+      height: 90px;
+      margin: 0.9rem 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story-stop__art::before,
+    .story-index__cover,
+    .story-stop small {
+      transition: none;
+    }
+    .story-stop:hover .story-index__cover,
+    .story-stop:focus-visible .story-index__cover {
+      scale: none;
+    }
+    .story-stop:hover small,
+    .story-stop:focus-visible small {
+      translate: none;
     }
   }
 </style>

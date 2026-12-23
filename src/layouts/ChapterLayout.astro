@@ -149,8 +149,9 @@ const heading = rest.heading ?? chapter.title;
     flex-wrap: wrap;
     gap: 0.75rem 1.5rem;
     padding: 1.3rem;
-    border: 1px solid currentColor;
-    border-radius: 16px;
+    border-left: 3px solid
+      light-dark(var(--brand-green-dark), var(--brand-green));
+    border-radius: 3px;
   }
   nav strong {
     width: 100%;
@@ -160,7 +161,6 @@ const heading = rest.heading ?? chapter.title;
   }
   article :global(section) {
     padding: 3rem 0;
-    border-bottom: 1px solid #3c4659;
     scroll-margin-top: 5rem;
   }
   article :global(section p) {
@@ -178,6 +178,44 @@ const heading = rest.heading ?? chapter.title;
     }
     .cover:not(.cover--art) {
       min-height: 240px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-alienx-motion='off'])) .cover {
+      animation: chapter-float 7s ease-in-out infinite alternate;
+    }
+    @supports (animation-timeline: view()) {
+      :global(html:not([data-alienx-motion='off'])) article :global(section) {
+        animation: chapter-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+      :global(html:not([data-alienx-motion='off']))
+        article
+        :global(.story-art) {
+        animation: chapter-arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+  @keyframes chapter-float {
+    from {
+      transform: translateY(-6px);
+    }
+    to {
+      transform: translateY(6px);
+    }
+  }
+  @keyframes chapter-rise {
+    from {
+      transform: translateY(48px);
+    }
+  }
+  @keyframes chapter-arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
     }
   }
 </style>
