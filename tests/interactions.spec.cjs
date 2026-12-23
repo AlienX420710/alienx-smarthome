@@ -547,7 +547,18 @@ test('Status scene answers in plain words for every live state', async ({
   reply = (route) => route.fulfill({ status: 500, body: 'unavailable' });
   await page.locator('#refresh').click();
   await expect(answer).toHaveText('Can’t tell right now.');
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  // Reduced motion shortens transitions to 0.01ms rather than removing them, so a
+  // snapshot may hold a few. Anything longer, looping or scroll-driven is motion.
+  expect(
+    await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter(({ effect }) => !(effect.getComputedTiming().endTime <= 1))
+        .map(({ animationName, transitionProperty }) =>
+          String(animationName ?? transitionProperty),
+        ),
+    ),
+  ).toEqual([]);
 });
 
 for (const scheme of ['light', 'dark']) {
