@@ -36,6 +36,15 @@ passed. Both hostnames returned that revision. Live Chromium at 1280px dark and 
 light showed the page answering, all four checks ready, no console errors and no
 sideways overflow. This is not physical-device acceptance.
 
+The evidence-only [PR #224](https://github.com/AlienX420710/alienx-smarthome/pull/224)
+merged as `5e6254222cd8692c57fd786fad3e87e1453dc99d` but was not approved or deployed:
+its main Safari run got no runner once, then failed one of 209 WebKit tests. That test
+counted every running animation once under reduced motion. The shared rule shortens
+transitions to 0.01ms rather than removing them, and the snapshot held four entries. A
+Chromium run of the live page recorded four such 0.01ms transitions and no longer motion,
+so the page was unchanged. The test now fails on anything longer than 1ms, looping or
+scroll-driven, and still failed when motion was deliberately allowed.
+
 ## December 22 illustrated About chapters — verified
 
 The About chapters became scrolling stories with illustrations and their own pages.
