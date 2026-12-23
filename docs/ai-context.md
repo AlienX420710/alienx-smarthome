@@ -106,6 +106,11 @@ policies and Turnstile allowances. Cloudflare Web Analytics is owner-approved on
 and dynamic responses both need validation. No blanket COEP/unsafe-inline or blind
 replacement by Cleaning's host-only policy.
 
+Page styles are external files (`csp.externalStyles` in `engineering.config.json`), not
+inline blocks. Astro's client router keeps the first document's CSP while it swaps pages,
+so a style inlined on the next page is not in that policy and is refused. Check a new page
+by clicking through to it, not only by opening its URL.
+
 Use explicit field allowlists, pinned Prettier/Astro formatting, exact dependencies
 and synchronized lockfile, SHA-pinned Actions, minimal explicit permissions,
 read-only checkouts and trusted workflow origins. No pull_request_target, write-all
