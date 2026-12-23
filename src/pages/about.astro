@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
 import familyPhoto from '../images/jordan-family.webp';
+import cleaningArt from '../images/about-cleaning-by-cassi.webp';
 import desktopArt from '../images/about-desktop.webp';
 import handheldArt from '../images/about-handheld.webp';
 import homebrewArt from '../images/about-homebrew.webp';
@@ -182,17 +183,17 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
               />
               <p>
                 My dad introduced us to NES, SNES, and N64 emulators on Windows
-                98. Super Mario 64 was the first game I played. He showed us the
-                warp zones and the warp whistles, but the first cheat I ever
-                learned and used was the Contra code: up, up, down, down, left,
-                right, left, right, B, A, start.
+                98. The first game I ever played was Super Mario 64, on the N64
+                emulator. He showed us the warp zones and the warp whistles, but
+                the first cheat I ever learned and used was the Contra code: up,
+                up, down, down, left, right, left, right, B, A, start.
               </p>
               <p>
                 My brother hogged that computer all the time, and it made me
-                jealous. So when I got my turn, I made it count. I started with
-                Zelda, Mario, and Backyard Baseball, then found my way to Dragon
-                Quest. I came for the games, but that computer is where my
-                curiosity started.
+                jealous. So when I got my turn, I made it count. Super Mario 64
+                was where it all started, and from there I played Zelda,
+                Backyard Baseball, and Dragon Quest. I came for the games, but
+                that computer is where my curiosity started.
               </p>
             </div>
           </li>
@@ -352,6 +353,15 @@ import homeAssistantMark from '../icons/social/home-assistant-logomark-color-on-
             <span class="number">07</span>
             <div>
               <h3>Cleaning By Cassi</h3>
+              <img
+                class="chapter-art"
+                src={cleaningArt.src}
+                width={cleaningArt.width}
+                height={cleaningArt.height}
+                alt="Cleaning by Cassi logo with a pink house, bubbles, and sparkles"
+                loading="lazy"
+                decoding="async"
+              />
               <p>
                 My wife, Cassi, grew up spending her summers helping her mom run
                 a cleaning business. After two years working for other
