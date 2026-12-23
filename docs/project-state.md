@@ -10,6 +10,31 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 23 shared sign-in — verified signed out
+
+Owner request: one login for this site and the burrito ordering site. AlienX Orders keeps
+the only account and session
+([orders #95](https://github.com/AlienX420710/alienx-orders/pull/95)); `/account/` shows a
+name and can sign out. Contracts are in [architecture](ai-context.md).
+[PR #231](https://github.com/AlienX420710/alienx-smarthome/pull/231) head
+`51a04e39d8b0ee2dd54ec944e5e99b0869f192eb` passed all five checks and 612 local Chromium
+tests, and merged as `1458539f5e5515bbf8a3b06fa4de76cb5717dea3`.
+
+On main, Safari finished at 21:30 UTC, six minutes after the Workers Build stopped waiting
+("Timed out waiting for required CI; deployment blocked"). Once `alienx-ci-approved-main`
+named that SHA, one retry of that build deployed it. The
+[Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51439133617) re-run and
+post-Smoke Integrity passed, and both hostnames returned that revision. Live Chromium at
+phone size, on both hostnames, showed the signed-out page by address and by a tap from the
+homepage, and Sign in opened the ordering site's AlienX sign-in. No live account was used, so
+the signed-in state is covered by tests only until the owner confirms it.
+
+A browser console may show a 503 for a page about to be opened. It is Cloudflare refusing its
+own early prefetch (`cf-speculation-refused`); the real request succeeds.
+
+Paired [Cleaning #169](https://github.com/Cassileigh/cleaning-by-cassi/pull/169) carries the
+shared files without using them. Adoption: adapted.
+
 ## December 23 uptime history and problem reports — released, two form defects corrected
 
 [PR #227](https://github.com/AlienX420710/alienx-smarthome/pull/227) added the 90-day
@@ -28,7 +53,7 @@ another page. The client router keeps the first document's CSP, which did not li
 form's inlined style. Opening the URL directly worked, so the page tests missed it. Page
 styles are now external files, as Cleaning already does (adoption there: already present),
 and `tests/error-pages.spec.cjs` opens the form by clicking. That test failed without the
-change and passes with it. Release evidence for the correction is pending.
+change and passes with it. The release is below.
 
 Its CI run then failed a report-form test, which exposed an older defect on both forms. The
 router inserts a page's scripts together, so a form script could run before the engine it
@@ -37,6 +62,15 @@ another page never started the security check on 8 of 25 contact visits and 11 o
 visits, so those visitors could not send. Opening the URL directly was unaffected. The form
 scripts now import their engines; the same local measurement gave 0 of 25 on each form.
 Cleaning has no client router (adoption there: not applicable).
+
+[PR #230](https://github.com/AlienX420710/alienx-smarthome/pull/230) head
+`4f64f88ce54965d09494a3dfda6d9512a37b6299` passed all five checks and merged as
+`b5d177409217ce0b31a353ceae23d7e6745f31bb`. Every push workflow, the approval tag, the
+Workers Build, Smoke and
+[post-Smoke Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/51437868774)
+passed, and both hostnames returned that revision. The live measurement was then repeated:
+0 of 25 on each form for both the form and its security check, with styling intact on every
+click-through path. Nothing was submitted.
 
 ## December 23 live status page — verified
 
