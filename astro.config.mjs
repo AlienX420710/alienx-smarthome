@@ -31,7 +31,7 @@ export default defineConfig({
               "form-action 'self'",
               `img-src ${site.csp.imageSources.join(' ')}`,
               "font-src 'self'",
-              "connect-src 'self' https://challenges.cloudflare.com",
+              `connect-src ${["'self'", 'https://challenges.cloudflare.com', ...(site.csp.connectSources ?? [])].join(' ')}`,
               'frame-src https://challenges.cloudflare.com',
             ],
             scriptDirective: {

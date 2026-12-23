@@ -18,10 +18,11 @@
     "/orders/",
     "/contact/",
     "/contact/success/",
+    "/account/",
     "/privacy/",
     "/terms/"
   ],
-  "noindexRoutes": ["/contact/success/", "/status/report/sent/"],
+  "noindexRoutes": ["/contact/success/", "/status/report/sent/", "/account/"],
   "browser": {
     "errorRoutes": ["/500/"],
     "themeKey": "alienx-theme",
@@ -39,6 +40,7 @@
         "tests/interactions.spec.cjs",
         "tests/keyboard.spec.cjs",
         "tests/error-pages.spec.cjs",
+        "tests/account.spec.cjs",
         "tests/policy-pages.spec.cjs",
         "tests/confirmation.spec.cjs",
         "tests/shared-ui-engines.spec.cjs",
@@ -55,6 +57,7 @@
         "tests/interactions.spec.cjs",
         "tests/keyboard.spec.cjs",
         "tests/error-pages.spec.cjs",
+        "tests/account.spec.cjs",
         "tests/policy-pages.spec.cjs",
         "tests/confirmation.spec.cjs",
         "tests/shared-ui-engines.spec.cjs",
@@ -100,6 +103,7 @@
   "rendering": "static",
   "csp": {
     "imageSources": ["'self'", "data:", "blob:"],
+    "connectSources": ["https://orders.alienxsmarthome.com"],
     "headerResources": false,
     "generatedHashes": true,
     "externalStyles": true
@@ -123,6 +127,7 @@
     "/status-dashboard.js",
     "/live-signal.js",
     "/uptime-history.js",
+    "/account.js",
     "/command-palette.js"
   ],
   "smoke": {
