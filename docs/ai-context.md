@@ -111,6 +111,10 @@ inline blocks. Astro's client router keeps the first document's CSP while it swa
 so a style inlined on the next page is not in that policy and is refused. Check a new page
 by clicking through to it, not only by opening its URL.
 
+The router also inserts a page's scripts together, so the order of `<script src>` tags is
+not the order they run in. A script that needs another one imports it (`type="module"`),
+as `contact-form.js`, `report-form.js` and `contact-security.js` import their engines.
+
 Use explicit field allowlists, pinned Prettier/Astro formatting, exact dependencies
 and synchronized lockfile, SHA-pinned Actions, minimal explicit permissions,
 read-only checkouts and trusted workflow origins. No pull_request_target, write-all

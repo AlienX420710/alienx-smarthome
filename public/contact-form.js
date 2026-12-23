@@ -1,3 +1,8 @@
+// Imported, not listed as separate tags: the client router starts a page's
+// scripts all at once, so tags alone do not guarantee this order.
+import './confirmation-engine.js';
+import './form-client-engine.js';
+
 (() => {
   function initializeContact() {
     const form = document.querySelector('#inquiry-form');

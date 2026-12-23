@@ -10,7 +10,7 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 23 uptime history and problem reports — released with a styling defect
+## December 23 uptime history and problem reports — released, two form defects corrected
 
 [PR #227](https://github.com/AlienX420710/alienx-smarthome/pull/227) added the 90-day
 history, `/status/report/`, reporting routes and assistant-file pointers. Head
@@ -29,6 +29,14 @@ form's inlined style. Opening the URL directly worked, so the page tests missed 
 styles are now external files, as Cleaning already does (adoption there: already present),
 and `tests/error-pages.spec.cjs` opens the form by clicking. That test failed without the
 change and passes with it. Release evidence for the correction is pending.
+
+Its CI run then failed a report-form test, which exposed an older defect on both forms. The
+router inserts a page's scripts together, so a form script could run before the engine it
+needs and never start. On the live site, fresh Chromium visits that clicked through from
+another page never started the security check on 8 of 25 contact visits and 11 of 25 report
+visits, so those visitors could not send. Opening the URL directly was unaffected. The form
+scripts now import their engines; the same local measurement gave 0 of 25 on each form.
+Cleaning has no client router (adoption there: not applicable).
 
 ## December 23 live status page — verified
 
