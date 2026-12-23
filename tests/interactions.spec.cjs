@@ -469,6 +469,87 @@ test('Status renders degraded HTTP 503 and malformed responses honestly', async 
   await expect(page.locator('.check--error')).toContainText('UNAVAILABLE');
 });
 
+test('Status measures real replies, reports a miss and stops on navigation', async ({
+  page,
+}) => {
+  let replies = 0;
+  let broken = false;
+  await page.route('**/api/status', (route) => route.fulfill({ json: status }));
+  await page.route('**/api/release', (route) => {
+    replies++;
+    return broken
+      ? route.fulfill({ status: 500, body: 'unavailable' })
+      : route.fulfill({
+          headers: { 'cf-ray': 'a6e48a4a3f34563a-ORD' },
+          json: { revision: 'a'.repeat(40) },
+        });
+  });
+  await page.clock.install();
+  await page.goto(base + '/status/');
+  const live = page.locator('.live');
+  await expect(live.locator('[data-live-latest]')).toHaveText(/^\d+ ms$/);
+  await expect(live).toContainText('Chicago');
+  await expect(live.locator('[data-live-revision]')).toHaveAttribute(
+    'href',
+    new RegExp(`/commit/${'a'.repeat(40)}$`),
+  );
+  broken = true;
+  await page.clock.runFor(4500);
+  await expect(live.locator('[data-live-latest]')).toHaveText('No answer');
+  await expect(live.locator('[data-live-count]')).toHaveText('1 of 2');
+  await expect(live.locator('[data-live-bars] > *')).toHaveCount(2);
+  await page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name: 'About Me', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/about\/?$/);
+  const stopped = replies;
+  await page.clock.runFor(20000);
+  expect(replies).toBe(stopped);
+});
+
+test('Status scene answers in plain words for every live state', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  let reply = async (route) => {
+    await held;
+    return route.fulfill({ json: status });
+  };
+  await page.route('**/api/status', (route) => reply(route));
+  await page.goto(base + '/status/');
+  const answer = page.locator('.answer:visible strong');
+  await expect(answer).toHaveText('Checking right now…');
+  release();
+  await expect(answer).toHaveText('Yes. It’s up.');
+  await expect(page.locator('.check-name')).toHaveText([
+    'Website',
+    'Spam check',
+    'Contact form',
+    'Email',
+  ]);
+  reply = (route) =>
+    route.fulfill({
+      status: 503,
+      json: {
+        ...status,
+        status: 'degraded',
+        checks: {
+          ...status.checks,
+          resend: { status: 'degraded', detail: 'Email is not set up' },
+        },
+      },
+    });
+  await page.locator('#refresh').click();
+  await expect(answer).toHaveText('Mostly. Something needs a look.');
+  reply = (route) => route.fulfill({ status: 500, body: 'unavailable' });
+  await page.locator('#refresh').click();
+  await expect(answer).toHaveText('Can’t tell right now.');
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
 for (const scheme of ['light', 'dark']) {
   for (const theme of ['light', 'dark', 'system']) {
     test(`Status card palette and layout: ${theme} theme on ${scheme} OS`, async ({

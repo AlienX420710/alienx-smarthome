@@ -150,29 +150,29 @@
         "key": "worker",
         "requires": [],
         "ready": "operational",
-        "detail": "Production Worker is responding",
-        "failure": "Production Worker is responding"
+        "detail": "Cloudflare is serving this site and it just answered",
+        "failure": "Cloudflare is serving this site and it just answered"
       },
       {
         "key": "inquiry",
         "requires": ["verification", "delivery", "limiter"],
         "ready": "configured",
-        "detail": "Configuration check only; no inquiry or provider delivery test is performed",
-        "failure": "Configuration check only; no inquiry or provider delivery test is performed"
+        "detail": "A real browser tries this form on the live site every day",
+        "failure": "The form is missing something it needs"
       },
       {
         "key": "turnstile",
         "requires": ["verification"],
         "ready": "configured",
-        "detail": "Turnstile protection is configured",
-        "failure": "Turnstile protection is not configured"
+        "detail": "Cloudflare Turnstile checks every message before it is accepted",
+        "failure": "Cloudflare Turnstile is not set up"
       },
       {
         "key": "resend",
         "requires": ["delivery"],
         "ready": "configured",
-        "detail": "Resend delivery integration is configured",
-        "failure": "Resend delivery integration is not configured"
+        "detail": "A real email goes out through Resend every morning",
+        "failure": "Resend is not set up, so messages cannot be delivered"
       }
     ]
   },

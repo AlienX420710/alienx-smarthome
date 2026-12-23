@@ -4,26 +4,88 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 const dashboard = {
   endpoint: '/api/status',
+  // The order a message travels in; the trail draws the stops the same way.
   checks: [
-    ['worker', 'EDGE WORKER', 'The production application edge is responding.'],
-    ['inquiry', 'INQUIRY API', 'The public inquiry route is available.'],
-    ['turnstile', 'TURNSTILE', 'Bot protection is configured for production.'],
-    ['resend', 'RESEND', 'Email delivery integration is configured.'],
+    ['worker', 'Website', 'The website is answering.'],
+    ['turnstile', 'Spam check', 'Protection against bots is set up.'],
+    ['inquiry', 'Contact form', 'The contact form is set up.'],
+    ['resend', 'Email', 'Email delivery is set up.'],
   ],
   states: {
     checking: 'Checking',
     operational: 'Operational',
-    configured: 'Configured',
+    configured: 'Ready',
     degraded: 'Degraded',
   },
   updatedPrefix: 'Last checked',
   error: {
-    label: 'STATUS ENDPOINT',
+    label: 'Live check',
     state: 'UNAVAILABLE',
-    detail: 'The live signal could not be reached. Try again in a moment.',
-    updated: 'Live signal unavailable',
+    detail: 'The live check could not be reached. Try again in a moment.',
+    updated: 'Live check unavailable',
   },
 };
+const live = {
+  endpoint: '/api/release',
+  revisionKey: 'revision',
+  revisionUrl: 'https://github.com/AlienX420710/alienx-smarthome/commit/',
+  interval: 4000,
+  limit: 150,
+  bars: 40,
+  scale: 60,
+  missed: 'No answer',
+  unknown: 'Not reported',
+  protocols: { 'http/1.1': 'HTTP/1.1', h2: 'HTTP/2', h3: 'HTTP/3' },
+  places: {
+    ATL: 'Atlanta',
+    BOS: 'Boston',
+    CLE: 'Cleveland',
+    CLT: 'Charlotte',
+    CMH: 'Columbus',
+    DEN: 'Denver',
+    DFW: 'Dallas',
+    DTW: 'Detroit',
+    EWR: 'Newark',
+    IAD: 'Washington, D.C.',
+    IAH: 'Houston',
+    IND: 'Indianapolis',
+    LAS: 'Las Vegas',
+    LAX: 'Los Angeles',
+    MCI: 'Kansas City',
+    MCO: 'Orlando',
+    MIA: 'Miami',
+    MKE: 'Milwaukee',
+    MSP: 'Minneapolis',
+    OMA: 'Omaha',
+    ORD: 'Chicago',
+    PDX: 'Portland',
+    PHL: 'Philadelphia',
+    PHX: 'Phoenix',
+    SEA: 'Seattle',
+    SFO: 'San Francisco',
+    SJC: 'San Jose',
+    SLC: 'Salt Lake City',
+    STL: 'St. Louis',
+    YYZ: 'Toronto',
+  },
+};
+const meanings = [
+  {
+    state: 'operational',
+    title: 'Operational',
+    text: 'It answered just now. Green means a live reply, not a guess.',
+  },
+  {
+    state: 'configured',
+    title: 'Ready',
+    text: 'Everything it needs is in place, and it is tested on a schedule instead of on every visit. This page does not send a message to prove it.',
+  },
+  {
+    state: 'degraded',
+    title: 'Degraded',
+    text: 'Something it needs is missing, so part of the site may not work.',
+  },
+];
 ---
 
 <!doctype html>
@@ -31,7 +93,7 @@ const dashboard = {
   <head>
     <BaseHead
       title="System Status — AlienX SmartHome"
-      description="Worker reachability and integration configuration for AlienX SmartHome."
+      description="See whether AlienX SmartHome is answering right now, and whether the contact form, spam check and email are set up."
     />
   </head>
   <body>
@@ -42,588 +104,1234 @@ const dashboard = {
       class="status-page"
       data-status-dashboard={JSON.stringify(dashboard)}
     >
-      <section class="hero" aria-labelledby="status-title">
-        <div class="hero-copy">
-          <p class="eyebrow">ALIENX // SYSTEM STATUS</p>
-          <h1 id="status-title">
-            Infrastructure,
-            <br />
-            <span>visible.</span>
-          </h1>
-          <p class="lede">
-            A live view of the production systems behind AlienX SmartHome.
+      <section class="scene" aria-labelledby="status-title">
+        <div class="scene__copy">
+          <p class="scene__eyebrow">LIVE SYSTEM STATUS</p>
+          <h1 id="status-title">Is AlienX up?</h1>
+          <div class="answers">
+            <p class="answer answer--checking">
+              <strong>Checking right now…</strong>
+              <span>One moment while the saucer looks around.</span>
+            </p>
+            <p class="answer answer--ok">
+              <strong>Yes. It’s up.</strong>
+              <span>
+                The website is answering and everything it needs is set up.
+              </span>
+            </p>
+            <p class="answer answer--bad">
+              <strong>Mostly. Something needs a look.</strong>
+              <span>
+                The website is answering, but part of it is missing a setting.
+              </span>
+            </p>
+            <p class="answer answer--error">
+              <strong>Can’t tell right now.</strong>
+              <span>The live check didn’t answer. Try again in a moment.</span>
+            </p>
+          </div>
+          <div class="scene__controls">
+            <div
+              class="overall"
+              id="overall"
+              data-status-overall
+              data-state="checking"
+              aria-live="polite"
+            >
+              <span class="pulse"></span>
+              <span id="overall-label" data-status-label>
+                Checking
+              </span>
+            </div>
+            <button id="refresh" data-status-refresh type="button">
+              Check again <kbd>R</kbd>
+            </button>
+          </div>
+          <p class="scene__updated" id="updated" data-status-updated>
+            Making contact…
           </p>
         </div>
-        <div class="core" aria-hidden="true">
-          <div class="core-orbit orbit-one"></div>
-          <div class="core-orbit orbit-two"></div>
-          <div class="core-ring">
-            <i></i>
-            <i></i>
-          </div>
-          <div class="core-signal"></div>
-        </div>
-      </section>
-
-      <section class="status-panel" aria-labelledby="overall-title">
-        <div class="panel-head">
-          <div>
-            <p class="section-label">PRODUCTION SIGNAL</p>
-            <h2 id="overall-title">System state</h2>
-          </div>
-          <div
-            class="overall"
-            id="overall"
-            data-status-overall
-            data-state="checking"
-            aria-live="polite"
-          >
-            <span class="pulse"></span>
-            <span id="overall-label" data-status-label>
-              Checking
-            </span>
-          </div>
-        </div>
+        <svg class="scene__art" viewBox="0 0 560 520" aria-hidden="true">
+          <defs>
+            <linearGradient id="beam-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0"
+                stop-color="var(--signal)"
+                stop-opacity="0.62"
+              ></stop>
+              <stop
+                offset="1"
+                stop-color="var(--signal)"
+                stop-opacity="0.04"
+              ></stop>
+            </linearGradient>
+            <linearGradient id="hull-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d7def0"></stop>
+              <stop offset="0.55" stop-color="#7f8bb0"></stop>
+              <stop offset="1" stop-color="#363f60"></stop>
+            </linearGradient>
+          </defs>
+          <path
+            d="M462 45 A38 38 0 1 1 433 90 A29 29 0 1 0 462 45Z"
+            fill="#f4e9c8"
+          ></path>
+          <g class="stars" fill="#dfe6ff">
+            <circle cx="-560" cy="40" r="1.8"></circle>
+            <circle cx="-300" cy="18" r="1.5"></circle>
+            <circle cx="-60" cy="30" r="2.2"></circle>
+            <circle cx="-20" cy="250" r="1.6"></circle>
+            <circle cx="40" cy="70" r="1.5"></circle>
+            <circle cx="74" cy="210" r="2.2"></circle>
+            <circle cx="110" cy="30" r="1.8"></circle>
+            <circle cx="160" cy="250" r="1.5"></circle>
+            <circle cx="420" cy="30" r="1.5"></circle>
+            <circle cx="500" cy="190" r="2.2"></circle>
+            <circle cx="410" cy="260" r="1.6"></circle>
+            <circle cx="540" cy="140" r="1.5"></circle>
+          </g>
+          <path
+            d="M-1600 452 C-1100 380 -760 470 -420 430 S60 372 260 420 S470 380 1200 440 V560 H-1600Z"
+            fill="#101b40"
+          ></path>
+          <path
+            d="M-1600 492 C-1000 440 -600 500 -200 470 S160 446 300 452 S520 456 1200 480 V560 H-1600Z"
+            fill="#0a1229"
+          ></path>
+          <g class="beam">
+            <path
+              d="M232 176 H328 L424 456 H136Z"
+              fill="url(#beam-fill)"
+            ></path>
+            <g fill="var(--signal)">
+              <circle class="mote" cx="240" cy="430" r="3.5"></circle>
+              <circle class="mote" cx="282" cy="440" r="2.5"></circle>
+              <circle class="mote" cx="318" cy="425" r="3"></circle>
+            </g>
+          </g>
+          <g class="home">
+            <path
+              d="M204 376 L280 316 L356 376 V456 H204Z"
+              fill="#1b2750"
+            ></path>
+            <path
+              d="M190 384 L280 312 L370 384"
+              fill="none"
+              stroke="#46568e"
+              stroke-width="10"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <rect
+              class="window"
+              x="222"
+              y="388"
+              width="34"
+              height="32"
+              rx="4"
+              fill="#ffc46b"
+            ></rect>
+            <rect
+              class="window"
+              x="304"
+              y="388"
+              width="34"
+              height="32"
+              rx="4"
+              fill="#ffc46b"
+            ></rect>
+            <rect
+              x="266"
+              y="406"
+              width="28"
+              height="50"
+              rx="4"
+              fill="#0a1229"
+            ></rect>
+            <circle
+              class="ring"
+              cx="280"
+              cy="360"
+              r="7"
+              fill="none"
+              stroke="var(--signal)"
+              stroke-width="2"
+            ></circle>
+            <circle cx="280" cy="360" r="7" fill="var(--signal)"></circle>
+          </g>
+          <g class="arrival">
+            <g class="ship">
+              <path
+                d="M212 140 a68 88 0 0 1 136 0Z"
+                fill="#9db4ff"
+                opacity="0.34"
+              ></path>
+              <path
+                d="M280 60 c27 0 37 17 37 35 c0 21 -21 45 -37 45 s-37 -24 -37 -45 c0 -18 10 -35 37 -35Z"
+                fill="#dfe6f5"
+              ></path>
+              <path
+                class="eyes"
+                d="M250 92 q20 1 24 22 q-21 0 -24 -22Z M310 92 q-20 1 -24 22 q21 0 24 -22Z"
+                fill="#0a1230"
+              ></path>
+              <ellipse
+                cx="280"
+                cy="152"
+                rx="138"
+                ry="31"
+                fill="url(#hull-fill)"
+              ></ellipse>
+              <ellipse
+                cx="280"
+                cy="170"
+                rx="66"
+                ry="11"
+                fill="#20294a"
+              ></ellipse>
+              <g class="lamps" fill="var(--signal)">
+                <circle cx="172" cy="153" r="6"></circle>
+                <circle cx="224" cy="162" r="6"></circle>
+                <circle cx="280" cy="165" r="6"></circle>
+                <circle cx="336" cy="162" r="6"></circle>
+                <circle cx="388" cy="153" r="6"></circle>
+              </g>
+            </g>
+          </g>
+        </svg>
         <div class="signal-line" aria-hidden="true">
           <span id="signal-progress" data-status-progress></span>
         </div>
-        <div
-          class="checks"
-          id="checks"
-          data-status-checks
-          aria-live="polite"
-          aria-busy="true"
-        ></div>
-        <div class="panel-meta">
-          <span id="updated" data-status-updated>
-            Establishing live signal…
-          </span>
-          <button id="refresh" data-status-refresh type="button">
-            Refresh <kbd>R</kbd>
-          </button>
+      </section>
+
+      <section
+        class="live"
+        aria-labelledby="live-title"
+        data-live-signal={JSON.stringify(live)}
+      >
+        <div class="live__head">
+          <div>
+            <p class="eyebrow">LIVE FROM YOUR BROWSER</p>
+            <h2 id="live-title">AlienX just answered you in</h2>
+          </div>
+          <p class="live__latest" data-live-latest>
+            …
+          </p>
+        </div>
+        <div class="live__bars" data-live-bars aria-hidden="true"></div>
+        <p class="live__note">
+          Each bar is a real reply, timed on your device every few seconds.
+          Shorter is faster.
+        </p>
+        <dl class="live__facts">
+          <div>
+            <dt>Answered from</dt>
+            <dd data-live-place>…</dd>
+          </div>
+          <div>
+            <dt>Typical reply</dt>
+            <dd data-live-typical>…</dd>
+          </div>
+          <div>
+            <dt>Replies received</dt>
+            <dd data-live-count>…</dd>
+          </div>
+          <div>
+            <dt>Connection</dt>
+            <dd data-live-connection>Not reported</dd>
+          </div>
+          <div>
+            <dt>Running version</dt>
+            <dd>
+              <a
+                data-live-revision
+                href="https://github.com/AlienX420710/alienx-smarthome"
+                tabindex="0"
+              >
+                Source
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="path" aria-labelledby="overall-title">
+        <p class="eyebrow">FOLLOW THE SIGNAL</p>
+        <h2 id="overall-title">The path your message takes.</h2>
+        <p class="lede">
+          When you write to me, your message passes through four stops. This is
+          how each one looks right now.
+        </p>
+        <div class="trail">
+          <span class="glow" aria-hidden="true"></span>
+          <span class="comet" aria-hidden="true"></span>
+          <div
+            class="checks"
+            id="checks"
+            data-status-checks
+            aria-live="polite"
+            aria-busy="true"
+          ></div>
         </div>
       </section>
 
-      <section class="transparency" aria-labelledby="transparency-title">
-        <div>
-          <p class="section-label">HOW TO READ THIS</p>
-          <h2 id="transparency-title">Signals, not theater.</h2>
-        </div>
-        <div class="explanation">
-          <details open>
-            <summary>What does Operational mean?</summary>
-            <p>The production Worker answered the live check.</p>
-          </details>
-          <details>
-            <summary>What does Configured mean?</summary>
-            <p>
-              A required integration is present. It does not prove
-              authentication or delivery succeeds.
-            </p>
-          </details>
-          <details>
-            <summary>What does the public check expose?</summary>
-            <p>
-              It never exposes secrets or sends a test message. Smoke tests
-              verify HTTP responses and configuration, not end-to-end inquiry
-              delivery.
-            </p>
-          </details>
-        </div>
+      <section class="meanings" aria-labelledby="meanings-title">
+        <p class="eyebrow">HOW TO READ THIS</p>
+        <h2 id="meanings-title">Three colors, no tricks.</h2>
+        <dl>
+          {meanings.map(({ state, title, text }) => (
+            <div class={`meaning meaning--${state}`}>
+              <dt>{title}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section class="runtime" aria-label="Runtime details">
+      <section class="behind" aria-labelledby="behind-title">
         <div>
-          <span>RUNTIME</span>
-          <strong>Cloudflare Workers</strong>
+          <p class="eyebrow">BEHIND THE SCENES</p>
+          <h2 id="behind-title">Watched when nobody’s looking.</h2>
         </div>
-        <div>
-          <span>EDGE</span>
-          <strong>Cloudflare</strong>
-        </div>
-        <div>
-          <span>MONITORING</span>
-          <strong>Automated smoke tests</strong>
-        </div>
+        <ul>
+          <li>
+            <strong>Every 30 seconds</strong>
+            This page rechecks everything while you have it open.
+          </li>
+          <li>
+            <strong>Day and night</strong>
+            Automated tests visit the live site around the clock and after every
+            release.
+          </li>
+          <li>
+            <strong>Every day</strong>A real browser opens the contact form,
+            tries it and confirms that unverified messages are turned away.
+          </li>
+          <li>
+            <strong>Every morning</strong>A real email goes out through the same
+            service your message uses.
+          </li>
+          <li>
+            <strong>Nothing private</strong>
+            No secrets are shown, and your measurements stay on your device.
+          </li>
+        </ul>
+      </section>
+
+      <section class="help" aria-labelledby="help-title">
+        <h2 id="help-title">Something still not working?</h2>
+        <p>Tell me what you saw, and I’ll take a look.</p>
+        <a href="/contact" tabindex="0">
+          Tell me about it →
+        </a>
       </section>
     </main>
     <Footer />
     <script is:inline type="module" src="/status-dashboard.js"></script>
+    <script is:inline type="module" src="/live-signal.js"></script>
   </body>
 </html>
 
 <style>
   .status-page {
+    --ok: #39ff5a;
+    --set: #8c9dff;
+    --bad: #ffb84d;
+    --label: rgb(126, 139, 163);
+    --detail: #a0acc1;
+    /* The scene stays at night in both themes, so its signal never dims. */
+    --signal: #8c9dff;
     width: min(1180px, calc(100% - 40px));
     margin: 0 auto;
-    padding: 5.5rem 0 7rem;
-    position: relative;
+    padding: 2rem 0 7rem;
   }
-  .hero {
-    min-height: 31rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 23rem;
-    align-items: center;
-    gap: 3rem;
-    position: relative;
+  @media (prefers-color-scheme: light) {
+    :global(html:not([data-alienx-theme])) .status-page {
+      --ok: #16803b;
+      --set: #3f51c9;
+      --bad: #935200;
+      --label: rgb(37, 48, 71);
+      --detail: #46566f;
+    }
   }
-  .hero-copy {
-    position: relative;
-    z-index: 2;
-    max-width: 760px;
+  :global(html[data-alienx-theme='light']) .status-page {
+    --ok: #16803b;
+    --set: #3f51c9;
+    --bad: #935200;
+    --label: rgb(37, 48, 71);
+    --detail: #46566f;
   }
-  .eyebrow,
-  .section-label {
-    margin: 0 0 1rem;
-    color: #6d7b95;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.24em;
+  .status-page:has(:global(.check)) {
+    --signal: #39ff5a;
   }
-  .hero h1 {
+  .status-page:has(:global(.check--degraded)) {
+    --signal: #ffb84d;
+  }
+
+  h2 {
     margin: 0;
-    color: #f8faff;
-    font-size: clamp(4rem, 10vw, 8rem);
-    line-height: 0.86;
-    letter-spacing: -0.075em;
+    color: var(--page-heading);
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
   }
-  .hero h1 span {
-    color: #39ff5a;
+  .eyebrow {
+    margin: 0 0 1rem;
+    color: var(--page-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
   }
   .lede {
-    max-width: 560px;
-    margin: 2rem 0 0;
-    color: #a0acc1;
+    max-width: 36rem;
+    margin: 1.25rem 0 0;
+    color: var(--detail);
     font-size: 1.08rem;
     line-height: 1.65;
   }
-  .core {
-    width: 19rem;
-    height: 19rem;
-    justify-self: center;
+
+  /* Hero: the live answer and the saucer that shows it. */
+  .scene {
     position: relative;
-    filter: drop-shadow(0 0 2rem rgba(111, 130, 255, 0.12));
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: end;
+    overflow: hidden;
+    border-radius: 24px;
+    background-color: #0a1230;
+    background-image: linear-gradient(180deg, #060a1c, #0a1230 60%, #14204c);
+    color: #d9e1f2;
   }
-  .core::before,
-  .core::after {
-    content: '';
-    position: absolute;
-    inset: 24%;
-    border: 1px solid rgba(111, 130, 255, 0.2);
-    border-radius: 50%;
+  .scene__copy {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    padding: 4rem 0 5rem 4rem;
   }
-  .core::after {
-    inset: 37%;
-    border-color: rgba(57, 255, 90, 0.28);
+  .scene__eyebrow {
+    margin: 0 0 1.25rem;
+    color: #b7c3e0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
   }
-  .core-orbit {
-    position: absolute;
-    inset: 5%;
-    border: 1px solid rgba(111, 130, 255, 0.18);
-    border-radius: 50%;
-  }
-  .orbit-one {
-    transform: rotate(28deg) scaleY(0.46);
-  }
-  .orbit-two {
-    transform: rotate(-38deg) scaleY(0.46);
-    border-color: rgba(57, 255, 90, 0.22);
-  }
-  .core-ring {
-    position: absolute;
-    inset: 30%;
-    border: 1px solid rgba(111, 130, 255, 0.35);
-    border-radius: 50%;
-    box-shadow:
-      inset 0 0 2rem rgba(111, 130, 255, 0.08),
-      0 0 2rem rgba(111, 130, 255, 0.08);
-  }
-  .core-ring i {
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    background: #39ff5a;
-    border-radius: 50%;
-    box-shadow: 0 0 12px #39ff5a;
-  }
-  .core-ring i:first-child {
-    top: 8%;
-    left: 50%;
-  }
-  .core-ring i:last-child {
-    bottom: 8%;
-    left: 50%;
-  }
-  .core-signal {
-    position: absolute;
-    inset: 43%;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      #39ff5a 0 18%,
-      #6f82ff 19% 48%,
-      rgba(111, 130, 255, 0.08) 49% 100%
-    );
-    box-shadow: 0 0 2rem rgba(57, 255, 90, 0.32);
-    animation: signal-pulse 2.8s ease-in-out infinite;
-  }
-  .status-panel {
-    margin-top: 1rem;
-    padding: 2rem;
-    border: 1px solid #1b2537;
-    border-radius: 28px;
-    background: linear-gradient(
-      145deg,
-      rgba(10, 15, 26, 0.96),
-      rgba(5, 8, 14, 0.98)
-    );
-    box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.22);
-  }
-  .panel-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-  }
-  .panel-head h2,
-  .transparency h2 {
+  h1 {
     margin: 0;
-    color: #f8faff;
-    font-size: clamp(1.7rem, 4vw, 2.5rem);
-    letter-spacing: -0.05em;
+    color: #fff;
+    font-size: clamp(3rem, 7.4vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.06em;
   }
-  .overall {
+  /* Every answer shares one cell, so a new answer never moves the page. */
+  .answers {
+    display: grid;
+    margin: 1.75rem 0;
+  }
+  .answer {
+    grid-area: 1 / 1;
+    margin: 0;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .answer strong {
+    display: block;
+    color: var(--signal);
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .answer span {
+    display: block;
+    max-width: 27rem;
+    margin-top: 0.6rem;
+    text-wrap: balance;
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+  .status-page:not(:has(:global(.check))) .answer--checking,
+  .status-page:has(:global(.check)):not(:has(:global(.check--degraded)))
+    .answer--ok,
+  .status-page:has(:global(.check--degraded)):not(:has(:global(.check--error)))
+    .answer--bad,
+  .status-page:has(:global(.check--error)) .answer--error {
+    visibility: visible;
+    opacity: 1;
+  }
+  .scene__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .overall,
+  .scene__controls button {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.55rem 0.75rem;
-    border: 1px solid #26314a;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid #46568e;
     border-radius: 999px;
-    color: #aeb9cd;
-    font-size: 0.68rem;
+    background: #0a1230;
+    color: #e8edf7;
+    font: inherit;
+    font-size: 0.9rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    white-space: nowrap;
+  }
+  .overall {
+    min-width: 9.2rem;
+    color: #b9c4ff;
   }
   .overall[data-state='operational'] {
-    border-color: rgba(57, 255, 90, 0.35);
     color: #39ff5a;
   }
   .overall[data-state='degraded'] {
-    border-color: rgba(224, 164, 73, 0.4);
-    color: #e0a449;
+    color: #ffb84d;
   }
   .pulse {
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.6rem;
+    height: 0.6rem;
     border-radius: 50%;
     background: currentColor;
-    box-shadow: 0 0 0 4px rgba(111, 130, 255, 0.1);
+    box-shadow: 0 0 12px currentColor;
   }
-  .overall[data-state='operational'] .pulse {
-    box-shadow:
-      0 0 0 4px rgba(57, 255, 90, 0.1),
-      0 0 10px rgba(57, 255, 90, 0.5);
+  .scene__controls button {
+    cursor: pointer;
+  }
+  .scene__controls button:hover {
+    border-color: #39ff5a;
+  }
+  /* Dimmed, not recolored: a color change here would lag the busy state. */
+  .scene__controls button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  kbd {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid #5a6a9e;
+    border-radius: 5px;
+    color: #c5cfe8;
+    font-size: 0.75rem;
+  }
+  .scene__updated {
+    margin: 1rem 0 0;
+    color: #b7c3e0;
+    font-size: 0.9rem;
+  }
+  .scene__art {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .scene__art * {
+    transition:
+      fill 500ms ease,
+      stop-color 500ms ease;
+  }
+  .status-page:has(:global(.check--error)) .beam {
+    opacity: 0.25;
   }
   .signal-line {
-    height: 1px;
-    margin: 1.5rem 0;
-    background: #172033;
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
     overflow: hidden;
   }
   .signal-line span {
     display: block;
-    width: 100%;
     height: 100%;
+    background: var(--signal);
     transform: scaleX(0);
     transform-origin: left;
-    background: linear-gradient(90deg, #6f82ff, #39ff5a);
   }
-  .signal-line span.loading {
-    animation: scan 900ms ease-in-out infinite;
+
+  /* Real replies, timed in the visitor's browser. */
+  .live {
+    margin-top: 6rem;
+  }
+  .live__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+  .live__latest {
+    margin: 0;
+    color: var(--ok);
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+  .live[data-reply='missed'] .live__latest {
+    color: var(--bad);
+  }
+  .live__bars {
+    display: grid;
+    grid-template-columns: repeat(40, minmax(0, 1fr));
+    align-items: end;
+    gap: clamp(2px, 0.5vw, 6px);
+    height: 9rem;
+    margin-top: 2.5rem;
+    border-bottom: 3px solid var(--ok);
+  }
+  .live__bars :global(i) {
+    height: 100%;
+    border-radius: 6px 6px 0 0;
+    background: var(--ok);
+    transform: scaleY(var(--level));
+    transform-origin: bottom;
+  }
+  .live__bars :global([data-reply='missed']) {
+    background: var(--bad);
+    opacity: 0.6;
+  }
+  .live__note {
+    margin: 1rem 0 0;
+    color: var(--detail);
+    font-size: 0.95rem;
+  }
+  .live__facts {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    margin: 2.5rem 0 0;
+  }
+  .live__facts dt {
+    color: var(--detail);
+    font-size: 0.95rem;
+  }
+  .live__facts dd {
+    margin: 0.3rem 0 0;
+    color: var(--page-heading);
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .live__facts a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  /* The four stops along one dotted trail. */
+  .path {
+    margin-top: 7rem;
+  }
+  .trail {
+    position: relative;
+    margin-top: 3.5rem;
+  }
+  .trail::before {
+    content: '';
+    position: absolute;
+    top: calc(3rem - 3px);
+    right: 12.5%;
+    left: 12.5%;
+    height: 6px;
+    background: radial-gradient(circle, var(--ok) 2px, transparent 2.5px) 0 0 /
+      16px 6px repeat-x;
+    opacity: 0.75;
+  }
+  .status-page:has(:global(.check--error)) .trail::before {
+    display: none;
+  }
+  .comet {
+    display: none;
+    position: absolute;
+    top: calc(3rem - 7px);
+    left: 12.5%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 18px 5px var(--ok);
+  }
+  /* Wider than a stop, so the light spills out around each one it passes behind. */
+  .comet::before {
+    content: '';
+    position: absolute;
+    inset: -84px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--ok), transparent 68%);
+    opacity: 0.55;
+  }
+  .glow {
+    display: none;
+    position: absolute;
+    top: calc(3rem - 3px);
+    right: 12.5%;
+    left: 12.5%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ok);
+    box-shadow:
+      0 0 14px 2px var(--ok),
+      0 0 40px 6px var(--ok);
+    transform-origin: 0 0;
   }
   .checks {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    min-height: 15rem;
   }
   .checks :global(.check) {
-    min-height: 8.5rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1.25rem;
-    border: 1px solid #192236;
-    border-radius: 18px;
-    background: rgba(9, 14, 24, 0.75);
-    transition:
-      border-color 180ms ease,
-      transform 180ms ease;
-  }
-  .checks :global(.check:hover) {
-    transform: translateY(-2px);
-    border-color: #2b3850;
+    --state: var(--set);
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 1.4rem;
+    text-align: center;
   }
   .checks :global(.check--operational) {
-    border-color: rgba(57, 255, 90, 0.24);
-  }
-  .checks :global(.check--configured) {
-    border-color: rgba(111, 130, 255, 0.3);
+    --state: var(--ok);
   }
   .checks :global(.check--degraded) {
-    border-color: rgba(224, 164, 73, 0.35);
+    --state: var(--bad);
+  }
+  .checks :global(.check--error) {
+    grid-column: 1 / -1;
   }
   .checks :global(.check-icon) {
-    flex: 0 0 2.3rem;
-    width: 2.3rem;
-    height: 2.3rem;
     display: grid;
     place-items: center;
-    border: 1px solid #2a3650;
-    border-radius: 50%;
+    width: 6rem;
+    height: 6rem;
+    border: 3px solid var(--state);
+    border-radius: 24px;
+    background: var(--site-canvas);
   }
   .checks :global(.check-icon span) {
-    width: 0.48rem;
-    height: 0.48rem;
-    border-radius: 50%;
-    background: #6f82ff;
-    box-shadow: 0 0 10px rgba(111, 130, 255, 0.65);
+    width: 2.9rem;
+    height: 2.9rem;
+    background: var(--state);
+    mask: var(--icon) center / contain no-repeat;
   }
-  .checks :global(.check--operational .check-icon) {
-    border-color: rgba(57, 255, 90, 0.4);
+  .checks :global(.check:nth-child(1)) {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18'/%3E%3C/svg%3E");
   }
-  .checks :global(.check--operational .check-icon span) {
-    background: #39ff5a;
-    box-shadow: 0 0 10px rgba(57, 255, 90, 0.65);
+  .checks :global(.check:nth-child(2)) {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6zM8.500 12l2.500 2.500 4.500-5'/%3E%3C/svg%3E");
   }
-  .checks :global(.check--configured .check-icon span) {
-    background: #6f82ff;
+  .checks :global(.check:nth-child(3)) {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5'/%3E%3C/svg%3E");
   }
-  .checks :global(.check--degraded .check-icon span) {
-    background: #e0a449;
-    box-shadow: 0 0 10px rgba(224, 164, 73, 0.55);
+  .checks :global(.check:nth-child(4)) {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3zM3.500 6l8.500 7 8.500-7'/%3E%3C/svg%3E");
+  }
+  .checks :global(.check--error) {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3zM12 10v4M12 17v.1'/%3E%3C/svg%3E") !important;
   }
   .checks :global(.check-copy) {
-    color: #7e8ba3;
-    min-width: 0;
     display: grid;
-    gap: 0.3rem;
+    gap: 0.35rem;
+    min-width: 0;
   }
   .checks :global(.check-name) {
-    color: inherit;
-    font-size: 0.65rem;
+    color: var(--label);
+    font-size: 0.95rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
   }
   .checks :global(.check-copy strong) {
-    color: #e8edf7;
-    font-size: 1rem;
-    letter-spacing: 0.04em;
-  }
-  .checks :global(.check--operational .check-copy strong) {
-    color: #39ff5a;
-  }
-  .checks :global(.check--configured .check-copy strong) {
-    color: #8c9dff;
-  }
-  .checks :global(.check--degraded .check-copy strong) {
-    color: #e0a449;
+    color: var(--state);
+    font-size: 1.15rem;
+    letter-spacing: 0.03em;
   }
   .checks :global(.check-copy small) {
-    color: #76839a;
-    font-size: 0.83rem;
+    max-width: 15rem;
+    text-wrap: balance;
+    color: var(--detail);
+    font-size: 0.95rem;
     line-height: 1.5;
   }
-  .panel-meta {
+
+  .meanings {
+    margin-top: 7rem;
+  }
+  .meanings dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    margin: 2.75rem 0 0;
+  }
+  .meaning {
+    --state: var(--set);
+  }
+  .meaning--operational {
+    --state: var(--ok);
+  }
+  .meaning--degraded {
+    --state: var(--bad);
+  }
+  .meaning dt {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1.25rem;
-    color: #657189;
-    font-size: 0.75rem;
+    gap: 0.75rem;
+    color: var(--state);
+    font-size: 1.35rem;
+    font-weight: 700;
   }
-  .panel-meta button {
-    border: 1px solid #26314a;
-    border-radius: 9px;
-    padding: 0.45rem 0.6rem 0.45rem 0.75rem;
-    background: transparent;
-    color: #a9b4c8;
-    font: inherit;
-    cursor: pointer;
+  .meaning dt::before {
+    content: '';
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--state);
   }
-  .panel-meta button:hover {
-    border-color: #39ff5a;
-    color: #39ff5a;
+  .meaning dd {
+    margin: 0.75rem 0 0;
+    color: var(--detail);
+    line-height: 1.65;
   }
-  .panel-meta button:disabled {
-    opacity: 0.5;
-    cursor: wait;
-  }
-  kbd {
-    margin-left: 0.35rem;
-    padding: 0.1rem 0.3rem;
-    border: 1px solid #303b50;
-    border-radius: 4px;
-    color: #6d7990;
-    font-size: 0.65rem;
-  }
-  .transparency {
+
+  .behind {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 4rem;
-    margin: 7rem 0 3rem;
-    padding-top: 3rem;
-    border-top: 1px solid #172033;
+    margin-top: 7rem;
   }
-  .explanation {
-    color: #7f8ba2;
-    font-size: 0.92rem;
-    line-height: 1.7;
-  }
-  .explanation p {
-    margin: 0 0 0.9rem;
-  }
-  .explanation strong {
-    color: #c9d2e2;
-  }
-  .explanation details {
-    border-top: 1px solid #1b2537;
-  }
-  .explanation details:last-child {
-    border-bottom: 1px solid #1b2537;
-  }
-  .explanation summary {
-    padding: 1rem 2rem 1rem 0;
-    color: #dfe6f2;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .explanation summary::marker {
-    color: #39ff5a;
-  }
-  .explanation details p {
-    margin: 0 0 1rem;
-  }
-  .runtime {
+  .behind ul {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    border: 1px solid #172033;
-    border-radius: 18px;
-    overflow: hidden;
-    background: rgba(8, 12, 20, 0.6);
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .runtime div {
-    padding: 1.1rem 1.25rem;
-    border-right: 1px solid #172033;
-    display: grid;
-    gap: 0.25rem;
+  .behind li {
+    color: var(--detail);
+    line-height: 1.6;
   }
-  .runtime div:last-child {
-    border-right: 0;
+  .behind strong {
+    display: block;
+    color: var(--page-heading);
+    font-size: 1.3rem;
   }
-  .runtime span {
-    color: #8f9ab2;
-    font-size: 0.6rem;
+
+  .help {
+    margin-top: 7rem;
+    text-align: center;
+  }
+  .help p {
+    margin: 1rem 0 1.75rem;
+    color: var(--detail);
+    font-size: 1.08rem;
+  }
+  .help a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    background: #39ff5a;
+    color: #05070c;
     font-weight: 700;
-    letter-spacing: 0.18em;
+    text-decoration: none;
   }
-  .runtime strong {
-    color: #aab5c9;
-    font-size: 0.82rem;
+
+  /* Motion follows the device setting and the site's own motion switch. Every
+     animated part is drawn in its finished place, so stillness loses nothing. */
+  .ship,
+  .eyes,
+  .ring,
+  .window {
+    transform-box: fill-box;
+    transform-origin: center;
   }
-  @keyframes signal-pulse {
-    0%,
-    100% {
-      transform: scale(0.92);
-      opacity: 0.8;
-    }
-    50% {
-      transform: scale(1.08);
-      opacity: 1;
-    }
+  .ring {
+    opacity: 0;
   }
-  @keyframes scan {
-    0% {
-      transform: scaleX(0);
+  .beam {
+    transform-box: fill-box;
+    transform-origin: top;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-alienx-motion='off'])) .arrival {
+      animation: fly-in 1500ms cubic-bezier(0.2, 0.9, 0.3, 1.08) both;
     }
-    55% {
-      transform: scaleX(1);
+    :global(html:not([data-alienx-motion='off'])) .ship {
+      animation: hover 6s ease-in-out infinite;
     }
-    100% {
-      transform: scaleX(1);
-      opacity: 0;
+    :global(html:not([data-alienx-motion='off'])) .beam {
+      animation:
+        switch-on 700ms 1300ms ease-out backwards,
+        glow 4s 2s ease-in-out infinite;
+    }
+    :global(html:not([data-alienx-motion='off']))
+      .status-page:has(.overall[data-state='checking'])
+      .beam {
+      animation: search 700ms ease-in-out infinite;
+    }
+    :global(html:not([data-alienx-motion='off'])) .mote {
+      animation: rise 4.5s 2s ease-in infinite backwards;
+    }
+    :global(html:not([data-alienx-motion='off'])) .mote:nth-child(2) {
+      animation-delay: 3.5s;
+    }
+    :global(html:not([data-alienx-motion='off'])) .mote:nth-child(3) {
+      animation-delay: 5s;
+    }
+    :global(html:not([data-alienx-motion='off'])) .lamps circle {
+      animation: blink 1.6s ease-in-out infinite;
+    }
+    :global(html:not([data-alienx-motion='off'])) .lamps circle:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    :global(html:not([data-alienx-motion='off'])) .lamps circle:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    :global(html:not([data-alienx-motion='off'])) .lamps circle:nth-child(4) {
+      animation-delay: 0.6s;
+    }
+    :global(html:not([data-alienx-motion='off'])) .lamps circle:nth-child(5) {
+      animation-delay: 0.8s;
+    }
+    :global(html:not([data-alienx-motion='off'])) .eyes {
+      animation: eyes 5.5s 2s infinite;
+    }
+    :global(html:not([data-alienx-motion='off'])) .stars circle {
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    :global(html:not([data-alienx-motion='off'])) .stars circle:nth-child(3n) {
+      animation-duration: 4.6s;
+      animation-delay: -1.7s;
+    }
+    :global(html:not([data-alienx-motion='off']))
+      .stars
+      circle:nth-child(3n + 1) {
+      animation-duration: 5.4s;
+      animation-delay: -3s;
+    }
+    :global(html:not([data-alienx-motion='off'])) .window {
+      animation: lights-on 600ms 1900ms steps(3, jump-none) backwards;
+    }
+    :global(html:not([data-alienx-motion='off'])) .ring {
+      animation: ring 2.6s 2.2s ease-out infinite;
+    }
+    :global(html:not([data-alienx-motion='off'])) .trail::before {
+      animation: travel 1.2s linear infinite;
+    }
+    :global(html:not([data-alienx-motion='off'])) .glow {
+      display: block;
+      animation: light-up 8s ease-in-out infinite;
+    }
+    :global(html:not([data-alienx-motion='off'])) .comet {
+      display: block;
+      animation: comet 8s ease-in-out infinite;
+    }
+    .status-page:not(:has(:global(.check))) :is(.comet, .glow),
+    .status-page:has(:global(.check--error)) :is(.comet, .glow) {
+      visibility: hidden;
+    }
+    :global(html:not([data-alienx-motion='off']))
+      .live__bars
+      :global(i:last-child) {
+      animation: beat 900ms ease-out;
+    }
+    :global(html:not([data-alienx-motion='off'])) .answer {
+      transition: opacity 400ms ease;
+    }
+    :global(html:not([data-alienx-motion='off']))
+      .signal-line
+      :global(.loading) {
+      animation: scan 900ms ease-in-out infinite;
+    }
+    :global(html:not([data-alienx-motion='off'])) .live__bars :global(i) {
+      transition: transform 500ms ease;
+    }
+    @supports (animation-timeline: view()) {
+      :global(html:not([data-alienx-motion='off'])) :is(.meaning, .behind li) {
+        animation: arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .core-signal {
-      animation: none;
-    }
-    .checks :global(.check) {
+    .scene__art * {
       transition: none;
     }
   }
-  @media (max-width: 800px) {
-    .status-page {
-      padding-top: 3rem;
-    }
-    .hero {
-      min-height: 0;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
-      padding-bottom: 2rem;
-    }
-    .core {
-      width: 12rem;
-      height: 12rem;
-      justify-self: start;
-      margin-left: 1rem;
-    }
-    .checks {
-      grid-template-columns: 1fr;
-    }
-    .transparency {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      margin-top: 5rem;
-    }
-    .runtime {
-      grid-template-columns: 1fr;
-    }
-    .runtime div {
-      border-right: 0;
-      border-bottom: 1px solid #172033;
-    }
-    .runtime div:last-child {
-      border-bottom: 0;
+  :global(html[data-alienx-motion='off']) .scene__art * {
+    transition: none;
+  }
+  @keyframes fly-in {
+    from {
+      transform: translate(420px, -260px) rotate(16deg) scale(0.5);
     }
   }
-  @media (max-width: 520px) {
+  @keyframes hover {
+    50% {
+      transform: translateY(-12px) rotate(-1.5deg);
+    }
+  }
+  @keyframes switch-on {
+    from {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+  }
+  @keyframes glow {
+    50% {
+      opacity: 0.68;
+    }
+  }
+  @keyframes search {
+    50% {
+      transform: scaleX(0.72);
+      opacity: 0.6;
+    }
+  }
+  @keyframes rise {
+    0% {
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-230px);
+      opacity: 0;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes eyes {
+    0%,
+    93%,
+    100% {
+      transform: none;
+    }
+    96% {
+      transform: scaleY(0.08);
+    }
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  @keyframes lights-on {
+    from {
+      fill: #1b2750;
+    }
+  }
+  @keyframes ring {
+    from {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(5.5);
+      opacity: 0;
+    }
+  }
+  @keyframes beat {
+    from {
+      transform: scaleY(0);
+    }
+    55% {
+      transform: scaleY(calc(var(--level) * 1.25));
+    }
+  }
+  /* The light rests behind each stop, then moves on; the lit trail keeps pace. */
+  @keyframes comet {
+    0% {
+      transform: translateX(-50%);
+      left: 12.5%;
+      opacity: 0;
+    }
+    8% {
+      left: 12.5%;
+      opacity: 1;
+    }
+    28%,
+    36% {
+      left: 37.5%;
+    }
+    54%,
+    62% {
+      left: 62.5%;
+    }
+    80%,
+    90% {
+      left: 87.5%;
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(-50%);
+      left: 87.5%;
+      opacity: 0;
+    }
+  }
+  @keyframes light-up {
+    0%,
+    8% {
+      transform: scaleX(0);
+    }
+    28%,
+    36% {
+      transform: scaleX(0.3333);
+    }
+    54%,
+    62% {
+      transform: scaleX(0.6667);
+    }
+    80%,
+    90% {
+      transform: none;
+      opacity: 1;
+    }
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+  @keyframes travel {
+    to {
+      background-position-x: 16px;
+    }
+  }
+  @keyframes scan {
+    60%,
+    100% {
+      transform: scaleX(1);
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(28px);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 800px) {
     .status-page {
       width: min(100% - 28px, 680px);
+      padding-top: 1rem;
     }
-    .status-panel {
-      padding: 1.1rem;
-      border-radius: 22px;
+    .scene {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .panel-head {
-      align-items: flex-start;
-      flex-direction: column;
+    .scene__copy {
+      padding: 2.25rem 1.5rem 0;
     }
-    .hero h1 {
-      font-size: clamp(2.4rem, 10.5vw, 3.5rem);
-      overflow-wrap: anywhere;
+    .scene__art {
+      width: min(100%, 26rem);
+      margin: 0 auto;
     }
-    .lede {
-      font-size: 1rem;
+    .live,
+    .path,
+    .meanings,
+    .behind,
+    .help {
+      margin-top: 5rem;
+    }
+    /* On a phone the trail runs down the left, from stop to stop. */
+    .trail::before {
+      top: 2.25rem;
+      bottom: 4.5rem;
+      left: calc(2.25rem - 3px);
+      width: 6px;
+      height: auto;
+      background: radial-gradient(circle, var(--ok) 2px, transparent 2.5px) 0
+        0 / 6px 16px repeat-y;
+      animation-name: travel-down !important;
+    }
+    .comet {
+      top: 2rem;
+      left: calc(2.25rem - 7px);
+      animation-name: comet-down !important;
+    }
+    .comet::before {
+      inset: -62px;
+    }
+    .glow {
+      top: 2.25rem;
+      right: auto;
+      bottom: 4.5rem;
+      left: calc(2.25rem - 3px);
+      width: 6px;
+      height: auto;
+      animation-name: light-down !important;
+    }
+    .checks {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+      min-height: 32rem;
     }
     .checks :global(.check) {
-      min-height: 0;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      justify-items: start;
+      text-align: left;
     }
-    .panel-meta {
-      align-items: flex-start;
-      flex-direction: column;
+    .checks :global(.check-icon) {
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 18px;
+    }
+    .checks :global(.check-icon span) {
+      width: 2.2rem;
+      height: 2.2rem;
+    }
+    .live__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      justify-content: stretch;
+    }
+    .live__bars {
+      height: 6.5rem;
+    }
+    .meanings dl,
+    .behind {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+  @keyframes comet-down {
+    0% {
+      top: calc(2.25rem - 7px);
+      opacity: 0;
+    }
+    8% {
+      top: calc(2.25rem - 7px);
+      opacity: 1;
+    }
+    80%,
+    90% {
+      top: calc(100% - 4.5rem - 7px);
+      opacity: 1;
+    }
+    100% {
+      top: calc(100% - 4.5rem - 7px);
+      opacity: 0;
+    }
+  }
+  @keyframes light-down {
+    0%,
+    8% {
+      transform: scaleY(0);
+    }
+    80%,
+    90% {
+      transform: none;
+      opacity: 1;
+    }
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+  @keyframes travel-down {
+    to {
+      background-position-y: 16px;
     }
   }
 </style>

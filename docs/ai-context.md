@@ -372,6 +372,25 @@ Status/palette requests abort on page departure; optional engines do not add UI.
 `src/styles/accessibility.css` owns reset, focus, skip-link and reduced-motion
 mechanics with local palette/layout tokens.
 
+The Status page opens with a night scene: a saucer beams onto a smart home, beside
+a plain-language answer. Both follow the cards the shared dashboard renders, using
+CSS `:has()` only, so a background recheck never flickers the answer and the page
+adds no script. No cards means checking, any `.check--degraded` means part of the
+setup is missing, and `.check--error` means the live check did not answer. The four
+checks sit along a dotted trail in the order a message travels. A timed light
+runs that trail in CSS; it illustrates the path and is not a live measurement. Keep Operational
+(answered now) and the API's `configured` state (shown as Ready: prerequisites
+present, delivery unproven) distinct in all copy. The daily form test and morning
+email described there are the scheduled Contact Form Health workflow and Worker
+heartbeat; change the copy if either stops. The scene stays dark in both themes, and all motion stops under reduced motion
+or the site motion switch.
+
+Shared `public/live-signal.js` times real `/api/release` replies in the visitor's
+browser every four seconds, up to 150 times. The answering Cloudflare location comes
+from that reply's `cf-ray` header. It keeps nothing, makes no other request, pauses in
+hidden tabs and stops on navigation. These are measurements of
+that visit, not uptime history.
+
 The Status page's static checks container owns descendant styles for dynamically
 created cards, so Astro scoping does not leave engine-rendered labels unstyled.
 
