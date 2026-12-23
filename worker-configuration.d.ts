@@ -4,6 +4,7 @@
 interface __BaseEnv_Env {
 	INQUIRY_RATE_LIMITER: RateLimit;
 	ASSETS: Fetcher;
+	UPTIME: D1Database;
 	TURNSTILE_HOSTNAMES: "alienxsmarthome.com,www.alienxsmarthome.com";
 }
 declare namespace Cloudflare {

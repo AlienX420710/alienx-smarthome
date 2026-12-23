@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/AlienX420710/alienx-smarthome/security/advisories/new
+    about: Only the owner can see it. Please do not open a public issue.
+  - name: Report a problem without GitHub
+    url: https://alienxsmarthome.com/status/report/
+    about: A short form on the website that goes straight to the owner.
+  - name: Start a project
+    url: https://alienxsmarthome.com/contact/
+    about: For new work rather than a problem with the site.

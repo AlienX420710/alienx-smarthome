@@ -1,0 +1,96 @@
+---
+import BaseHead from '../../../components/BaseHead.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import { SITE_TITLE } from '../../../consts';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={`Report follow-up — ${SITE_TITLE}`}
+      description="Your problem report was accepted. See the live status of AlienX SmartHome or head back home."
+    />
+  </head>
+  <body>
+    <Header />
+    <main id="main-content" tabindex="-1">
+      <p class="eyebrow">REPORT A PROBLEM</p>
+      <h1
+        id="title"
+        data-confirmation-heading
+        data-confirmation-generic="Thank you."
+      >
+        Thank you.
+      </h1>
+      <p class="lede">
+        If you just sent a report, our email service accepted it and it’s on its
+        way to my inbox. I’ll reply if I have a question.
+      </p>
+      <nav aria-label="Where to go next">
+        <a tabindex="0" class="primary" href="/status">
+          See the live status
+        </a>
+        <a tabindex="0" href="/">
+          Back to home
+        </a>
+      </nav>
+    </main>
+    <Footer />
+    <script is:inline src="/confirmation-engine.js"></script>
+  </body>
+</html>
+
+<style>
+  main {
+    display: grid;
+    align-content: center;
+    width: min(760px, calc(100% - 40px));
+    min-height: 60vh;
+    margin: 0 auto;
+    padding: 6rem 0;
+  }
+  .eyebrow {
+    margin: 0 0 1rem;
+    color: var(--page-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(3rem, 9vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+    overflow-wrap: anywhere;
+  }
+  .lede {
+    max-width: 36rem;
+    margin: 1.5rem 0 0;
+    font-size: 1.15rem;
+    line-height: 1.65;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border: 1px solid var(--page-muted);
+    border-radius: 999px;
+    color: var(--page-heading);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  nav .primary {
+    border-color: #39ff5a;
+    background: #39ff5a;
+    color: #05070c;
+  }
+</style>

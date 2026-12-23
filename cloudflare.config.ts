@@ -8,6 +8,8 @@ const { worker: site } = JSON.parse(
   readFileSync(new URL('./engineering.config.json', import.meta.url), 'utf8'),
 );
 const limiter = site?.rateLimiter;
+// Optional: a database another Worker fills and this site only reads.
+const database = site?.database;
 if (
   !/^[a-z][a-z0-9-]*$/.test(site?.name) ||
   !Array.isArray(site.domains) ||
@@ -18,7 +20,11 @@ if (
   !/^[A-Z][A-Z0-9_]*_RATE_LIMITER$/.test(limiter?.binding) ||
   !/^\d+$/.test(limiter.namespace) ||
   !Number.isInteger(limiter.limit) ||
-  !Number.isInteger(limiter.period)
+  !Number.isInteger(limiter.period) ||
+  (database &&
+    (!/^[A-Z][A-Z0-9_]*$/.test(database.binding) ||
+      !/^[a-z][a-z0-9-]*$/.test(database.name) ||
+      !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(database.id)))
 )
   throw Error('Invalid Worker configuration in engineering.config.json');
 
@@ -41,6 +47,12 @@ export default defineConfig({
         simple: { limit: limiter.limit, period: limiter.period },
       }),
       ASSETS: bindings.assets(),
+      ...(database && {
+        [database.binding]: bindings.d1({
+          name: database.name,
+          id: database.id,
+        }),
+      }),
     },
   },
 });

@@ -31,6 +31,8 @@ function load(file, extra = {}) {
   const source = fs
     .readFileSync(file, 'utf8')
     .replace(/^import [\s\S]*?;\n/gm, '')
+    // Without its import, this re-export would hide the real email rule.
+    .replace('export { isValidEmail };', '')
     .replace("await import('cloudflare:workers')", '({env:mockBindings})');
   const code = ts.transpileModule(source, {
     compilerOptions: {
@@ -299,4 +301,53 @@ test('rate-limited inquiries provide bounded retry guidance', async () => {
   assert.equal(response.status, 429);
   assert.equal(response.headers.get('retry-after'), '600');
   assert.deepEqual(h.counts(), { verifies: 0, emails: 0 });
+});
+
+const report = {
+  kind: 'report',
+  name: 'Test Person',
+  email: 'test@example.test',
+  page: 'Contact <page>',
+  message: 'The button did nothing.',
+  website: 'test-token',
+};
+test('verified problem report sends its own email without project questions', async () => {
+  const h = harness();
+  assert.equal((await h.send(report)).status, 200);
+  const mail = JSON.parse(h.sent[0].body);
+  assert.equal(mail.subject, 'AlienX problem report — Test Person');
+  assert.equal(mail.reply_to, 'test@example.test');
+  assert.deepEqual(mail.to, ['alienx@alienxsmarthome.com']);
+  assert.match(mail.text, /PROBLEM REPORT[\s\S]*Page: Contact <page>/);
+  assert.match(mail.html, /Contact &lt;page&gt;/);
+  assert.doesNotMatch(mail.text, /Budget|Timeline|Project/);
+});
+test('problem reports keep every protection and validate their own fields', async () => {
+  for (const [change, status] of [
+    [{ website: '' }, 403],
+    [{ faxNumber: 'bot' }, 403],
+    [{ name: 'x' }, 400],
+    [{ email: 'nope' }, 400],
+    [{ message: 'short' }, 400],
+    [{ page: 'x'.repeat(201) }, 400],
+    [{ device: 'x'.repeat(121) }, 400],
+    [{ kind: 'other' }, 400],
+  ]) {
+    const h = harness();
+    assert.equal(
+      (await h.send({ ...report, ...change })).status,
+      status,
+      JSON.stringify(change).slice(0, 60),
+    );
+    assert.equal(h.counts().emails, 0);
+  }
+});
+test('ordinary inquiries keep their subject and project details', async () => {
+  const h = harness();
+  await h.send(valid);
+  const mail = JSON.parse(h.sent[0].body);
+  assert.equal(mail.subject, 'New AlienX inquiry — Test Person');
+  assert.match(mail.text, /^ALIENX SMARTHOME — NEW INQUIRY/);
+  assert.match(mail.text, /Budget: Not sure/);
+  assert.match(mail.text, /PROJECT DETAILS/);
 });

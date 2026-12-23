@@ -51,8 +51,8 @@ for (const [path, code, directStatus, title] of [
       page.getByRole('link', { name: '[ RETURN HOME ]' }),
     ).toHaveAttribute('href', '/');
     await expect(
-      page.getByRole('link', { name: '[ CONTACT ALIENX ]' }),
-    ).toHaveAttribute('href', '/contact');
+      page.getByRole('link', { name: '[ REPORT A PROBLEM ]' }),
+    ).toHaveAttribute('href', '/status/report/');
 
     const results = await page.evaluate(async () =>
       window.axe.run(document, {

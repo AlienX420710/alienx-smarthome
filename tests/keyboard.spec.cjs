@@ -7,6 +7,8 @@ const routes = [
   '/contact/',
   '/__alienx_missing_error_test__/',
   '/contact/success/',
+  '/status/report/',
+  '/status/report/sent/',
 ];
 test.use({
   screenshot: 'only-on-failure',

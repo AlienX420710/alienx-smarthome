@@ -238,10 +238,16 @@ revision, and expected alert evidence; offline rehearsal alone is insufficient.
 - HTTP 503 status: inspect which configuration is absent; do not weaken the check.
 - HTTP 409/5xx from Cloudflare: retain timestamp and Ray ID, recheck, inspect edge
   deployment/security events if it persists. Never assume a transient is harmless.
+- `/api/uptime` 503, or a history that stops growing: the site may be healthy. Check
+  the AlienX Orders Worker's `*/5` schedule and the `alienx-uptime` database there.
+  Never edit recorded totals to improve the figure.
 - Inquiry 429: edge limit or bounded isolate fallback; retry after the stated delay.
 - Inquiry 502/503: preserve entered data and use a fresh verification token. The
   client retains the same inquiry key while content is unchanged; provider
   idempotency prevents duplicate accepted retries within its retention window.
+
+`/.well-known/security.txt` expires December 22, 2027. Renew its date before then
+after confirming both contact routes still work.
 
 ## Trusted workflow controllers
 

@@ -10,8 +10,8 @@ Workers remain the stack. This is a technology showcase, not a home-control syst
   prevention; api/inquiry.ts independently revalidates fields. Defense in depth
   is intentional, not duplicate code to remove.
 - src/mail.ts owns shared mail transport; src/worker.ts preserves HTTP and
-  adds scheduling. ASSETS, IMAGES and mandatory INQUIRY_RATE_LIMITER bindings
-  remain separate; namespace 2107100911 is reserved for this site. Astro sessions
+  adds scheduling. ASSETS, IMAGES, read-only UPTIME and mandatory INQUIRY_RATE_LIMITER
+  bindings remain separate; namespace 2107100911 is reserved for this site. Astro sessions
   are disabled, so the build must not provision an unused SESSION KV namespace.
 - public/site-preferences.js applies theme/motion before paint and page swaps;
   contact-security.js supplies site-specific Turnstile options and bootstrap to
@@ -54,6 +54,15 @@ operation in Wisconsin and no marketing use of inquiry information. Sending an
 inquiry permits a response about that inquiry; there is no separate permission
 checkbox or marketing opt-in. Project terms require a separate agreement. Both routes
 are configured for the existing shared browser, accessibility and integrity gates.
+
+`/status/report/` is the problem report form, for anything broken rather than a new
+project. It posts to the same protected endpoint with `kind: "report"`, so Turnstile,
+the honeypot, both limiters, retry keys and the fixed recipient all apply. The handler
+validates name, email, optional page and device, and the message, then sends its own
+"AlienX problem report" email; any other `kind` is rejected. Acceptance leads to the
+noindex `/status/report/sent/`. The Status page, footer, error pages and command palette
+link to it; `/contact/` stays the project form. `public/.well-known/security.txt` and
+SECURITY.md carry the private route for security problems.
 
 `POST /api/inquiry` and `/api/inquiry/` share the same middleware boundary.
 Origin (when supplied) must match; Origin is not authentication. JSON only,
@@ -220,7 +229,8 @@ package's tarball with an integrity hash.
 `@astrojs/cloudflare` 15 and the `cf` CLI. Site identity, custom domains and the
 form rate limiter (binding name, namespace, limit and period) come from the
 `worker` section of `engineering.config.json`; Turnstile hostnames are the
-configured domains. The compatibility date and flags, the `src/worker.ts`
+configured domains. An optional `worker.database` (binding, name, id) binds a D1 database
+that another Worker fills; AlienX uses it for uptime history and Cleaning sets none. The compatibility date and flags, the `src/worker.ts`
 entrypoint, observability and the 10:00/11:00 UTC heartbeat crons are shared. The
 adapter adds `IMAGES`; sessions stay disabled, so no SESSION KV namespace is
 provisioned. The build writes `.cloudflare/output/v1`, and `npm run deploy`
@@ -375,7 +385,7 @@ mechanics with local palette/layout tokens.
 The Status page opens with a night scene: a saucer beams onto a smart home, beside
 a plain-language answer. Both follow the cards the shared dashboard renders, using
 CSS `:has()` only, so a background recheck never flickers the answer and the page
-adds no script. No cards means checking, any `.check--degraded` means part of the
+adds no script for them. No cards means checking, any `.check--degraded` means part of the
 setup is missing, and `.check--error` means the live check did not answer. The four
 checks sit along a dotted trail in the order a message travels. A timed light
 runs that trail in CSS; it illustrates the path and is not a live measurement. Keep Operational
@@ -390,6 +400,20 @@ browser every four seconds, up to 150 times. The answering Cloudflare location c
 from that reply's `cf-ray` header. It keeps nothing, makes no other request, pauses in
 hidden tabs and stops on navigation. These are measurements of
 that visit, not uptime history.
+
+Uptime history is recorded elsewhere, because a site cannot record its own outage. The
+AlienX Orders Worker loads the home page and `/api/release` over the public route every
+five minutes, retries once after ten seconds, and adds each result to that US Central
+day in the separate `alienx-uptime` D1 database, which holds no visitor or customer
+data. `/api/uptime` (GET only) reads the last 90 days through shared `src/uptime.ts` and
+the `UPTIME` binding; this site never writes them. One answer is cached per Cloudflare
+location for five minutes whatever the query string, because the account's free D1 read
+allowance is shared with ordering. A failed read is an uncached 503, never an empty
+history. Shared `public/uptime-history.js` draws the days: any miss marks its day, the
+percentage rounds down so a miss never shows as 100%, and days without checks stay
+empty and count neither way. Recording began December 23, 2026; never backfill or edit
+totals. Both Workers run on Cloudflare, so a Cloudflare-wide outage can appear as missing
+checks rather than misses.
 
 The Status page's static checks container owns descendant styles for dynamically
 created cards, so Astro scoping does not leave engine-rendered labels unstyled.

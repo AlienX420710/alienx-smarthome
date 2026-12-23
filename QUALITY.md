@@ -60,7 +60,8 @@ or enabled configuration alone does not establish operational verification.
 [SECURITY.md](SECURITY.md) owns private vulnerability reporting. Account-level
 required PR/check protection, alert delivery, recovery drills and real email
 delivery require their own evidence; keep unavailable verification explicitly
-open. Hold AX-010 content work until the security/reliability closeout is complete.
+open. AX-010 editorial acceptance is
+the owner's.
 
 The importable [main ruleset](.github/rulesets/main.json) specifies PRs, strict
 up-to-date required checks, resolved review threads, no bypass, and no deletion

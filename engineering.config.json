@@ -4,6 +4,8 @@
   "routes": [
     "/",
     "/status/",
+    "/status/report/",
+    "/status/report/sent/",
     "/about/",
     "/about/home-assistant/",
     "/about/emulators/",
@@ -19,7 +21,7 @@
     "/privacy/",
     "/terms/"
   ],
-  "noindexRoutes": ["/contact/success/"],
+  "noindexRoutes": ["/contact/success/", "/status/report/sent/"],
   "browser": {
     "errorRoutes": ["/500/"],
     "themeKey": "alienx-theme",
@@ -119,6 +121,8 @@
     "/confirmation-engine.js",
     "/status-response.js",
     "/status-dashboard.js",
+    "/live-signal.js",
+    "/uptime-history.js",
     "/command-palette.js"
   ],
   "smoke": {
@@ -184,6 +188,11 @@
       "namespace": "2107100911",
       "limit": 8,
       "period": 60
+    },
+    "database": {
+      "binding": "UPTIME",
+      "name": "alienx-uptime",
+      "id": "eed081ee-41aa-46ee-9d7c-7451a05de471"
     }
   }
 }

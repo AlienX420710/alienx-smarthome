@@ -7,8 +7,13 @@ import { SITE_TITLE } from '../consts';
 interface Props {
   title: string;
   description: string;
+  updated?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, updated = '2026-10-06' } = Astro.props;
+const updatedLabel = new Date(updated).toLocaleDateString('en-US', {
+  timeZone: 'UTC',
+  dateStyle: 'long',
+});
 ---
 
 <!doctype html>
@@ -23,7 +28,7 @@ const { title, description } = Astro.props;
         <p class="eyebrow">ALIENX / INFORMATION</p>
         <h1 id="policy-title">{title}</h1>
         <p class="updated">
-          Last updated: <time datetime="2026-10-06">October 6, 2026</time>
+          Last updated: <time datetime={updated}>{updatedLabel}</time>
         </p>
         <slot />
         <nav class="policy-links" aria-label="Policy navigation">

@@ -17,7 +17,9 @@ const {
   title,
   description,
   image = '/alienx-social-preview.webp',
-  robots = Astro.url.pathname.startsWith('/contact/success')
+  robots = ['/contact/success', '/status/report/sent'].some((path) =>
+    Astro.url.pathname.startsWith(path),
+  )
     ? 'noindex, follow'
     : 'index, follow',
   canonical = true,
@@ -44,6 +46,8 @@ const preferences = {
   routes: {
     '/': 'home',
     '/status': 'status',
+    '/status/report': 'status',
+    '/status/report/sent': 'status',
     '/about': 'about',
     '/about/home-assistant': 'about-story',
     '/about/emulators': 'about-story',

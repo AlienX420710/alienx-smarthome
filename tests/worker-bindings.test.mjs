@@ -25,6 +25,7 @@ const expectedType = {
   assets: () => 'Fetcher',
   kv: () => 'KVNamespace',
   images: () => 'ImagesBinding',
+  d1: () => 'D1Database',
 };
 
 test('committed Worker types declare exactly the configured bindings', () => {
