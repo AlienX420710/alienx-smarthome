@@ -293,17 +293,36 @@ test('About story ends with Cleaning By Cassi, then AlienX Orders', async ({
   page,
 }) => {
   await page.goto(base + '/about/');
-  const chapters = page.locator('.timeline-item h3');
-  await expect(chapters.nth(-2)).toHaveText('Cleaning By Cassi');
-  await expect(chapters.last()).toHaveText('AlienX Orders');
+  const chapters = page.locator('.story-index__grid a');
+  await expect(chapters).toHaveCount(8);
+  await expect(chapters.nth(-2).locator('strong')).toHaveText(
+    'Cleaning By Cassi',
+  );
+  await expect(chapters.last().locator('strong')).toHaveText('AlienX Orders');
+  // Every chapter has a cover picture and opens its own story page.
+  const hrefs = await chapters.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  );
+  for (const href of hrefs) {
+    await page.goto(base + href);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const cover = page.locator('.cover img');
+    await expect(cover).toHaveAttribute('alt', /\S/);
+    await expect
+      .poll(() => cover.evaluate((img) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    for (const target of await page
+      .getByRole('navigation', { name: 'In this chapter' })
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))))
+      await expect(page.locator(target)).toHaveCount(1);
+  }
+  await page.goto(base + '/about/cleaning-by-cassi/');
   await expect(
     page.getByRole('link', { name: /^Visit Cleaning By Cassi/ }),
   ).toHaveAttribute('href', 'https://cleaningbycassi.com/');
-  // Every chapter card points at a chapter that exists.
-  for (const href of await page
-    .locator('.story-index__grid a[href^="#"]')
-    .evaluateAll((links) => links.map((link) => link.getAttribute('href'))))
-    await expect(page.locator(href)).toHaveCount(1);
+  await page.getByRole('link', { name: /^Next: AlienX Orders/ }).click();
+  await expect(page).toHaveURL(/\/about\/alienx-orders\/?$/);
   await page
     .getByRole('link', { name: /^See how AlienX Orders works/ })
     .click();
@@ -313,7 +332,9 @@ test('About story ends with Cleaning By Cassi, then AlienX Orders', async ({
 test('About chapter menu opens the Home Assistant story', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + '/about/');
-  const index = page.getByRole('navigation', { name: 'Explore my story' });
+  const index = page.getByRole('navigation', {
+    name: 'One chapter led to the next.',
+  });
   await index
     .getByRole('link', { name: /Home Assistant, Docker and Unraid/ })
     .click();
@@ -327,7 +348,7 @@ test('About chapter menu opens the Home Assistant story', async ({ page }) => {
   await page.getByRole('link', { name: 'All chapters' }).first().click();
   await expect(page).toHaveURL(/\/about\/?$/);
   await index.getByRole('link', { name: /Emulators and Windows 98/ }).click();
-  await expect(page).toHaveURL(/#chapter-emulators$/);
+  await expect(page).toHaveURL(/\/about\/emulators\/?$/);
 });
 
 test('Konami code opens the origin story and toggles retro mode', async ({

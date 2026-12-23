@@ -1,0 +1,46 @@
+---
+import ChapterLayout from '../../layouts/ChapterLayout.astro';
+import art from '../../images/about-phones.webp';
+---
+
+<ChapterLayout
+  slug="connections"
+  lede="I broke my own phone first, so I wouldn’t have to learn on somebody else’s."
+  description="Rooting Androids, jailbreaking iPhones, and learning how everything connects."
+  cover={{
+    src: art.src,
+    width: art.width,
+    height: art.height,
+    alt: 'Illustration of older smartphones on a workbench, one stuck on a loading circle',
+  }}
+  sections={[
+    { id: 'test-subject', label: 'My own test subject' },
+    { id: 'side-business', label: 'A first side business' },
+    { id: 'how-it-connects', label: 'How everything connects' },
+  ]}
+>
+  <section id="test-subject">
+    <h2>My own test subject</h2>
+    <p>
+      Next came rooting Androids and jailbreaking iPhones. I was my own test
+      subject, and I bootlooped my phone plenty of times learning what not to
+      do.
+    </p>
+  </section>
+  <section id="side-business">
+    <h2>A first side business</h2>
+    <p>
+      Once I could do it reliably, other kids paid me to jailbreak theirs.
+      Breaking my own phone first meant I didn’t have to learn on somebody
+      else’s, and I still test that way today.
+    </p>
+  </section>
+  <section id="how-it-connects">
+    <h2>How everything connects</h2>
+    <p>
+      Phones and the PS4 also got me asking how everything connected. That led
+      me to routers, IP addresses, DNS, Wi-Fi, and Bluetooth: the pieces nobody
+      notices until they stop working.
+    </p>
+  </section>
+</ChapterLayout>

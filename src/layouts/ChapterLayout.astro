@@ -1,0 +1,221 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+import { ABOUT_CHAPTERS } from '../about-chapters';
+
+interface Props {
+  slug: string;
+  heading?: string;
+  lede: string;
+  description: string;
+  cover: { src: string; width: number; height: number; alt: string };
+  logoCover?: boolean;
+  sections: { id: string; label: string }[];
+}
+const {
+  slug,
+  lede,
+  description,
+  cover,
+  logoCover = false,
+  sections,
+  ...rest
+} = Astro.props;
+const position = ABOUT_CHAPTERS.findIndex((chapter) => chapter.slug === slug);
+const chapter = ABOUT_CHAPTERS[position];
+if (!chapter) throw new Error(`Unknown About chapter: ${slug}`);
+const next = ABOUT_CHAPTERS[position + 1];
+const heading = rest.heading ?? chapter.title;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={`${heading} — ${SITE_TITLE}`} description={description} />
+  </head>
+  <body>
+    <Header />
+    <main id="main-content" tabindex="-1">
+      <a class="back" href="/about/">
+        ← All chapters
+      </a>
+      <article>
+        <header>
+          <p class="eyebrow">ABOUT ME / {chapter.label}</p>
+          <h1>{heading}</h1>
+          <p class="lede">{lede}</p>
+          <div class:list={['cover', { 'cover--art': !logoCover }]}>
+            <img {...cover} fetchpriority="high" decoding="async" />
+          </div>
+        </header>
+        <nav aria-label="In this chapter">
+          <strong>In this chapter</strong>
+          {sections.map(({ id, label }) => (
+            <a href={`#${id}`}>{label}</a>
+          ))}
+        </nav>
+        <slot />
+      </article>
+      <div class="more">
+        <a class="back" href="/about/">
+          ← Back to all chapters
+        </a>
+        {next && (
+          <a class="back" href={`/about/${next.slug}/`}>
+            Next: {next.title} →
+          </a>
+        )}
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main {
+    width: min(920px, calc(100% - 32px));
+    max-width: none;
+    padding: 4rem 0 7rem;
+  }
+  article {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 2.5rem;
+    color: light-dark(var(--brand-green-dark), var(--brand-green));
+    font-weight: 700;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+  h1 {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    line-height: 1.05;
+  }
+  article :global(h2) {
+    margin-top: 0;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+  }
+  .lede {
+    font-size: 1.25rem;
+    line-height: 1.65;
+  }
+  .cover {
+    display: grid;
+    place-items: center;
+    min-height: 320px;
+    margin: 2.5rem 0;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #eafaff, #bde9fa);
+  }
+  .cover img {
+    width: min(190px, 40vw);
+    height: auto;
+  }
+  .cover--art {
+    display: block;
+    min-height: 0;
+    background: none;
+  }
+  .cover--art img,
+  article :global(.story-art) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 24px;
+  }
+  article :global(.story-art) {
+    margin-top: 2rem;
+  }
+  article :global(section a) {
+    color: light-dark(var(--brand-green-dark), var(--brand-green));
+    font-weight: 700;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 2rem;
+    margin-top: 3rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding: 1.3rem;
+    border-left: 3px solid
+      light-dark(var(--brand-green-dark), var(--brand-green));
+    border-radius: 3px;
+  }
+  nav strong {
+    width: 100%;
+  }
+  nav a {
+    color: light-dark(var(--brand-green-dark), var(--brand-green));
+  }
+  article :global(section) {
+    padding: 3rem 0;
+    scroll-margin-top: 5rem;
+  }
+  article :global(section p) {
+    font-size: 1.08rem;
+    line-height: 1.8;
+  }
+  article :global(a:focus-visible),
+  a:focus-visible {
+    outline: 2px solid light-dark(var(--brand-green-dark), var(--brand-green));
+    outline-offset: 4px;
+  }
+  @media (max-width: 600px) {
+    main {
+      padding-top: 2.5rem;
+    }
+    .cover:not(.cover--art) {
+      min-height: 240px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-alienx-motion='off'])) .cover {
+      animation: chapter-float 7s ease-in-out infinite alternate;
+    }
+    @supports (animation-timeline: view()) {
+      :global(html:not([data-alienx-motion='off'])) article :global(section) {
+        animation: chapter-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+      :global(html:not([data-alienx-motion='off']))
+        article
+        :global(.story-art) {
+        animation: chapter-arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+  @keyframes chapter-float {
+    from {
+      transform: translateY(-6px);
+    }
+    to {
+      transform: translateY(6px);
+    }
+  }
+  @keyframes chapter-rise {
+    from {
+      transform: translateY(48px);
+    }
+  }
+  @keyframes chapter-arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+  }
+</style>

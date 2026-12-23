@@ -1,0 +1,55 @@
+---
+import ChapterLayout from '../../layouts/ChapterLayout.astro';
+import art from '../../images/about-desktop.webp';
+---
+
+<ChapterLayout
+  slug="emulators"
+  lede="One shared desktop, one patient dad, and the first games I ever played."
+  description="How a shared Windows 98 desktop, a patient dad, and a few classic cheats started my curiosity."
+  cover={{
+    src: art.src,
+    width: art.width,
+    height: art.height,
+    alt: 'Illustration of a beige late-90s desktop computer with two chairs pulled up to one desk',
+  }}
+  sections={[
+    { id: 'first-game', label: 'The first game' },
+    { id: 'the-cheats', label: 'Warp whistles and the Contra code' },
+    { id: 'my-turn', label: 'Waiting for my turn' },
+  ]}
+>
+  <section id="first-game">
+    <h2>The first game</h2>
+    <p>
+      My dad introduced my brother and me to NES, SNES, and N64 emulators on
+      Windows 98. The first game I ever played was Super Mario 64, on the N64
+      emulator.
+    </p>
+    <p>
+      We didn’t know much about computers, and he never made us feel bad about
+      it. He met every question with patience and understanding, and that stayed
+      with me longer than any game did.
+    </p>
+  </section>
+  <section id="the-cheats">
+    <h2>Warp whistles and the Contra code</h2>
+    <p>
+      He showed us the warp zones and the warp whistles. But the first cheat I
+      ever learned and used was the Contra code: up, up, down, down, left,
+      right, left, right, B, A, start.
+    </p>
+  </section>
+  <section id="my-turn">
+    <h2>Waiting for my turn</h2>
+    <p>
+      My brother hogged that computer all the time, and it made me jealous. So
+      when I got my turn, I made it count. Super Mario 64 was where it all
+      started, and from there I played Zelda, Backyard Baseball, and Dragon
+      Quest.
+    </p>
+    <p>
+      I came for the games, but that computer is where my curiosity started.
+    </p>
+  </section>
+</ChapterLayout>

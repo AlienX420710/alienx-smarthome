@@ -1,0 +1,46 @@
+---
+import ChapterLayout from '../../layouts/ChapterLayout.astro';
+import art from '../../images/about-breakfast.webp';
+---
+
+<ChapterLayout
+  slug="alienx-orders"
+  lede="The food was never the hard part. Keeping track of it was."
+  description="How breakfast orders scattered across group chats became one dependable ordering system."
+  cover={{
+    src: art.src,
+    width: art.width,
+    height: art.height,
+    alt: 'Illustration of a sandwich, a breakfast taco, a burrito, and a coffee in a row',
+  }}
+  sections={[
+    { id: 'lunchmeat', label: 'It started with sandwiches' },
+    { id: 'group-chats', label: 'Too many group chats' },
+    { id: 'one-place', label: 'One dependable place' },
+  ]}
+>
+  <section id="lunchmeat">
+    <h2>It started with sandwiches</h2>
+    <p>
+      It started with lunchmeat sandwiches. Cassi made them first, they evolved
+      into breakfast tacos, and today it’s burritos and coffee.
+    </p>
+  </section>
+  <section id="group-chats">
+    <h2>Too many group chats</h2>
+    <p>
+      Orders arrived from iPhones, Androids, Snapchat, and more than one group
+      chat, where any message could be buried by the next.
+    </p>
+  </section>
+  <section id="one-place">
+    <h2>One dependable place</h2>
+    <p>
+      So I built one place where customers order with confidence and the kitchen
+      knows exactly what to make.
+    </p>
+    <p>
+      <a href="/orders/">See how AlienX Orders works →</a>
+    </p>
+  </section>
+</ChapterLayout>

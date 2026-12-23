@@ -1,0 +1,40 @@
+---
+import ChapterLayout from '../../layouts/ChapterLayout.astro';
+import art from '../../images/about-handheld.webp';
+---
+
+<ChapterLayout
+  slug="handheld"
+  lede="No backlight, a car window, and the next street lamp."
+  description="Playing a Game Boy with no backlight by the street lamps between city blocks."
+  cover={{
+    src: art.src,
+    width: art.width,
+    height: art.height,
+    alt: 'Illustration of a gray handheld game with an unlit screen on a car’s back seat, lit only by a street lamp',
+  }}
+  sections={[
+    { id: 'no-backlight', label: 'No backlight' },
+    { id: 'small-devices', label: 'Small devices, all mine' },
+  ]}
+>
+  <section id="no-backlight">
+    <h2>No backlight</h2>
+    <p>
+      My first handheld was a Game Boy with no backlight, which made playing at
+      night a challenge. In the car, I played by the light of the street lamps
+      coming through the window.
+    </p>
+    <p>
+      Between them, in the dark stretches of each city block, I waited for the
+      next one so I could see the screen again.
+    </p>
+  </section>
+  <section id="small-devices">
+    <h2>Small devices, all mine</h2>
+    <p>
+      Tetris and Zelda were my games, and an iPod Nano carried my music. They
+      were small devices, but they were mine, and they went wherever I did.
+    </p>
+  </section>
+</ChapterLayout>
