@@ -359,7 +359,8 @@ const covers: Record<string, { src: string; width: number; height: number }> = {
         animation-range: entry 0% entry 90%;
       }
       :global(html:not([data-alienx-motion='off'])) .story-stop__text {
-        --from: 60px;
+        /* Slide out from beside the picture, never from outside the page. */
+        --from: -36px;
         animation: story-slide linear both;
         animation-timeline: view();
         animation-range: entry 0% cover 35%;
@@ -367,7 +368,7 @@ const covers: Record<string, { src: string; width: number; height: number }> = {
       :global(html:not([data-alienx-motion='off']))
         .story-stop:nth-of-type(even)
         .story-stop__text {
-        --from: -60px;
+        --from: 36px;
       }
       :global(html:not([data-alienx-motion='off'])) .story-trail {
         animation: story-draw linear both;
