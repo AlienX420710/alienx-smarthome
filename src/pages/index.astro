@@ -2,12 +2,73 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import AnimatedReasonCard from '../components/AnimatedReasonCard.astro';
 import { SITE_TITLE } from '../consts';
+import saucer from '../images/points-saucer.webp';
+import bubbles from '../images/points-bubbles.webp';
+import burrito from '../images/points-burrito.webp';
+import house from '../images/points-house.webp';
+import globe from '../images/points-globe.webp';
+import alien from '../images/points-alien.webp';
 
 const description =
   'AlienX designs and engineers websites that communicate clearly, work across devices, and connect the interface to the systems behind it.';
+
+// The scene: public/point-field.js moves the points from one chapter's shape to
+// the next. The view numbers are [x, y, zoom, share of the width], and the
+// still pictures below use the same ones in CSS.
+const scene = {
+  shapes: ['saucer', 'bubbles', 'burrito', 'house', 'globe', 'alien'],
+  track: '.chapters',
+  wide: [0.46, 0, 0.98, 0.5],
+  narrow: [0, 0.34, 0.62, 1.05],
+  breakpoint: 820,
+  motion: { attribute: 'data-alienx-motion', event: 'alienx:motion-change' },
+};
+const chapters = [
+  {
+    title: 'My wife needed a website for her cleaning business.',
+    text: 'She asked for help, and we built it together. Nowadays she’s almost fully booked.',
+    href: 'https://cleaningbycassi.com/',
+    link: 'See Cleaning by Cassi',
+    still: bubbles,
+    id: 'portfolio-title',
+  },
+  {
+    title: 'Then breakfast needed an ordering system.',
+    text: 'Customers build their own burrito, the kitchen works from one live list, and phones get a message when it’s made and when it’s dropped off.',
+    href: '/orders/',
+    link: 'See AlienX Orders',
+    still: burrito,
+  },
+  {
+    title: 'Then the orders showed up in the house.',
+    text: 'I wrote a Home Assistant integration for it, tested it, and published it so anyone can read the code.',
+    href: 'https://github.com/AlienX420710/alienx-burritos-ha',
+    link: 'See the integration',
+    still: house,
+  },
+  {
+    title: 'All of it answers from close to you.',
+    text: 'These sites run on Cloudflare’s network, so your visitors get a reply from a nearby city. The status page times it live.',
+    href: '/status/',
+    link: 'Time it yourself',
+    still: globe,
+  },
+];
+const sizes = [
+  ['laptop', 'Laptop'],
+  ['tablet', 'Tablet'],
+  ['phone', 'Phone'],
+];
+const tiles = [
+  'Websites',
+  'Ordering',
+  'Bookings',
+  'Accounts',
+  'Alerts',
+  'Smart home',
+];
 
 // Touch devices highlight the reason card crossing the viewport centre.
 const reasonActivation = {
@@ -23,7 +84,7 @@ const reasons = [
     title: 'The message comes first.',
     description:
       'Visitors should understand what you do, why it matters, and what to do next without hunting through the site.',
-    href: '#outcomes-title',
+    href: '#portfolio-title',
     icon: 'message',
     lead: true,
   },
@@ -31,73 +92,31 @@ const reasons = [
     number: '02',
     title: 'Custom where it matters.',
     description:
-      'Structure, responsive behavior, interaction, and content hierarchy are built around the job the site needs to do—not around a generic demo.',
-    href: '#proof-title',
+      'The layout, the motion and the words are built around the job your site has to do, not around a template.',
+    href: '#engineering-title',
     icon: 'custom',
   },
   {
     number: '03',
     title: 'Quality is part of the build.',
     description:
-      'Semantic HTML, keyboard behavior, reduced motion, responsive layouts, performance checks, and accessibility are engineering constraints from the start.',
-    href: '#engineering-title',
+      'Every change is tested for speed, for phones, for keyboards and for people who need less motion before it goes live.',
+    href: '/status/',
     icon: 'quality',
   },
   {
     number: '04',
     title: 'The system behind the page matters.',
     description:
-      'Forms, APIs, automation, deployment, security boundaries, and observability are treated as part of the product instead of invisible afterthoughts.',
-    href: '/status',
+      'Forms, accounts, notifications and automation are part of the product, not an afterthought.',
+    href: '/orders/',
     icon: 'system',
   },
 ] as const;
 
-const projects = [
-  {
-    eyebrow: 'ORDERING SYSTEM',
-    title: 'AlienX Orders',
-    summary:
-      'The private ordering system behind AlienX Breakfast Burritos: a live burrito builder, a kitchen board, phone notifications, rewards, and Home Assistant drop-off updates.',
-    href: '/orders/',
-    tags: ['Cloudflare Workers', 'D1', 'Passkeys', 'Home Assistant'],
-    outcome: 'Real customers order, and the kitchen works from one list.',
-  },
-  {
-    eyebrow: 'WEB PLATFORM',
-    title: 'AlienX SmartHome',
-    summary:
-      'The production Astro and Cloudflare platform behind this site: responsive UI, theme support, accessibility gates, security headers, and exact-revision deployment.',
-    href: '/',
-    tags: ['Astro', 'Cloudflare', 'TypeScript', 'Accessibility'],
-    outcome:
-      'A production website whose engineering is visible in the product itself.',
-  },
-  {
-    eyebrow: 'INTERACTION SYSTEM',
-    title: 'Browser-native experience',
-    summary:
-      'The strongest Lab and Experience concepts now live directly in the homepage: semantic controls, modern CSS, responsive composition, progressive enhancement, and purposeful interaction.',
-    href: '#proof-title',
-    tags: ['HTML', 'CSS', 'Browser APIs', 'Progressive enhancement'],
-    outcome:
-      'Technical proof is part of the customer journey instead of a separate destination.',
-  },
-  {
-    eyebrow: 'RELEASE ENGINEERING',
-    title: 'Exact-revision release gate',
-    summary:
-      'A fail-closed release architecture that approves the exact main revision only after Quality, Responsive, Accessibility, Lighthouse, and Safari gates succeed.',
-    href: '/status',
-    tags: ['GitHub Actions', 'Cloudflare Workers', 'CI/CD', 'Smoke tests'],
-    outcome:
-      'The deployed revision has to match the revision that passed the release gates.',
-  },
-];
-
-// Decorative particles inside the hero cube, themed by holiday (US Central
+// Decorative particles inside the cube, themed by holiday (US Central
 // dates); brand sparks the rest of the year. public/particle-field.js picks
-// the theme and places them; the artwork is the SVG symbols in the hero.
+// the theme and places them; the artwork is the SVG symbols beside the cube.
 const particleField = {
   selector: '.cube__face',
   particleClass: 'cube__particle',
@@ -172,479 +191,379 @@ const particleField = {
   <body>
     <Header />
     <main id="main-content" tabindex="-1">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero__copy">
-          <p class="eyebrow">WEBSITES // BUILT AS SYSTEMS</p>
-          <h1 id="hero-title">
-            A website should make <span>choosing you</span> easier.
-          </h1>
-          <p class="hero__lede">
-            AlienX designs and engineers websites that explain your value
-            quickly, feel intentional on every screen, and give customers a
-            clear next step.
-          </p>
-          <div class="hero__actions">
-            <a tabindex="0" class="button button--primary" href="/contact">
-              Start a project
-            </a>
-            <a tabindex="0" class="button button--ghost" href="#why-alienx">
-              Why AlienX
-            </a>
-          </div>
-          <ul class="hero__signals" aria-label="AlienX website priorities">
-            <li>Clear message</li>
-            <li>Responsive by default</li>
-            <li>Accessible interaction</li>
-            <li>Production-ready delivery</li>
-          </ul>
-        </div>
-
-        <div class="hero__visual" aria-label="AlienX website delivery system">
-          <div class="orb orb--one"></div>
-          <div class="orb orb--two"></div>
-          <div class="system-panel">
-            <div class="panel-topline">
-              <span>ALIENX // WEBSITE SYSTEM</span>
-              <span class="status">
-                <i></i> READY
-              </span>
-            </div>
-
-            <div class="system-core" aria-hidden="true">
-              <div class="cube">
-                <div class="cube__spin">
-                  <div class="cube__face cube__face--front">
-                    <svg class="cube__mark" focusable="false">
-                      <use href="#p-mark"></use>
-                    </svg>
-                  </div>
-                  <div class="cube__face cube__face--back">
-                    <svg class="cube__mark" focusable="false">
-                      <use href="#p-mark"></use>
-                    </svg>
-                  </div>
-                  <div class="cube__face cube__face--left"></div>
-                  <div class="cube__face cube__face--right"></div>
-                  <div class="cube__face cube__face--top"></div>
-                  <div class="cube__face cube__face--bottom"></div>
+      <div class="stage">
+        <canvas
+          data-point-field={JSON.stringify(scene)}
+          aria-hidden="true"
+        ></canvas>
+        <p class="hud" aria-hidden="true">
+          <span>
+            <b data-point-stat="points">…</b> points
+          </span>
+          <span>
+            <b data-point-stat="rate">…</b> frames a second
+          </span>
+        </p>
+        <div class="chapters">
+          <section class="chapter" aria-labelledby="hero-title">
+            <div class="chapter__view">
+              <img
+                class="still"
+                src={saucer.src}
+                width={saucer.width}
+                height={saucer.height}
+                alt=""
+                fetchpriority="high"
+              />
+              <div class="chapter__copy">
+                <h1 id="hero-title">
+                  A website should make choosing you easier.
+                </h1>
+                <p class="when-still">
+                  So this one shows you. Scroll to see what I’ve been building.
+                </p>
+                <p class="when-live">
+                  So this one shows you. Every dot is moving in your browser
+                  right now. Push them around, then scroll.
+                </p>
+                <div class="actions">
+                  <a tabindex="0" class="button" href="/contact/">
+                    Start a project
+                  </a>
+                  <button
+                    type="button"
+                    class="button button--quiet when-live"
+                    data-point-burst
+                  >
+                    Blow it up
+                  </button>
                 </div>
               </div>
-              <svg
-                class="particle-symbols"
-                width="0"
-                height="0"
-                focusable="false"
-              >
-                <symbol id="p-mark" viewBox="0 0 24 24">
-                  <path
-                    d="M5 5l14 14M19 5L5 19"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.4"
-                    stroke-linecap="round"
-                  ></path>
-                </symbol>
-                <symbol id="p-flake" viewBox="0 0 24 24">
-                  <path
-                    d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.4l3.6-.7-1.3-3.4M20.4 13.6l-3.6.7 1.3 3.4M3.6 13.6l3.6.7-1.3 3.4M20.4 10.4l-3.6-.7 1.3-3.4"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>
-                </symbol>
-                <symbol id="p-dot" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="6" fill="currentColor"></circle>
-                </symbol>
-                <symbol id="p-spark" viewBox="0 0 24 24">
-                  <path
-                    d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"
-                    fill="currentColor"
-                  ></path>
-                </symbol>
-                <symbol id="p-confetti" viewBox="0 0 24 24">
-                  <rect
-                    x="8"
-                    y="3"
-                    width="8"
-                    height="18"
-                    rx="2"
-                    fill="currentColor"
-                  ></rect>
-                </symbol>
-                <symbol id="p-heart" viewBox="0 0 24 24">
-                  <path
-                    d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.2 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.8 3.5 4.3 7.2C19.5 16.4 12 21 12 21z"
-                    fill="currentColor"
-                  ></path>
-                </symbol>
-                <symbol id="p-shamrock" viewBox="0 0 24 24">
-                  <circle cx="12" cy="6.8" r="4.3" fill="currentColor"></circle>
-                  <circle
-                    cx="6.8"
-                    cy="12.4"
-                    r="4.3"
-                    fill="currentColor"
-                  ></circle>
-                  <circle
-                    cx="17.2"
-                    cy="12.4"
-                    r="4.3"
-                    fill="currentColor"
-                  ></circle>
-                  <path
-                    d="M12 12.5c0 4 1 7 3 9.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                  ></path>
-                </symbol>
-                <symbol id="p-star" viewBox="0 0 24 24">
-                  <path
-                    d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"
-                    fill="currentColor"
-                  ></path>
-                </symbol>
-                <symbol id="p-bat" viewBox="0 0 24 24">
-                  <path
-                    d="M12 9c.9 0 1.5-1.3 1.9-2.4.5 1.4 1.2 2.3 2.3 2.3 1.9 0 3.6-1.3 5.8-1.3-1.2 1.4-1.6 3-1.3 4.7-1.4-.8-3-.6-4.2.5-1.1-1-2.2-.5-2.9.5-.6.8-1 1.9-1.6 2.7-.6-.8-1-1.9-1.6-2.7-.7-1-1.8-1.5-2.9-.5-1.2-1.1-2.8-1.3-4.2-.5.3-1.7-.1-3.3-1.3-4.7 2.2 0 3.9 1.3 5.8 1.3 1.1 0 1.8-.9 2.3-2.3.4 1.1 1 2.4 1.9 2.4z"
-                    fill="currentColor"
-                  ></path>
-                </symbol>
-                <symbol id="p-pumpkin" viewBox="0 0 24 24">
-                  <ellipse
-                    cx="12"
-                    cy="14.5"
-                    rx="9"
-                    ry="7"
-                    fill="currentColor"
-                  ></ellipse>
-                  <path
-                    d="M12 7.5c0-2 1-3.6 3-4.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                  ></path>
-                </symbol>
-                <symbol id="p-leaf" viewBox="0 0 24 24">
-                  <path
-                    d="M20 3C9.5 3 4 8.5 4 15c0 1.9.5 3.6 1.4 5L3.5 22l1.3 1 1.9-1.9C8 21.7 9.4 22 11 22c6 0 9-6.2 9-19z"
-                    fill="currentColor"
-                  ></path>
-                </symbol>
-              </svg>
             </div>
-            <script
-              is:inline
-              src="/particle-field.js"
-              data-particles={JSON.stringify(particleField)}
-            ></script>
+          </section>
+          {chapters.map(({ title, text, href, link, still, id }) => (
+            <section class="chapter">
+              <div class="chapter__view">
+                <img
+                  class="still"
+                  src={still.src}
+                  width={still.width}
+                  height={still.height}
+                  alt=""
+                  loading="lazy"
+                />
+                <div class="chapter__copy">
+                  <h2 id={id}>{title}</h2>
+                  <p>{text}</p>
+                  <div class="actions">
+                    <a tabindex="0" class="button button--quiet" href={href}>
+                      {link}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ))}
+          <section class="chapter">
+            <div class="chapter__view">
+              <img
+                class="still"
+                src={alien.src}
+                width={alien.width}
+                height={alien.height}
+                alt=""
+                loading="lazy"
+              />
+              <div class="chapter__copy">
+                <h2>Hi. What should we build?</h2>
+                <p>I’m Jordan. You talk to the person who writes the code.</p>
+                <div class="actions">
+                  <a tabindex="0" class="button" href="/contact/">
+                    Start a project
+                  </a>
+                  <button
+                    type="button"
+                    class="button button--quiet when-live"
+                    data-point-burst
+                  >
+                    Blow it up again
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
 
-            <dl class="system-readout">
-              <div>
-                <dt>MESSAGE</dt>
-                <dd>Clear</dd>
-              </div>
-              <div>
-                <dt>INTERFACE</dt>
-                <dd>Responsive</dd>
-              </div>
-              <div>
-                <dt>QUALITY</dt>
-                <dd>Verified</dd>
-              </div>
-              <div>
-                <dt>DELIVERY</dt>
-                <dd>Production</dd>
-              </div>
-            </dl>
+      <div class="band" id="engineering-title">
+        <section>
+          <p class="shout when-live">That wasn’t a video.</p>
+          <p class="band__lede when-live">
+            Your graphics chip worked out a spring, some drag and your finger’s
+            push for every dot, every frame. These are your own device’s
+            numbers.
+          </p>
+          <dl class="meters when-live">
+            <div>
+              <dt>points on screen</dt>
+              <dd data-point-stat="points">…</dd>
+            </div>
+            <div>
+              <dt>frames a second</dt>
+              <dd data-point-stat="rate">…</dd>
+            </div>
+            <div>
+              <dt>moves calculated so far</dt>
+              <dd data-point-stat="moves">…</dd>
+            </div>
+            <div>
+              <dt>outside libraries drawing it</dt>
+              <dd>0</dd>
+            </div>
+          </dl>
+          <h2>Now put your hands on it.</h2>
+          <p class="band__lede">
+            Everything below runs on what your browser already knows how to do.
+          </p>
+        </section>
 
-            <p class="system-label">
-              STRATEGY · DESIGN · ENGINEERING · DELIVERY
+        <section class="bench">
+          <div class="system-core" aria-hidden="true">
+            <div class="cube">
+              <div class="cube__spin">
+                <div class="cube__face cube__face--front">
+                  <svg class="cube__mark" focusable="false">
+                    <use href="#p-mark"></use>
+                  </svg>
+                </div>
+                <div class="cube__face cube__face--back">
+                  <svg class="cube__mark" focusable="false">
+                    <use href="#p-mark"></use>
+                  </svg>
+                </div>
+                <div class="cube__face cube__face--left"></div>
+                <div class="cube__face cube__face--right"></div>
+                <div class="cube__face cube__face--top"></div>
+                <div class="cube__face cube__face--bottom"></div>
+              </div>
+            </div>
+            <svg
+              class="particle-symbols"
+              width="0"
+              height="0"
+              focusable="false"
+            >
+              <symbol id="p-mark" viewBox="0 0 24 24">
+                <path
+                  d="M5 5l14 14M19 5L5 19"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                ></path>
+              </symbol>
+              <symbol id="p-flake" viewBox="0 0 24 24">
+                <path
+                  d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.4l3.6-.7-1.3-3.4M20.4 13.6l-3.6.7 1.3 3.4M3.6 13.6l3.6.7-1.3 3.4M20.4 10.4l-3.6-.7 1.3-3.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </symbol>
+              <symbol id="p-dot" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="6" fill="currentColor"></circle>
+              </symbol>
+              <symbol id="p-spark" viewBox="0 0 24 24">
+                <path
+                  d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"
+                  fill="currentColor"
+                ></path>
+              </symbol>
+              <symbol id="p-confetti" viewBox="0 0 24 24">
+                <rect
+                  x="8"
+                  y="3"
+                  width="8"
+                  height="18"
+                  rx="2"
+                  fill="currentColor"
+                ></rect>
+              </symbol>
+              <symbol id="p-heart" viewBox="0 0 24 24">
+                <path
+                  d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.2 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.8 3.5 4.3 7.2C19.5 16.4 12 21 12 21z"
+                  fill="currentColor"
+                ></path>
+              </symbol>
+              <symbol id="p-shamrock" viewBox="0 0 24 24">
+                <circle cx="12" cy="6.8" r="4.3" fill="currentColor"></circle>
+                <circle cx="6.8" cy="12.4" r="4.3" fill="currentColor"></circle>
+                <circle
+                  cx="17.2"
+                  cy="12.4"
+                  r="4.3"
+                  fill="currentColor"
+                ></circle>
+                <path
+                  d="M12 12.5c0 4 1 7 3 9.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                ></path>
+              </symbol>
+              <symbol id="p-star" viewBox="0 0 24 24">
+                <path
+                  d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"
+                  fill="currentColor"
+                ></path>
+              </symbol>
+              <symbol id="p-bat" viewBox="0 0 24 24">
+                <path
+                  d="M12 9c.9 0 1.5-1.3 1.9-2.4.5 1.4 1.2 2.3 2.3 2.3 1.9 0 3.6-1.3 5.8-1.3-1.2 1.4-1.6 3-1.3 4.7-1.4-.8-3-.6-4.2.5-1.1-1-2.2-.5-2.9.5-.6.8-1 1.9-1.6 2.7-.6-.8-1-1.9-1.6-2.7-.7-1-1.8-1.5-2.9-.5-1.2-1.1-2.8-1.3-4.2-.5.3-1.7-.1-3.3-1.3-4.7 2.2 0 3.9 1.3 5.8 1.3 1.1 0 1.8-.9 2.3-2.3.4 1.1 1 2.4 1.9 2.4z"
+                  fill="currentColor"
+                ></path>
+              </symbol>
+              <symbol id="p-pumpkin" viewBox="0 0 24 24">
+                <ellipse
+                  cx="12"
+                  cy="14.5"
+                  rx="9"
+                  ry="7"
+                  fill="currentColor"
+                ></ellipse>
+                <path
+                  d="M12 7.5c0-2 1-3.6 3-4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                ></path>
+              </symbol>
+              <symbol id="p-leaf" viewBox="0 0 24 24">
+                <path
+                  d="M20 3C9.5 3 4 8.5 4 15c0 1.9.5 3.6 1.4 5L3.5 22l1.3 1 1.9-1.9C8 21.7 9.4 22 11 22c6 0 9-6.2 9-19z"
+                  fill="currentColor"
+                ></path>
+              </symbol>
+            </svg>
+          </div>
+          <script
+            is:inline
+            src="/particle-field.js"
+            data-particles={JSON.stringify(particleField)}
+          ></script>
+
+          <div>
+            <h3>A cube with weather inside.</h3>
+            <p>
+              The turning is plain CSS. The weather follows the calendar: snow
+              in December, hearts in February, bats in October.
             </p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="why-alienx" class="why" aria-labelledby="why-alienx-title">
-        <div class="section-heading">
-          <p class="eyebrow">WHY ALIENX</p>
-          <h2 id="why-alienx-title">Design and engineering stay connected.</h2>
-          <p>
-            A useful website is more than a polished first screen. The message,
-            interaction, performance, accessibility, forms, deployment, and
-            failure states all have to work together.
-          </p>
-        </div>
+        <section class="bench bench--flip">
+          <div>
+            <div class="fit">
+              <div class="fit__bar">
+                <b>Your business</b>
+                <span>Services</span>
+                <span>About</span>
+                <i aria-hidden="true">☰</i>
+              </div>
+              <div class="fit__body">
+                <div>
+                  <strong>Fits wherever it lands.</strong>
+                  <em>Book now</em>
+                </div>
+                <div class="fit__photo"></div>
+              </div>
+            </div>
+            <fieldset class="sizes">
+              <legend>Squeeze it</legend>
+              {sizes.map(([value, label], index) => (
+                <label>
+                  <input
+                    type="radio"
+                    name="size"
+                    id={`size-${value}`}
+                    value={value}
+                    checked={index === 0}
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+          </div>
+          <div>
+            <h3>Squeeze this website.</h3>
+            <p>
+              Pick a size. The little page rearranges itself by looking at its
+              own width, with no script deciding for it.
+            </p>
+          </div>
+        </section>
 
-        <div class="reason-grid">
+        <section class="bench">
+          <div>
+            <ul class="tiles" id="tiles">
+              {tiles.map((tile) => (
+                <li data-tile={tile}>{tile}</li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              class="button button--quiet"
+              data-tile-shuffle="tiles"
+              data-motion-attribute="data-alienx-motion"
+            >
+              Shuffle
+            </button>
+          </div>
+          <div>
+            <h3>Move things without losing people.</h3>
+            <p>
+              Press shuffle. The browser carries every tile to its new place, so
+              your eye never has to start over.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <section class="band" aria-labelledby="why-alienx">
+        <h2 id="why-alienx">Why people pick AlienX.</h2>
+        <div class="reasons">
           {reasons.map((reason) => (
             <AnimatedReasonCard {...reason} />
           ))}
         </div>
-        <script
-          is:inline
-          src="/viewport-activation.js"
-          data-activation={JSON.stringify(reasonActivation)}
-        ></script>
       </section>
 
-      <section class="proof" aria-labelledby="proof-title">
-        <div class="proof__heading">
-          <p class="eyebrow">THE SITE IS PART OF THE PROOF</p>
-          <h2 id="proof-title">You can inspect how AlienX builds.</h2>
-          <p>
-            The strongest ideas from the former Lab and Experience sections now
-            live here as engineering principles instead of separate
-            destinations.
-          </p>
-        </div>
-
-        <div class="proof-grid">
-          <article>
-            <span>01 // BROWSER NATIVE</span>
-            <h3>Use the platform before adding complexity.</h3>
-            <p>
-              Native controls, semantic structure, modern CSS, container-aware
-              layouts, and progressive enhancement provide durable interaction
-              without unnecessary runtime weight.
-            </p>
-          </article>
-          <article>
-            <span>02 // REAL USERS</span>
-            <h3>Every interaction has to survive real input.</h3>
-            <p>
-              Pointer, touch, keyboard, focus, reduced motion, responsive
-              layouts, and theme behavior are treated as product behavior—not
-              optional polish.
-            </p>
-          </article>
-          <article>
-            <span>03 // PRODUCTION</span>
-            <h3>The launch path gets engineered too.</h3>
-            <p>
-              This site uses source control, automated quality gates, browser
-              testing, deployment checks, and runtime status signals so the
-              implementation is inspectable beyond the screenshot.
-            </p>
-          </article>
-        </div>
-
-        <div class="proof-links">
-          <a
-            tabindex="0"
-            class="text-link"
-            href="https://github.com/AlienX420710/alienx-smarthome"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Inspect the source <span aria-hidden="true">↗</span>
-          </a>
-          <a tabindex="0" class="text-link" href="/status">
-            View system status <span aria-hidden="true">→</span>
+      <section class="band last" aria-labelledby="cta-title">
+        <h2 id="cta-title">Now imagine it’s yours.</h2>
+        <div class="actions">
+          <a tabindex="0" class="button" href="/contact/">
+            Start a project
           </a>
         </div>
-      </section>
-
-      <section class="outcomes" aria-labelledby="outcomes-title">
-        <div class="section-heading">
-          <p class="eyebrow">WHAT GETS BUILT</p>
-          <h2 id="outcomes-title">
-            Start with the website. Grow into the system.
-          </h2>
-          <p>
-            The public site can be the front door, while the same engineering
-            foundation supports forms, integrations, applications, automation,
-            and infrastructure when the project needs more.
-          </p>
-        </div>
-
-        <div class="outcome-grid">
-          <article>
-            <span>WEBSITE</span>
-            <h3>A clear public front door.</h3>
-            <p>
-              Responsive pages, information architecture, interaction, content
-              presentation, SEO fundamentals, accessibility, and a clear path to
-              contact.
-            </p>
-          </article>
-          <article>
-            <span>INTERACTION</span>
-            <h3>More than a static brochure.</h3>
-            <p>
-              Purposeful browser interaction can explain a product, demonstrate
-              capability, guide a visitor, or make a brand memorable without
-              turning usability into a gimmick.
-            </p>
-          </article>
-          <article>
-            <span>INTEGRATION</span>
-            <h3>The page can connect to real work.</h3>
-            <p>
-              Forms, APIs, webhooks, data flows, email, and business systems can
-              turn a website action into a reliable workflow.
-            </p>
-          </article>
-          <article>
-            <span>OPERATIONS</span>
-            <h3>Delivery does not end at publish.</h3>
-            <p>
-              Deployment, DNS, CI/CD, observability, performance, and security
-              boundaries determine whether the finished site keeps behaving like
-              the one that was approved.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="portfolio" aria-labelledby="portfolio-title">
-        <div class="section-heading">
-          <p class="eyebrow">REAL WORK // NO PLACEHOLDER METRICS</p>
-          <h2 id="portfolio-title">The work is already running.</h2>
-          <p>
-            AlienX uses its own production platform as inspectable proof. The
-            interface, browser behavior, delivery pipeline, and operational
-            controls are part of the portfolio—not a mockup of what might be
-            built later.
-          </p>
-        </div>
-        <div class="portfolio-grid">
-          {projects.map((project) => (
-            <ProjectCard {...project} />
-          ))}
-        </div>
-      </section>
-
-      <section class="engineering" aria-labelledby="engineering-title">
-        <div class="section-heading">
-          <p class="eyebrow">ENGINEERING DEPTH</p>
-          <h2 id="engineering-title">
-            The website is the front door. The system can go much deeper.
-          </h2>
-          <p>
-            The useful parts of the former Technology page live here now. A
-            project can stay focused on a high-quality website or extend into
-            application logic, integrations, automation, and infrastructure when
-            the business needs it.
-          </p>
-        </div>
-
-        <div class="engineering-grid">
-          <article>
-            <span>01 // FRONTEND</span>
-            <h3>Interfaces with structure and intent.</h3>
-            <p>
-              Semantic HTML, modern CSS, TypeScript, responsive composition,
-              components, browser APIs, progressive enhancement, and interaction
-              design.
-            </p>
-          </article>
-          <article>
-            <span>02 // BACKEND + APIs</span>
-            <h3>Reliable behavior behind the interface.</h3>
-            <p>
-              Validation, request handling, typed boundaries, webhooks,
-              integrations, authentication flows, data contracts, and
-              failure-aware server logic.
-            </p>
-          </article>
-          <article>
-            <span>03 // AUTOMATION</span>
-            <h3>Connect work that should not require another click.</h3>
-            <p>
-              Event-driven workflows can connect websites, APIs, email,
-              databases, business tools, and AI-assisted tasks around a real
-              process.
-            </p>
-          </article>
-          <article>
-            <span>04 // INFRASTRUCTURE</span>
-            <h3>Ship it, run it, and know when it breaks.</h3>
-            <p>
-              Cloud and edge deployment, DNS, environments, caching,
-              observability, source control, CI/CD, and self-hosted systems.
-            </p>
-          </article>
-          <article>
-            <span>05 // PERFORMANCE</span>
-            <h3>Speed is part of how the product feels.</h3>
-            <p>
-              Rendering cost, payload, network behavior, responsive assets, and
-              unnecessary client-side work are treated as engineering decisions.
-            </p>
-          </article>
-          <article>
-            <span>06 // SECURITY + ACCESSIBILITY</span>
-            <h3>Quality constraints belong in the implementation.</h3>
-            <p>
-              Inputs, secrets, permissions, dependencies, semantics, focus,
-              keyboard behavior, contrast, and motion all receive explicit
-              boundaries and verification.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="process" aria-labelledby="process-title">
-        <div class="section-heading">
-          <p class="eyebrow">HOW THE WORK MOVES</p>
-          <h2 id="process-title">
-            From “we need a website” to a working system.
-          </h2>
-        </div>
-        <ol class="process-grid">
-          <li>
-            <span>01</span>
-            <h3>Understand</h3>
-            <p>
-              Define the audience, the decision they need to make, the content
-              required to support it, and the technical constraints.
-            </p>
-          </li>
-          <li>
-            <span>02</span>
-            <h3>Structure</h3>
-            <p>
-              Build the information hierarchy and interaction model before
-              decoration starts hiding weak decisions.
-            </p>
-          </li>
-          <li>
-            <span>03</span>
-            <h3>Engineer</h3>
-            <p>
-              Implement the interface and the systems behind it with responsive,
-              accessible, maintainable primitives.
-            </p>
-          </li>
-          <li>
-            <span>04</span>
-            <h3>Verify</h3>
-            <p>
-              Test the browser behavior, performance, accessibility, deployment,
-              and production path before calling the job finished.
-            </p>
-          </li>
-        </ol>
-      </section>
-
-      <section class="cta" aria-labelledby="cta-title">
-        <p class="eyebrow">YOUR WEBSITE SHOULD DO A JOB</p>
-        <h2 id="cta-title">Give customers fewer reasons to leave confused.</h2>
-        <p>
-          If the current site is not explaining the business, earning trust, or
-          making the next step obvious, that is the problem to solve first.
-        </p>
-        <a tabindex="0" class="button button--primary" href="/contact">
-          Start a project
-        </a>
       </section>
     </main>
     <Footer />
+    <script
+      is:inline
+      src="/particle-field.js"
+      data-particles={JSON.stringify(particleField)}
+    ></script>
+    <script
+      is:inline
+      src="/viewport-activation.js"
+      data-activation={JSON.stringify(reasonActivation)}
+    ></script>
+    <script is:inline type="module" src="/point-shapes.js"></script>
+    <script is:inline type="module" src="/tile-shuffle.js"></script>
   </body>
 </html>
 
@@ -666,177 +585,301 @@ const particleField = {
   }
 
   main {
-    width: min(1180px, calc(100% - 40px));
+    width: 100%;
     max-width: none;
     padding: 0 0 6rem;
-  }
-
-  .eyebrow {
-    margin: 0 0 1.15rem;
-    color: var(--home-soft);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.22em;
   }
 
   h1,
   h2,
   h3 {
+    margin: 0;
     color: var(--home-heading);
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-wrap: balance;
   }
 
-  .hero {
-    min-height: min(780px, calc(100vh - 80px));
-    display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
-    gap: 4rem;
-    align-items: center;
-    padding: 5rem 0 6rem;
-  }
-
-  .hero__copy {
-    position: relative;
-    z-index: 2;
-  }
-
-  h1 {
-    max-width: 850px;
-    margin-bottom: 2rem;
-    font-size: clamp(3.6rem, 7.4vw, 7rem);
-    letter-spacing: -0.058em;
-    line-height: 0.91;
-  }
-
-  h1 span {
-    color: var(--home-accent);
-  }
-
-  .hero__lede {
-    max-width: 680px;
-    color: var(--home-muted);
-    font-size: clamp(1.08rem, 2vw, 1.36rem);
-    line-height: 1.6;
-  }
-
-  .hero__actions {
+  .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.8rem;
-    margin-top: 2rem;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
   }
 
   .button {
-    min-height: 48px;
     display: inline-flex;
+    min-height: 50px;
     align-items: center;
-    justify-content: center;
-    padding: 0 1.25rem;
-    border-radius: 999px;
-    font-size: 0.9rem;
-    font-weight: 700;
+    padding: 0 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 99px;
+    background: #16803b;
+    color: #fff;
+    cursor: pointer;
+    font:
+      700 1rem/1.2 'Atkinson',
+      sans-serif;
     text-decoration: none;
-    transition:
-      transform 180ms ease,
-      background 180ms ease,
-      border-color 180ms ease;
+  }
+
+  .button--quiet {
+    border-color: #36416a;
+    background: #0d1428;
   }
 
   .button:hover {
-    transform: translateY(-2px);
+    border-color: #39ff5a;
   }
 
-  .button--primary {
-    background: #16803b;
+  .button:focus-visible {
+    outline: 3px solid var(--home-accent);
+    outline-offset: 3px;
+  }
+
+  /* The live picture replaces the still one, and the words that describe it. */
+  main:not(:has(canvas[data-state='live'])) .when-live,
+  main:has(canvas[data-state='live']) :is(.when-still, .still) {
+    display: none;
+  }
+
+  /* The scene stays at night in both themes, like the status page. */
+  .stage {
+    --x: 73%;
+    --y: 50%;
+    --still: min(98vh, 69.4vw);
+    --still: min(98svh, 69.4vw);
+    --view: 100vh;
+    --view: 100svh;
+    position: relative;
+    background-color: #05070c;
+    color: #c6d0e6;
+  }
+
+  .stage canvas {
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: var(--view);
+    background: radial-gradient(
+      60% 60% at 68% 48%,
+      #14204c 0,
+      #0a1230 45%,
+      #05070c 100%
+    );
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .stage canvas:active {
+    cursor: grabbing;
+  }
+
+  .chapters {
+    position: relative;
+    margin-top: calc(-1 * var(--view));
+    pointer-events: none;
+  }
+
+  .chapter {
+    min-height: calc(1.5 * var(--view));
+  }
+
+  .chapter:last-child {
+    min-height: var(--view);
+  }
+
+  .chapter__view {
+    position: sticky;
+    top: 0;
+    display: flex;
+    min-height: var(--view);
+    align-items: center;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .chapter:first-child .chapter__view {
+    min-height: calc(var(--view) - 5rem);
+  }
+
+  .still {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--still);
+    max-width: none;
+    height: var(--still);
+    border-radius: 0;
+    translate: -50% -50%;
+  }
+
+  .chapter:first-child .still {
+    top: calc(var(--view) / 2);
+  }
+
+  .chapter__copy {
+    position: relative;
+    width: min(1180px, 100% - 40px);
+    margin-inline: auto;
+    padding-right: min(54%, 640px);
+  }
+
+  .chapter__copy > * {
+    pointer-events: auto;
+  }
+
+  .chapter__copy :is(h1, h2) {
     color: #fff;
   }
 
-  .button--ghost {
-    border: 1px solid #293149;
-    background: #0d111b;
-    color: #eef2ff;
+  .chapter__copy h1 {
+    font-size: clamp(3rem, 6.4vw, 5.6rem);
+    line-height: 0.93;
   }
 
-  .hero__signals {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
+  .chapter__copy h2 {
+    font-size: clamp(2.5rem, 4.8vw, 4.3rem);
+    line-height: 0.97;
+    scroll-margin-top: 40vh;
+  }
+
+  .chapter__copy p {
+    max-width: 32em;
     margin: 1.5rem 0 0;
-    padding: 0;
-    list-style: none;
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+    line-height: 1.6;
   }
 
-  .hero__signals li {
-    padding: 0.42rem 0.65rem;
-    border: 1px solid var(--home-border);
-    border-radius: 999px;
-    color: var(--home-soft);
-    font-size: 0.72rem;
-  }
-
-  .hero__visual {
-    position: relative;
-    min-height: 540px;
-    display: grid;
-    place-items: center;
-  }
-
-  .system-panel {
-    position: relative;
-    z-index: 2;
-    width: min(470px, 100%);
-    padding: 1.5rem;
-    border: 1px solid rgba(57, 255, 90, 0.22);
-    border-radius: 28px;
-    background: linear-gradient(
-      145deg,
-      rgba(24, 38, 29, 0.92),
-      rgba(9, 12, 21, 0.9)
-    );
-    box-shadow:
-      0 30px 100px rgba(0, 0, 0, 0.5),
-      inset 0 1px rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(20px);
-  }
-
-  .panel-topline {
+  .hud {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--view) - 9rem);
+    right: 1.5rem;
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    color: #8f9ab2;
-    font-size: 0.63rem;
-    letter-spacing: 0.12em;
+    gap: 1.25rem;
+    margin: 0;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
   }
 
-  .status {
-    color: #b7c0d4;
+  main:not(:has(canvas[data-state='live'])) .hud {
+    display: none;
   }
 
-  .status i {
-    width: 6px;
-    height: 6px;
-    display: inline-block;
-    margin-right: 5px;
-    border-radius: 50%;
-    background: var(--home-accent);
-    box-shadow: 0 0 12px var(--home-accent);
+  .hud b {
+    color: #fff;
+  }
+
+  .band {
+    width: min(1180px, 100% - 40px);
+    margin: 0 auto;
+    padding-top: 7rem;
+    scroll-margin-top: 0;
+  }
+
+  .shout {
+    margin: 0;
+    color: var(--home-heading);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .meters + h2 {
+    padding-top: 6rem;
+  }
+
+  main:not(:has(canvas[data-state='live'])) .meters + h2 {
+    padding-top: 0;
+  }
+
+  .band h2,
+  .shout {
+    max-width: 13em;
+    font-size: clamp(2.5rem, 5.6vw, 4.8rem);
+    scroll-margin-top: 4rem;
+  }
+
+  .band__lede {
+    max-width: 36em;
+    margin: 1.5rem 0 0;
+    color: var(--home-muted);
+    font-size: 1.15rem;
+    line-height: 1.6;
+  }
+
+  .meters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 2.75rem 0 0;
+    border-top: 1px solid var(--home-border);
+  }
+
+  .meters div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding: 1.75rem 1rem 0 0;
+  }
+
+  .meters dt {
+    color: var(--home-muted);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .meters dd {
+    margin: 0;
+    color: var(--home-accent);
+    font-size: clamp(1.9rem, 4.2vw, 3.6rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+
+  .bench {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding: 5rem 0;
+    border-bottom: 1px solid var(--home-border);
+  }
+
+  .bench--flip > :first-child {
+    order: 2;
+  }
+
+  .bench h3 {
+    font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  }
+
+  .bench p {
+    max-width: 32em;
+    margin: 1.25rem 0 0;
+    color: var(--home-muted);
+    line-height: 1.6;
   }
 
   .system-core {
-    position: relative;
-    width: 220px;
-    height: 220px;
     display: grid;
+    height: 340px;
     place-items: center;
-    margin: 3.2rem auto 2.25rem;
+    border-radius: 24px;
+    background: radial-gradient(circle, #14204c, #0a1230 60%, #05070c);
   }
 
   .system-core {
     perspective: 760px;
   }
 
-  /* The hero cube: a slow wobble (outer) around a steady turn (inner). */
+  /* The cube: a slow wobble (outer) around a steady turn (inner). */
   .cube {
-    --cube: 128px;
+    --cube: 172px;
     width: var(--cube);
     height: var(--cube);
     transform-style: preserve-3d;
@@ -931,281 +974,217 @@ const particleField = {
     height: 100%;
   }
 
-  .system-readout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.65rem;
-    margin: 0;
+  .fit {
+    container-type: inline-size;
+    width: 100%;
+    overflow: hidden;
+    margin: auto;
+    border: 1px solid #36416a;
+    border-radius: 18px;
+    background: #0d1428;
+    color: #eef2ff;
+    transition: width 600ms cubic-bezier(0.3, 1.3, 0.5, 1);
   }
 
-  .system-readout div {
-    padding: 0.8rem;
-    border: 1px solid rgba(57, 255, 90, 0.12);
-    border-radius: 12px;
-    background: rgba(4, 8, 13, 0.38);
+  .bench:has(#size-tablet:checked) .fit {
+    width: 74%;
   }
 
-  .system-readout dt {
-    color: #6f7b90;
-    font-size: 0.58rem;
-    letter-spacing: 0.13em;
+  .bench:has(#size-phone:checked) .fit {
+    width: min(48%, 240px);
   }
 
-  .system-readout dd {
-    margin: 0.25rem 0 0;
-    color: #dce5f5;
-    font-size: 0.82rem;
-    font-weight: 700;
-  }
-
-  .system-label {
-    margin: 1.35rem 0 0;
-    text-align: center;
-    color: #7f8ba0;
-    font-size: 0.6rem;
-    letter-spacing: 0.14em;
-  }
-
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    opacity: 0.7;
-    filter: blur(2px);
-  }
-
-  .orb--one {
-    width: 280px;
-    height: 280px;
-    top: 4%;
-    right: 0;
-    background: radial-gradient(
-      circle,
-      rgba(57, 255, 90, 0.32),
-      transparent 68%
-    );
-    animation: drift 9s ease-in-out infinite;
-  }
-
-  .orb--two {
-    width: 240px;
-    height: 240px;
-    bottom: 2%;
-    left: 4%;
-    background: radial-gradient(
-      circle,
-      rgba(117, 255, 144, 0.2),
-      transparent 68%
-    );
-    animation: drift 11s ease-in-out infinite reverse;
-  }
-
-  .why,
-  .proof,
-  .outcomes,
-  .portfolio,
-  .engineering,
-  .process {
-    padding: 6.5rem 0;
-    border-top: 1px solid var(--home-border);
-  }
-
-  .section-heading {
-    max-width: 790px;
-  }
-
-  .section-heading h2,
-  .proof__heading h2,
-  .cta h2 {
-    scroll-margin-top: 6rem;
-    margin-bottom: 1.1rem;
-    font-size: clamp(2.55rem, 5vw, 4.8rem);
-    letter-spacing: -0.048em;
-    line-height: 0.98;
-  }
-
-  .section-heading > p:last-child,
-  .proof__heading > p:last-child,
-  .cta > p {
-    max-width: 720px;
-    color: var(--home-muted);
-    font-size: 1.04rem;
-    line-height: 1.7;
-  }
-
-  .reason-grid,
-  .proof-grid,
-  .outcome-grid,
-  .portfolio-grid,
-  .engineering-grid,
-  .process-grid {
-    display: grid;
+  .fit__bar {
+    display: flex;
     gap: 1rem;
-    margin-top: 3rem;
+    padding: 0.8rem 1.1rem;
+    border-bottom: 1px solid #26304f;
+    font-size: 0.85rem;
   }
 
-  .reason-grid,
-  .outcome-grid,
-  .engineering-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .fit__bar b {
+    margin-right: auto;
   }
 
-  .portfolio-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .fit__bar i {
+    display: none;
+    font-style: normal;
   }
 
-  .engineering-grid article {
-    min-height: 250px;
-    padding: 2rem;
-    border: 1px solid var(--home-border);
-    border-radius: 24px;
-    background: linear-gradient(
-      145deg,
-      rgba(18, 23, 36, 0.9),
-      rgba(8, 11, 18, 0.9)
-    );
-  }
-
-  .engineering-grid article > span {
-    color: var(--home-accent);
-    font-size: 0.67rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-  }
-
-  .engineering-grid h3 {
-    margin: 2.25rem 0 0.75rem;
-    font-size: 1.45rem;
-    letter-spacing: -0.02em;
-  }
-
-  .engineering-grid p {
-    margin: 0;
-    color: var(--home-muted);
-    line-height: 1.65;
-  }
-
-  .proof-grid article,
-  .outcome-grid article,
-  .process-grid li {
-    border: 1px solid var(--home-border);
-    border-radius: 24px;
-    background: linear-gradient(
-      145deg,
-      rgba(18, 23, 36, 0.9),
-      rgba(8, 11, 18, 0.9)
-    );
-  }
-
-  .proof-grid h3,
-  .outcome-grid h3,
-  .process-grid h3 {
-    margin: 3rem 0 0.75rem;
-    font-size: 1.45rem;
-    letter-spacing: -0.02em;
-  }
-
-  .proof-grid p,
-  .outcome-grid p,
-  .process-grid p {
-    margin: 0;
-    color: var(--home-muted);
-    line-height: 1.65;
-  }
-
-  .proof {
+  .fit__body {
     display: grid;
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: 4rem;
+    min-height: 210px;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1.1rem;
+    padding: 1.3rem 1.1rem;
   }
 
-  .proof__heading {
-    align-self: start;
-    position: sticky;
-    top: 2rem;
+  .fit__body strong {
+    display: block;
+    font-size: clamp(1.4rem, 8cqi, 2.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
   }
 
-  .proof-grid {
-    grid-template-columns: 1fr;
-    margin-top: 0;
-  }
-
-  .proof-grid article {
-    padding: 2rem;
-  }
-
-  .proof-grid article > span,
-  .outcome-grid article > span {
-    color: var(--home-accent);
-    font-size: 0.67rem;
+  .fit__body em {
+    display: inline-block;
+    margin-top: 0.9rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 99px;
+    background: #16803b;
+    color: #fff;
+    font-size: 0.85rem;
+    font-style: normal;
     font-weight: 700;
-    letter-spacing: 0.13em;
+    line-height: 1.2;
   }
 
-  .proof-grid h3 {
-    margin-top: 1.5rem;
+  .fit__photo {
+    border-radius: 12px;
+    background: radial-gradient(circle at 60% 40%, #8c9dff, #1d2a66 70%);
   }
 
-  .proof-links {
-    grid-column: 2;
+  @container (max-width: 400px) {
+    .fit__bar span {
+      display: none;
+    }
+
+    .fit__bar i {
+      display: block;
+    }
+
+    .fit__body {
+      grid-template-columns: 1fr;
+    }
+
+    .fit__photo {
+      min-height: 80px;
+      order: -1;
+    }
+  }
+
+  .sizes {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-top: 0.5rem;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    border: 0;
   }
 
-  .text-link {
+  .sizes legend {
+    margin-bottom: 0.6rem;
+    padding: 0;
+    color: var(--home-muted);
+    font-size: 0.95rem;
+  }
+
+  .sizes label {
+    position: relative;
     display: inline-flex;
-    gap: 0.5rem;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 1.1rem;
+    border: 1px solid var(--home-soft);
+    border-radius: 99px;
     color: var(--home-text);
+    cursor: pointer;
+    font-size: 0.95rem;
     font-weight: 700;
-    text-decoration: none;
   }
 
-  .text-link:hover {
-    color: var(--home-accent);
+  .sizes input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+    inset: 0;
+    opacity: 0;
   }
 
-  .outcome-grid article {
-    min-height: 250px;
-    padding: 2rem;
+  .sizes label:has(:checked) {
+    border-color: #16803b;
+    background: #16803b;
+    color: #fff;
   }
 
-  .outcome-grid h3 {
-    margin-top: 2.25rem;
+  .sizes label:has(:focus-visible) {
+    outline: 3px solid var(--home-accent);
+    outline-offset: 3px;
   }
 
-  .process-grid {
-    grid-template-columns: repeat(4, 1fr);
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1.1rem;
     padding: 0;
     list-style: none;
   }
 
-  .process-grid li {
-    min-height: 260px;
-    padding: 1.5rem;
-  }
-
-  .process-grid li > span {
-    color: var(--home-accent);
-    font-size: 0.72rem;
+  .tiles li {
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(0.6rem, 1.4vw, 1rem);
+    border-radius: 16px;
+    aspect-ratio: 1;
+    background: #39ff5a;
+    color: #05070c;
+    font-size: clamp(0.8rem, 1.3vw, 1rem);
     font-weight: 700;
+    line-height: 1.15;
   }
 
-  .process-grid h3 {
+  .tiles li:first-child {
+    font-size: 1.6rem;
+    grid-area: span 2 / span 2;
+  }
+
+  .tiles [data-tile='Ordering'] {
+    background: #ffc46b;
+  }
+
+  .tiles [data-tile='Bookings'] {
+    background: #8c9dff;
+  }
+
+  .tiles [data-tile='Accounts'] {
+    background: #ff9de2;
+  }
+
+  .tiles [data-tile='Alerts'] {
+    background: #7dd3fc;
+  }
+
+  .tiles [data-tile='Smart home'] {
+    background: #dfe6f5;
+  }
+  :global(::view-transition-group(*.tile)) {
+    animation-duration: 550ms;
+    animation-timing-function: cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+
+  .reasons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
     margin-top: 3rem;
   }
 
-  .cta {
-    margin-top: 1rem;
-    padding: clamp(3rem, 7vw, 7rem);
-    border: 1px solid var(--home-border);
-    border-radius: 32px;
-    background: linear-gradient(180deg, #102f20, #090d16);
+  .last {
+    padding-block: 9rem 5rem;
     text-align: center;
   }
 
-  .cta > p {
-    margin: 0 auto 2rem;
+  .last h2 {
+    max-width: none;
+    font-size: clamp(2.7rem, 7vw, 6.2rem);
+  }
+
+  .last .actions {
+    justify-content: center;
   }
 
   @keyframes cube-wobble {
@@ -1237,96 +1216,72 @@ const particleField = {
     }
   }
 
-  @keyframes drift {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(18px, -14px, 0);
-    }
-  }
-
-  @media (max-width: 900px) {
-    main {
-      width: min(100% - 28px, 760px);
+  @media (max-width: 820px) {
+    .stage {
+      --x: 50%;
+      --y: 33%;
+      --still: min(62vh, 145.8vw);
+      --still: min(62svh, 145.8vw);
     }
 
-    .hero {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-      padding-top: 3rem;
+    .stage canvas {
+      background: radial-gradient(
+        90% 45% at 50% 32%,
+        #1a2a60 0,
+        #0a1230 60%,
+        #05070c 100%
+      );
     }
 
-    .hero__visual {
-      min-height: 440px;
+    .chapter:first-child .still {
+      top: calc(var(--view) * 0.33);
     }
 
-    .proof {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
+    .chapter__view {
+      align-items: flex-end;
     }
 
-    .proof__heading {
-      position: static;
+    .chapter__copy {
+      width: 100%;
+      padding: 3.5rem 20px 7vh;
+      background: linear-gradient(transparent, rgb(5 7 12 / 0.88) 3.5rem);
     }
 
-    .proof-links {
-      grid-column: 1;
+    .chapter__copy h1 {
+      font-size: clamp(2.3rem, 11.5vw, 4rem);
     }
 
-    .portfolio-grid {
-      grid-template-columns: 1fr;
+    .chapter__copy h2 {
+      font-size: clamp(2.1rem, 9.6vw, 3.4rem);
     }
 
-    .engineering-grid,
-    .process-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 620px) {
-    h1 {
-      font-size: clamp(3.15rem, 15vw, 5.2rem);
+    .chapter__copy p {
+      margin-top: 0.9rem;
     }
 
-    .hero__visual {
-      min-height: 390px;
+    .hud {
+      top: 0.75rem;
     }
 
-    .system-core {
-      width: 180px;
-      height: 180px;
-      margin-block: 2.4rem 1.8rem;
+    .band {
+      padding-top: 5rem;
     }
 
-    .cube {
-      --cube: 108px;
+    .meters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .panel-topline {
-      flex-direction: column;
+    .bench,
+    .reasons {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .reason-grid,
-    .outcome-grid,
-    .engineering-grid,
-    .process-grid {
-      grid-template-columns: 1fr;
+    .bench {
+      padding: 3.5rem 0;
     }
 
-    .outcome-grid article,
-    .process-grid li {
-      min-height: auto;
-    }
-
-    .why,
-    .proof,
-    .outcomes,
-    .portfolio,
-    .engineering,
-    .process {
-      padding: 5rem 0;
+    .bench--flip > :first-child {
+      order: 0;
     }
   }
 
@@ -1386,13 +1341,13 @@ const particleField = {
       animation-iteration-count: infinite !important;
     }
 
-    .orb {
-      animation: none;
-    }
-
-    .button {
+    .fit {
       transition: none;
     }
+  }
+
+  :global(html[data-alienx-motion='off']) .fit {
+    transition: none;
   }
 
   @media (prefers-color-scheme: light) {
@@ -1407,59 +1362,6 @@ const particleField = {
       --home-muted: #52627e;
       --home-soft: #64738d;
     }
-
-    :global(html:where(:not([data-alienx-theme]))) .button--ghost {
-      border-color: #c8d0df;
-      background: #f4f6fa;
-      color: #1d2433;
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .system-panel {
-      border-color: rgba(22, 163, 74, 0.24);
-      background: linear-gradient(
-        145deg,
-        rgba(247, 251, 248, 0.96),
-        rgba(238, 245, 240, 0.94)
-      );
-      box-shadow:
-        0 30px 100px rgba(53, 94, 63, 0.14),
-        inset 0 1px rgba(255, 255, 255, 0.9);
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .panel-topline,
-    :global(html:where(:not([data-alienx-theme]))) .system-label,
-    :global(html:where(:not([data-alienx-theme]))) .hero__signals li {
-      color: #52627a;
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .status {
-      color: #52617d;
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .system-readout div {
-      border-color: rgba(22, 163, 74, 0.13);
-      background: rgba(255, 255, 255, 0.65);
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .system-readout dt {
-      color: #687797;
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .system-readout dd {
-      color: #213126;
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .proof-grid article,
-    :global(html:where(:not([data-alienx-theme]))) .outcome-grid article,
-    :global(html:where(:not([data-alienx-theme]))) .engineering-grid article,
-    :global(html:where(:not([data-alienx-theme]))) .process-grid li {
-      background: linear-gradient(145deg, #f8fafc, #f1f4f8);
-      box-shadow: 0 12px 35px rgba(42, 55, 80, 0.05);
-    }
-
-    :global(html:where(:not([data-alienx-theme]))) .cta {
-      background: linear-gradient(180deg, #e1f0e9, #f7f9fb);
-    }
   }
 
   :global(html[data-alienx-theme='light']) :global(body) {
@@ -1472,58 +1374,5 @@ const particleField = {
     --home-text: #202838;
     --home-muted: #52627e;
     --home-soft: #64738d;
-  }
-
-  :global(html[data-alienx-theme='light']) .button--ghost {
-    border-color: #c8d0df;
-    background: #f4f6fa;
-    color: #1d2433;
-  }
-
-  :global(html[data-alienx-theme='light']) .system-panel {
-    border-color: rgba(22, 163, 74, 0.24);
-    background: linear-gradient(
-      145deg,
-      rgba(247, 251, 248, 0.96),
-      rgba(238, 245, 240, 0.94)
-    );
-    box-shadow:
-      0 30px 100px rgba(53, 94, 63, 0.14),
-      inset 0 1px rgba(255, 255, 255, 0.9);
-  }
-
-  :global(html[data-alienx-theme='light']) .panel-topline,
-  :global(html[data-alienx-theme='light']) .system-label,
-  :global(html[data-alienx-theme='light']) .hero__signals li {
-    color: #52627a;
-  }
-
-  :global(html[data-alienx-theme='light']) .status {
-    color: #52617d;
-  }
-
-  :global(html[data-alienx-theme='light']) .system-readout div {
-    border-color: rgba(22, 163, 74, 0.13);
-    background: rgba(255, 255, 255, 0.65);
-  }
-
-  :global(html[data-alienx-theme='light']) .system-readout dt {
-    color: #687797;
-  }
-
-  :global(html[data-alienx-theme='light']) .system-readout dd {
-    color: #213126;
-  }
-
-  :global(html[data-alienx-theme='light']) .proof-grid article,
-  :global(html[data-alienx-theme='light']) .outcome-grid article,
-  :global(html[data-alienx-theme='light']) .engineering-grid article,
-  :global(html[data-alienx-theme='light']) .process-grid li {
-    background: linear-gradient(145deg, #f8fafc, #f1f4f8);
-    box-shadow: 0 12px 35px rgba(42, 55, 80, 0.05);
-  }
-
-  :global(html[data-alienx-theme='light']) .cta {
-    background: linear-gradient(180deg, #e1f0e9, #f7f9fb);
   }
 </style>

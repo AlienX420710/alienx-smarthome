@@ -10,7 +10,21 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 24 shared passkey engine — unused here
+## December 24 Home and Start a project redesign — release pending
+
+Owner request: give both pages the About and Status treatment and make Home an engineering
+showcase that pushes the browser. The old Home described browser engineering in about
+twenty text cards and showed it only in the cube. The owner approved a working preview,
+its wording and layout on December 24. Home now tells its story through one live point
+scene with still pictures behind it, followed by things to operate. Start a project keeps
+every field, accepted value, security check and API rule; most dropdowns became buttons, and a failed
+submission now focuses the first problem on the page. `ProjectCard.astro` is retired.
+Local Lighthouse samples: Home 0.97 and Start a project 0.98 for performance, 1.0 for the
+other categories. The scene was tested with software graphics made to pass as a real chip;
+a physical iPhone has not been tried. Adoption: the engines `public/point-field.js` and
+`public/tile-shuffle.js` with their test are shared; shapes, pictures and pages are site-only.
+
+## December 24 shared passkey engine — verified
 
 Cleaning by Cassi adds Face ID and fingerprint sign-in. `src/passkey-engine.ts`,
 `public/passkey-engine.js`, their test and test helper are shared, as is the
@@ -24,13 +38,16 @@ sample scored 0.84 (minimum 0.85): its trace shows one 509 ms layout with 17 ms 
 so 490 ms was waiting. Locally, unread fonts slowed that layout from about 58 to 74 ms and
 reading them first removed the difference. The disk wait on the runner is therefore the
 likely cause, not a proven one. Budgets, sample count and retry rules are unchanged.
+[PR #239](https://github.com/AlienX420710/alienx-smarthome/pull/239) merged as
+`87c24b0ced46621de7a3982dbf7f81fda23b8a64`; Smoke passed and both hosts served it.
 
-## December 24 shared calendar reader — unused here
+## December 24 shared calendar reader — verified
 
 Cleaning by Cassi now reads its owners' published Apple calendar. The reader,
 `src/calendar-feed.ts`, and its test are shared, so this site carries the same bytes. No
 page imports it and nothing here requests a calendar. The comment on `worker.database` in
 `cloudflare.config.ts` is corrected in both sites. Adoption: adapted.
+PR #237 merged as `45a2759`; its build timed out, so #239 delivered it.
 
 [PR #233](https://github.com/AlienX420710/alienx-smarthome/pull/233), documentation only,
 merged as `0c0273253b56a6c1045396dad0a0369e7913f345`. Its first build timed out while Safari
