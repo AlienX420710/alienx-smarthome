@@ -109,7 +109,7 @@ test('works when opened from the header of another page', async ({ page }) => {
 test('site alerts are shown to the owner only, and leave with the sign-in', async ({
   page,
 }) => {
-  const alerts = page.locator('[data-account-alerts]');
+  const alerts = page.locator('[data-account] [data-push]');
   const state = { name: 'Pat' };
   await serve(page, state);
   for (const change of [{}, { alertsDown: true }]) {
@@ -118,7 +118,7 @@ test('site alerts are shown to the owner only, and leave with the sign-in', asyn
     await page.goto(`${base}/account/`);
     await asked;
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hi, Pat');
-    await expect(alerts).toBeHidden();
+    await expect(alerts).toHaveCount(0);
   }
   Object.assign(state, {
     alertsDown: false,
@@ -137,5 +137,5 @@ test('site alerts are shown to the owner only, and leave with the sign-in', asyn
     test: `${service}/account/alerts/test`,
   });
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(alerts).toBeHidden();
+  await expect(alerts).toHaveCount(0);
 });

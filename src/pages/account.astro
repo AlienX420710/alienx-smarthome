@@ -99,39 +99,45 @@ const places = [
               </li>
             ))}
           </ul>
-          <section
-            class="alerts"
-            data-account-alerts
-            data-push={JSON.stringify(push)}
-            aria-labelledby="alerts-title"
-            hidden
-          >
-            <h2 id="alerts-title">Site alerts</h2>
-            <p>
-              Get a notification the moment someone starts a project or reports
-              a problem. It never says who, and the email still comes too.
-            </p>
-            <div data-push-install hidden>
-              <p>On iPhone and iPad, alerts come from a Home Screen app:</p>
-              <ol>
-                <li>Tap Share, then Add to Home Screen.</li>
-                <li>Open it from your Home Screen and sign in.</li>
-                <li>Tap Turn on for this device, then Allow.</li>
-              </ol>
-            </div>
-            <div class="actions">
-              <button class="action primary" type="button" data-push-on hidden>
-                Turn on for this device
-              </button>
-              <button class="action" type="button" data-push-test hidden>
-                Send a test
-              </button>
-              <button class="action" type="button" data-push-off hidden>
-                Turn off
-              </button>
-            </div>
-            <p class="state" role="status" />
-          </section>
+          <template data-account-alerts>
+            <section
+              class="alerts"
+              data-push={JSON.stringify(push)}
+              aria-labelledby="alerts-title"
+            >
+              <h2 id="alerts-title">Site alerts</h2>
+              <p>
+                Get a notification the moment someone starts a project or
+                reports a problem. It never says who, and the email still comes
+                too.
+              </p>
+              <div data-push-install hidden>
+                <p>On iPhone and iPad, alerts come from a Home Screen app:</p>
+                <ol>
+                  <li>Tap Share, then Add to Home Screen.</li>
+                  <li>Open it from your Home Screen and sign in.</li>
+                  <li>Tap Turn on for this device, then Allow.</li>
+                </ol>
+              </div>
+              <div class="actions">
+                <button
+                  class="action primary"
+                  type="button"
+                  data-push-on
+                  hidden
+                >
+                  Turn on for this device
+                </button>
+                <button class="action" type="button" data-push-test hidden>
+                  Send a test
+                </button>
+                <button class="action" type="button" data-push-off hidden>
+                  Turn off
+                </button>
+              </div>
+              <p class="state" role="status" />
+            </section>
+          </template>
           <button class="action" type="button" data-account-end>
             Sign out
           </button>

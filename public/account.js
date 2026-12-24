@@ -41,10 +41,12 @@ export async function initializeAccount() {
         ? `${config.greeting} ${state.name}`
         : config.noName;
     find('message').textContent = message;
+    if (!state.signedIn) root.querySelector('[data-push]')?.remove();
   };
   const alerts = async () => {
-    const section = find('alerts');
-    if (!section || !config.alerts) return;
+    const template = find('alerts');
+    if (!template || !config.alerts || root.querySelector('[data-push]'))
+      return;
     try {
       const response = await fetch(config.alerts, {
         credentials: 'include',
@@ -52,9 +54,10 @@ export async function initializeAccount() {
       });
       const { available, key } = await response.json();
       if (available !== true || typeof key !== 'string') return;
+      const section = template.content.firstElementChild.cloneNode(true);
       const push = JSON.parse(section.dataset.push);
       section.dataset.push = JSON.stringify({ ...push, key });
-      section.hidden = false;
+      template.after(section);
       document.dispatchEvent(new Event('push:check'));
     } catch {
       // The account works without alerts, so nothing is said.
