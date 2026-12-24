@@ -10,6 +10,14 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 24 shared passkey engine — unused here
+
+Cleaning by Cassi adds Face ID and fingerprint sign-in. `src/passkey-engine.ts`,
+`public/passkey-engine.js`, their test and test helper are shared, as is the
+`@simplewebauthn/server` version, so this site carries the same bytes. No page here uses
+them: this site's sign-in belongs to AlienX Orders, which already has passkeys.
+Adoption: adapted.
+
 ## December 24 shared calendar reader — unused here
 
 Cleaning by Cassi now reads its owners' published Apple calendar. The reader,

@@ -900,6 +900,22 @@
     "tests/calendar-feed.test.mjs": {
       "kind": "shared",
       "reason": "Byte-identical tests for the published calendar reader."
+    },
+    "src/passkey-engine.ts": {
+      "kind": "shared",
+      "reason": "Byte-identical passkey options and checks; callers own challenges, cookies and records."
+    },
+    "public/passkey-engine.js": {
+      "kind": "shared",
+      "reason": "Byte-identical browser side of passkey forms."
+    },
+    "tests/passkey-engine.test.mjs": {
+      "kind": "shared",
+      "reason": "Byte-identical tests for the passkey engine."
+    },
+    "tests/soft-passkey.mjs": {
+      "kind": "shared",
+      "reason": "Byte-identical software passkey used only by tests."
     }
   }
 }
