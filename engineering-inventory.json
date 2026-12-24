@@ -130,6 +130,18 @@
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
+    "public/page-effects.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "public/page-level.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "public/page-scenes.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
     "public/confirmation-engine.js": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
@@ -381,6 +393,10 @@
       "reason": "Business catalog/identity or compile-time declarations; independent runtime I/O/lifecycle functions forbidden."
     },
     "src/consts.ts": {
+      "kind": "site-data",
+      "reason": "Business catalog/identity or compile-time declarations; independent runtime I/O/lifecycle functions forbidden."
+    },
+    "src/edge-places.ts": {
       "kind": "site-data",
       "reason": "Business catalog/identity or compile-time declarations; independent runtime I/O/lifecycle functions forbidden."
     },
@@ -740,6 +756,10 @@
       "kind": "site-test",
       "reason": "Independent acceptance fixtures for this site’s routes, schemas, rendered controls and identity. Shared engine suites are additionally byte checked."
     },
+    "tests/page-effects.spec.cjs": {
+      "kind": "site-test",
+      "reason": "Independent acceptance fixtures for this site’s routes, schemas, rendered controls and identity. Shared engine suites are additionally byte checked."
+    },
     "tests/keyboard.spec.cjs": {
       "kind": "site-test",
       "reason": "Independent acceptance fixtures for this site’s routes, schemas, rendered controls and identity. Shared engine suites are additionally byte checked."
@@ -974,6 +994,10 @@
       "reason": "Byte-identical tests for the passkey engine."
     },
     "tests/point-field.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "tests/command-search.test.mjs": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },

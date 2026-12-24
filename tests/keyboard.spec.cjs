@@ -104,7 +104,12 @@ test('Tab-focused command activates itself with Enter and Space; dialogs contain
   const closeControl = page.getByRole('button', {
     name: 'Close command palette',
   });
+  await expect(input).toBeFocused();
   await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('button[data-command-index]').last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(closeControl).toBeFocused();
   await visibleFocus(closeControl);
   await page.keyboard.press('Enter');
@@ -112,37 +117,31 @@ test('Tab-focused command activates itself with Enter and Space; dialogs contain
   await expect(trigger).toBeFocused();
   await page.keyboard.press('Space');
   await expect(input).toBeFocused();
-  // /clear is deliberately not the initially indexed result.
-  const clear = page
+  // Motion is deliberately not the initially indexed result.
+  const motion = page
     .locator('button[data-command-index]')
-    .filter({ hasText: '/clear' });
-  await tabTo(page, clear);
+    .filter({ hasText: 'Movement on this site' });
+  const html = page.locator('html');
+  await tabTo(page, motion);
   await page.keyboard.press('Enter');
-  await expect(input).toBeFocused();
-  await expect(page.locator('#alienx-command-overlay')).toHaveCount(0);
-  await page.keyboard.press('Shift+Tab');
-  await expect(closeControl).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await expect(page.locator('button[data-command-index]').last()).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(closeControl).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(input).toBeFocused();
-  await tabTo(page, clear);
+  await expect(motion).toBeFocused();
+  await expect(html).toHaveAttribute('data-alienx-motion', /on|off/);
+  const first = await html.getAttribute('data-alienx-motion');
   await page.keyboard.press('Space');
-  await expect(input).toBeFocused();
-  await page.keyboard.type('/help');
+  await expect(html).not.toHaveAttribute('data-alienx-motion', first);
+  await expect(motion).toBeFocused();
+  await input.focus();
+  await page.keyboard.type('/hood');
   await page.keyboard.press('Enter');
-  const overlay = page.locator('#alienx-command-overlay');
-  await expect(overlay).toBeVisible();
-  for (const key of ['Tab', 'Shift+Tab']) {
-    await page.keyboard.press(key);
-    expect(
-      await overlay.evaluate((el) => el.contains(document.activeElement)),
-    ).toBe(true);
-  }
+  const done = page.getByRole('button', { name: 'Close', exact: true });
+  await expect(page.locator('.effect-hood')).toBeVisible();
+  await expect(done).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.effect-hood')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(done).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(overlay).toBeHidden();
+  await expect(page.locator('.effect-layer')).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
 

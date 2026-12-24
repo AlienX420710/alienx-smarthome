@@ -1,4 +1,5 @@
 ---
+import { edgePlaces } from '../edge-places';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -36,38 +37,7 @@ const live = {
   missed: 'No answer',
   unknown: 'Not reported',
   protocols: { 'http/1.1': 'HTTP/1.1', h2: 'HTTP/2', h3: 'HTTP/3' },
-  places: {
-    ATL: 'Atlanta',
-    BOS: 'Boston',
-    CLE: 'Cleveland',
-    CLT: 'Charlotte',
-    CMH: 'Columbus',
-    DEN: 'Denver',
-    DFW: 'Dallas',
-    DTW: 'Detroit',
-    EWR: 'Newark',
-    IAD: 'Washington, D.C.',
-    IAH: 'Houston',
-    IND: 'Indianapolis',
-    LAS: 'Las Vegas',
-    LAX: 'Los Angeles',
-    MCI: 'Kansas City',
-    MCO: 'Orlando',
-    MIA: 'Miami',
-    MKE: 'Milwaukee',
-    MSP: 'Minneapolis',
-    OMA: 'Omaha',
-    ORD: 'Chicago',
-    PDX: 'Portland',
-    PHL: 'Philadelphia',
-    PHX: 'Phoenix',
-    SEA: 'Seattle',
-    SFO: 'San Francisco',
-    SJC: 'San Jose',
-    SLC: 'Salt Lake City',
-    STL: 'St. Louis',
-    YYZ: 'Toronto',
-  },
+  places: edgePlaces,
 };
 const history = {
   endpoint: '/api/uptime',

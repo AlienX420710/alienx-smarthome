@@ -2,6 +2,7 @@
 // scripts all at once, so tags alone do not guarantee this order.
 import './confirmation-engine.js';
 import './form-client-engine.js';
+import { takeRequest } from './command-palette.js';
 
 (() => {
   function initializeContact() {
@@ -19,6 +20,19 @@ import './form-client-engine.js';
       phoneInput.setAttribute('aria-required', String(needsPhone));
     };
     updatePhoneRequirement();
+    // Words typed into the command palette. Nothing is sent until they press Send.
+    const request = takeRequest('alienx-project-request');
+    const message = form.elements.namedItem('message');
+    if (request && !message.value) {
+      message.value = request.text;
+      const type = [...form.querySelectorAll('[name=projectType]')].find(
+        ({ value }) => value === request.type,
+      );
+      if (type) {
+        type.checked = true;
+        type.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
     window.createSiteFormClient({
       form,
       button,
