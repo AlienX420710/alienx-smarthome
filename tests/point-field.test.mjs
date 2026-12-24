@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   chapterProgress,
   emulated,
+  fewerPoints,
   samplePoints,
   seeded,
   shapeTools,
@@ -64,6 +65,13 @@ test('software drawing is told apart from a real graphics chip', () => {
     assert.equal(emulated(name), true);
   for (const name of ['Apple GPU', 'Adreno (TM) 740', '', null])
     assert.equal(emulated(name), false);
+});
+
+test('points are dropped only while that makes the picture faster', () => {
+  assert.equal(fewerPoints(60, 0), false);
+  assert.equal(fewerPoints(20, 0), true);
+  assert.equal(fewerPoints(28, 20), true);
+  assert.equal(fewerPoints(30, 30), false);
 });
 
 test('shuffling keeps every tile and always changes the first', () => {

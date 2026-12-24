@@ -164,6 +164,12 @@ function program(gl, vertex, fragment, outputs) {
   };
 }
 
+// Slower devices get fewer points instead of a slower picture, but only while
+// that helps: a phone saving power holds every page to 30 frames a second.
+export function fewerPoints(rate, reducedAt) {
+  return rate < 38 && rate > reducedAt * 1.1;
+}
+
 const restingYaw = (time) => Math.sin(time * 0.55 - 0.47) * 0.55 - 0.1;
 const RESTING_PITCH = -0.16;
 
@@ -192,6 +198,7 @@ function createField(canvas, gl, config, shapes, onFrame) {
   let burst = 0;
   let moves = 0;
   let rate = 0;
+  let reducedAt = 0;
   let last = 0;
   let frames = 0;
   let since = 0;
@@ -362,9 +369,10 @@ function createField(canvas, gl, config, shapes, onFrame) {
       rate = Math.round((frames * 1000) / (now - since));
       frames = 0;
       since = now;
-      // Slower devices get fewer points instead of a slower picture.
-      if (rate < 38 && targets.length === names.length && count > 9000)
-        count = Math.round(count * 0.7);
+      if (targets.length === names.length && fewerPoints(rate, reducedAt)) {
+        reducedAt = rate;
+        count = Math.max(8000, Math.round(count * 0.7));
+      }
     }
     onFrame({ count, rate, moves });
   };
