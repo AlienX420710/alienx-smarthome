@@ -4,6 +4,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
     "@astrojs/sitemap": "3.7.8",
+    "@simplewebauthn/server": "14.1.0",
     "astro": "7.5.2",
     "typescript": "6.0.3"
   },
