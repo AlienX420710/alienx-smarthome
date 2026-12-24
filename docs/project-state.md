@@ -18,6 +18,13 @@ Cleaning by Cassi adds Face ID and fingerprint sign-in. `src/passkey-engine.ts`,
 them: this site's sign-in belongs to AlienX Orders, which already has passkeys.
 Adoption: adapted.
 
+The Lighthouse workflow now reads system fonts before measuring. On Cleaning by Cassi
+[PR #178](https://github.com/Cassileigh/cleaning-by-cassi/pull/178) the first homepage
+sample scored 0.84 (minimum 0.85): its trace shows one 509 ms layout with 17 ms of CPU,
+so 490 ms was waiting. Locally, unread fonts slowed that layout from about 58 to 74 ms and
+reading them first removed the difference. The disk wait on the runner is therefore the
+likely cause, not a proven one. Budgets, sample count and retry rules are unchanged.
+
 ## December 24 shared calendar reader — unused here
 
 Cleaning by Cassi now reads its owners' published Apple calendar. The reader,

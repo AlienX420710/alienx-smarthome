@@ -37,6 +37,10 @@ jobs:
       - name: Install pinned measurement browser
         run: npx playwright install --with-deps chromium
 
+      # A new runner otherwise reads fonts from disk during the first page's layout.
+      - name: Load system fonts into memory
+        run: fc-list --format='%{file}\n' | sort -u | tr '\n' '\0' | xargs -0 cat > /dev/null
+
       - name: Select pinned measurement browser
         run: node -e 'console.log("CHROME_PATH=" + require("playwright").chromium.executablePath())' >> "$GITHUB_ENV"
 
