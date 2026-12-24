@@ -169,8 +169,18 @@ test('Contact fields, validation and retry are keyboard operable', async ({
   await expect(page.locator('[name=website]')).toHaveValue('mock-token');
   await tabTo(page, page.locator('#submit-button'));
   await page.keyboard.press('Enter');
-  await expect(page.locator('#name')).toBeFocused();
+  // The first thing missing on the page.
+  const type = page.locator('#project-type-website-design');
+  await expect(type).toBeFocused();
   expect(submissions).toBe(0);
+  await page.keyboard.press('Space');
+  await expect(type).toBeChecked();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#project-type-website-redesign')).toBeChecked();
+  await tabTo(page, page.locator('#message'));
+  await page.keyboard.type(
+    'This is a mocked keyboard inquiry regression test.',
+  );
   for (const [id, value] of [
     ['name', 'Keyboard Test'],
     ['email', 'keyboard@example.test'],
@@ -181,10 +191,7 @@ test('Contact fields, validation and retry are keyboard operable', async ({
     await visibleFocus(field);
     await page.keyboard.type(value);
   }
-  for (const [id, key, value] of [
-    ['contact-method', 'e', 'email'],
-    ['project-type', 'w', 'website-design'],
-  ]) {
+  for (const [id, key, value] of [['contact-method', 'e', 'email']]) {
     const select = page.locator('#' + id);
     await tabTo(page, select);
     await visibleFocus(select);
@@ -193,10 +200,6 @@ test('Contact fields, validation and retry are keyboard operable', async ({
     await page.keyboard.press('Enter');
     await expect(select).toHaveValue(value);
   }
-  await tabTo(page, page.locator('#message'));
-  await page.keyboard.type(
-    'This is a mocked keyboard inquiry regression test.',
-  );
   const submit = page.locator('#submit-button');
   await tabTo(page, submit);
   await page.keyboard.press('Enter');

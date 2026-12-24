@@ -8,7 +8,7 @@ test('Why AlienX cards link to real sections and respect reduced motion', async 
   await page.goto(base);
   const cards = page.locator('.motion-card');
   await expect(cards).toHaveCount(4);
-  await expect(cards.first()).toHaveAttribute('href', '#outcomes-title');
+  await expect(cards.first()).toHaveAttribute('href', '#portfolio-title');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await cards.first().hover();
   expect(
@@ -18,10 +18,10 @@ test('Why AlienX cards link to real sections and respect reduced motion', async 
   ).toBe('none');
   await cards.first().focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/#outcomes-title$/);
+  await expect(page).toHaveURL(/\/#portfolio-title$/);
 });
 
-test('hero cube fills every face with the holiday’s particles and holds still on request', async ({
+test('cube fills every face with the holiday’s particles and holds still on request', async ({
   page,
 }) => {
   const errors = [];
@@ -118,9 +118,150 @@ test('Why AlienX cards activate while scrolling on touch screens', async ({
   await context.close();
 });
 
+// Test browsers draw in software, which the scene refuses. Pretend otherwise.
+const graphicsChip = (page) =>
+  page.addInitScript(() => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function (kind, options) {
+      return getContext.call(
+        this,
+        kind,
+        kind === 'webgl2'
+          ? { ...options, failIfMajorPerformanceCaveat: false }
+          : options,
+      );
+    };
+    const { getParameter } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.getParameter = function (name) {
+      return name === 0x9246 || name === this.RENDERER
+        ? 'Test graphics chip'
+        : getParameter.call(this, name);
+    };
+  });
+
+test('home scene keeps its still pictures without a graphics chip or motion', async ({
+  page,
+}) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await graphicsChip(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(base);
+  const canvas = page.locator('canvas[data-point-field]');
+  const stills = page.locator('.stage .still');
+  await expect(stills).toHaveCount(6);
+  await expect(stills.first()).toBeVisible();
+  await page.waitForTimeout(600);
+  await expect(canvas).not.toHaveAttribute('data-state', 'live');
+  await expect(page.locator('[data-point-burst]').first()).toBeHidden();
+  await expect(
+    page.getByRole('heading', { name: 'Now put your hands on it.' }),
+  ).toBeVisible();
+  // Every chapter reaches its own picture.
+  for (const still of await stills.all()) {
+    await still.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => still.evaluate((image) => image.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('home scene comes alive and obeys the site’s motion setting', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Needs software WebGL 2');
+  test.setTimeout(60000);
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await graphicsChip(page);
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(base);
+  const canvas = page.locator('canvas[data-point-field]');
+  await expect(canvas).toHaveAttribute('data-state', 'live', {
+    timeout: 20000,
+  });
+  await expect(page.locator('.stage .still').first()).toBeHidden();
+  await expect(page.locator('.hud [data-point-stat="points"]')).toHaveText(
+    /^[\d,]+$/,
+  );
+  await page.locator('[data-point-burst]').first().click();
+  await page.evaluate(() => window.__alienxSetMotion('off'));
+  await expect(canvas).not.toHaveAttribute('data-state', 'live');
+  await expect(page.locator('.stage .still').first()).toBeVisible();
+  await page.evaluate(() => window.__alienxSetMotion('on'));
+  await expect(canvas).toHaveAttribute('data-state', 'live', {
+    timeout: 20000,
+  });
+  // Leaving the page through the client router ends the scene cleanly.
+  await page.evaluate(() => window.__alienxSetMotion('off'));
+  await page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name: 'Status', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/status\/?$/);
+  expect(errors).toEqual([]);
+});
+
+test('little website rearranges and tiles shuffle without losing any', async ({
+  page,
+}) => {
+  await page.goto(base);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const columns = () =>
+    page
+      .locator('.fit__body')
+      .evaluate(
+        (body) => getComputedStyle(body).gridTemplateColumns.split(' ').length,
+      );
+  expect(await columns()).toBe(2);
+  await page.getByRole('radio', { name: 'Phone', exact: true }).check();
+  await expect.poll(columns).toBe(1);
+  const tiles = page.locator('#tiles li');
+  const before = await tiles.allTextContents();
+  await page.getByRole('button', { name: 'Shuffle' }).click();
+  await expect(tiles.first()).not.toHaveText(before[0]);
+  expect((await tiles.allTextContents()).sort()).toEqual(before.sort());
+  // Names that belong to the move must not outlive it.
+  await expect
+    .poll(() =>
+      tiles.evaluateAll((all) =>
+        all.every((tile) => !tile.style.viewTransitionName),
+      ),
+    )
+    .toBe(true);
+});
+
+test('project choice changes the picture and its caption', async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.abort(),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(base + '/contact/');
+  await expect(page.locator('.view .still:visible')).toHaveCount(1);
+  await expect(page.locator('.caption:visible')).toHaveText(
+    'Tell me what to build.',
+  );
+  for (const input of await page.locator('[name=projectType]').all()) {
+    const value = await input.getAttribute('value');
+    await input.check();
+    await expect(page.locator('.view .still:visible')).toHaveAttribute(
+      'data-for',
+      value,
+    );
+    await expect(page.locator('.caption:visible')).toHaveAttribute(
+      'data-for',
+      value,
+    );
+  }
+  await expect(page.locator('[name=projectType]')).toHaveCount(8);
+});
+
 for (const width of [320, 768, 1280]) {
   for (const theme of ['light', 'dark']) {
-    test(`contact form spans the content width with aligned controls: ${width} ${theme}`, async ({
+    test(`contact form fits its column with aligned controls: ${width} ${theme}`, async ({
       page,
     }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
@@ -135,14 +276,14 @@ for (const width of [320, 768, 1280]) {
       await page.evaluate(() => document.fonts.ready);
       const geometry = await page.evaluate(() => {
         const box = (element) => {
-          const { x, y, width, height, bottom } =
+          const { x, y, width, height, right, bottom } =
             element.getBoundingClientRect();
-          return { x, y, width, height, bottom };
+          return { x, y, width, height, right, bottom };
         };
         return {
-          main: box(document.querySelector('main')),
+          view: box(document.querySelector('.view')),
           form: box(document.querySelector('#inquiry-form')),
-          intro: box(document.querySelector('.copy')),
+          intro: box(document.querySelector('.intro')),
           background: getComputedStyle(document.body).backgroundImage,
           overflow: document.documentElement.scrollWidth > innerWidth,
           rows: [...document.querySelectorAll('.field-grid')].map((row) =>
@@ -152,11 +293,14 @@ for (const width of [320, 768, 1280]) {
       });
       expect(geometry.overflow).toBe(false);
       expect(geometry.background).toBe('none');
-      expect(Math.abs(geometry.form.width - geometry.main.width)).toBeLessThan(
-        2,
-      );
-      expect(geometry.form.y).toBeGreaterThan(geometry.intro.bottom);
-      if (width > 680) {
+      expect(geometry.form.y).toBeGreaterThanOrEqual(geometry.intro.bottom);
+      if (width > 820)
+        expect(geometry.form.x).toBeGreaterThanOrEqual(geometry.view.right - 1);
+      else {
+        expect(geometry.view.y).toBeGreaterThanOrEqual(geometry.intro.bottom);
+        expect(geometry.form.y).toBeGreaterThanOrEqual(geometry.view.bottom);
+      }
+      if (width > 560) {
         for (const row of geometry.rows) {
           for (const control of row) {
             expect(Math.abs(control.y - row[0].y)).toBeLessThan(2);
@@ -268,14 +412,11 @@ test('Matrix plays green code rain and stops after ten seconds', async ({
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('homepage project card opens AlienX Orders, which links to sign-in', async ({
+test('homepage chapter opens AlienX Orders, which links to sign-in', async ({
   page,
 }) => {
   await page.goto(base + '/');
-  await page
-    .locator('.project-card', { hasText: 'AlienX Orders' })
-    .getByRole('link', { name: /Open build/ })
-    .click();
+  await page.getByRole('link', { name: 'See AlienX Orders' }).click();
   await expect(page).toHaveURL(/\/orders\/?$/);
   await expect(page.locator('h1')).toHaveText('AlienX Orders');
   await expect(
@@ -683,7 +824,7 @@ test('Contact retries preserve input and submit the honeypot after navigation', 
     .first()
     .click();
   await expect(page).toHaveURL(/\/contact\/?$/);
-  await expect(page.locator('main h1')).toHaveText('I want this.');
+  await expect(page.locator('main h1')).toHaveText('Let’s build it.');
   await expect(page.locator('#inquiry-form')).toHaveAttribute(
     'data-bound',
     'true',
@@ -697,7 +838,7 @@ test('Contact retries preserve input and submit the honeypot after navigation', 
   await page.locator('#email').fill('test@example.test');
   await page.locator('#phone').fill('+44 20 7946 0958');
   await page.locator('#contact-method').selectOption('email');
-  await page.locator('#project-type').selectOption('other');
+  await page.locator('#project-type-other').check();
   await page.locator('#message').fill('This is a mocked inquiry test.');
   await expect(page.locator('[name=website]')).toHaveValue('mock-token');
   await expect(page.locator('#name')).toHaveValue('Test Person');

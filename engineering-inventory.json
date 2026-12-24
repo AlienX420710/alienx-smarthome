@@ -137,12 +137,16 @@
     "public/contact-form.js": {
       "kind": "adapter",
       "reason": "Inquiry field schema, conditional phone rule, JSON payload and response copy for shared submission lifecycle.",
-      "engines": ["createSiteFormClient"]
+      "engines": [
+        "createSiteFormClient"
+      ]
     },
     "public/contact-security.js": {
       "kind": "adapter",
       "reason": "Site challenge selector/action, token-field identity and provider bootstrap for shared widget lifecycle.",
-      "engines": ["createSiteTurnstile"]
+      "engines": [
+        "createSiteTurnstile"
+      ]
     },
     "public/favicon-16x16.png": {
       "kind": "site-asset",
@@ -212,6 +216,10 @@
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
+    "public/tile-shuffle.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
     "public/turnstile-engine.js": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
@@ -223,7 +231,10 @@
     "scripts/compare-cassi-history.mjs": {
       "kind": "adapter",
       "reason": "Site repository, output filename and documentation links passed to common read-only history inventory/CLI.",
-      "engines": ["reference-history.mjs", "runInventoryCli"]
+      "engines": [
+        "reference-history.mjs",
+        "runInventoryCli"
+      ]
     },
     "scripts/engineering-inventory.mjs": {
       "kind": "shared",
@@ -365,10 +376,6 @@
       "kind": "site-template",
       "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
     },
-    "src/components/ProjectCard.astro": {
-      "kind": "site-template",
-      "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
-    },
     "src/about-chapters.ts": {
       "kind": "site-data",
       "reason": "Business catalog/identity or compile-time declarations; independent runtime I/O/lifecycle functions forbidden."
@@ -461,6 +468,38 @@
       "kind": "site-asset",
       "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
     },
+    "src/images/points-alien.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/points-browser.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/points-bubbles.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/points-burrito.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/points-globe.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/points-house.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/points-phone.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
+    "src/images/points-saucer.webp": {
+      "kind": "site-asset",
+      "reason": "Site artwork, fonts/licenses or static descriptive asset; executable/config extensions are rejected."
+    },
     "src/layouts/ChapterLayout.astro": {
       "kind": "site-template",
       "reason": "Local content, component composition, metadata and styles; behavioral script bodies and independent browser lifecycle calls are forbidden."
@@ -476,7 +515,9 @@
     "src/middleware.ts": {
       "kind": "adapter",
       "reason": "Endpoint identity, public errors and explicit transport/binding policy passed to the shared middleware engine.",
-      "engines": ["createFormRequestMiddleware"]
+      "engines": [
+        "createFormRequestMiddleware"
+      ]
     },
     "src/navigation-link.ts": {
       "kind": "shared",
@@ -529,7 +570,11 @@
     "src/pages/api/inquiry.ts": {
       "kind": "adapter",
       "reason": "Ordered inquiry schema decisions and business email templates; verified middleware locals, shared validation, delivery acceptance and response mechanics.",
-      "engines": ["validateString", "acceptMail", "jsonFormResponse"]
+      "engines": [
+        "validateString",
+        "acceptMail",
+        "jsonFormResponse"
+      ]
     },
     "src/pages/api/release.ts": {
       "kind": "shared",
@@ -846,12 +891,16 @@
     "src/pages/api/uptime.ts": {
       "kind": "adapter",
       "reason": "Binds this site's read-only uptime database and response cache to the shared history reader.",
-      "engines": ["uptimeResponse"]
+      "engines": [
+        "uptimeResponse"
+      ]
     },
     "public/report-form.js": {
       "kind": "adapter",
       "reason": "Problem report field rules, JSON payload and response copy for shared submission lifecycle.",
-      "engines": ["createSiteFormClient"]
+      "engines": [
+        "createSiteFormClient"
+      ]
     },
     "public/.well-known/security.txt": {
       "kind": "site-asset",
@@ -909,9 +958,24 @@
       "kind": "shared",
       "reason": "Byte-identical browser side of passkey forms."
     },
+    "public/point-field.js": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "public/point-shapes.js": {
+      "kind": "adapter",
+      "reason": "AlienX pictures for the shared point-field engine; shape math only, no browser lifecycle.",
+      "engines": [
+        "bindPointField"
+      ]
+    },
     "tests/passkey-engine.test.mjs": {
       "kind": "shared",
       "reason": "Byte-identical tests for the passkey engine."
+    },
+    "tests/point-field.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
     "tests/soft-passkey.mjs": {
       "kind": "shared",

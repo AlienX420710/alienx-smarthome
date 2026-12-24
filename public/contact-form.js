@@ -64,10 +64,8 @@ import './form-client-engine.js';
         const phone = value('phone');
         const websiteUrl = value('websiteUrl');
         const message = value('message');
-        let firstInvalid = null;
         if (name.length < 2 || name.length > 100) {
           fieldError('name', 'Please enter your name.');
-          firstInvalid = form.elements.namedItem('name');
         }
         if (
           !email ||
@@ -75,7 +73,6 @@ import './form-client-engine.js';
           !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
         ) {
           fieldError('email', 'Please enter a valid email address.');
-          firstInvalid ??= form.elements.namedItem('email');
         }
         if (
           (contactMethod.value === 'phone' || contactMethod.value === 'text') &&
@@ -85,13 +82,11 @@ import './form-client-engine.js';
             'phone',
             'A valid phone number is required for this contact method.',
           );
-          firstInvalid ??= phoneInput;
         } else if (
           phone &&
           (phone.length > 30 || !/^[+()\d\s.-]+$/.test(phone))
         ) {
           fieldError('phone', 'Please enter a valid phone number.');
-          firstInvalid ??= phoneInput;
         }
         if (websiteUrl) {
           try {
@@ -99,7 +94,6 @@ import './form-client-engine.js';
             if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
           } catch {
             fieldError('websiteUrl', 'Please enter a valid website URL.');
-            firstInvalid ??= form.elements.namedItem('websiteUrl');
           }
         }
         if (!contactMethod.value) {
@@ -107,22 +101,21 @@ import './form-client-engine.js';
             'contactMethod',
             'Please choose how you would like us to contact you.',
           );
-          firstInvalid ??= contactMethod;
         }
         if (!formData.get('projectType')) {
           fieldError(
             'projectType',
             'Please choose what you are interested in.',
           );
-          firstInvalid ??= form.querySelector('[name=projectType]');
         }
         if (message.length < 10 || message.length > 4000) {
           fieldError(
             'message',
             'Please provide at least a few sentences about the project.',
           );
-          firstInvalid ??= form.elements.namedItem('message');
         }
+        // The first one on the page, whatever order they were checked in.
+        const firstInvalid = form.querySelector('[aria-invalid="true"]');
         if (firstInvalid) {
           firstInvalid.focus();
           return;

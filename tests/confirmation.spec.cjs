@@ -34,7 +34,7 @@ async function prepare(page, blocked = false) {
     await page.locator('[name="phone"]').fill('9205550123');
   } else {
     await page.locator('[name="contactMethod"]').selectOption('email');
-    await page.locator('[name="projectType"]').selectOption('other');
+    await page.locator('[name="projectType"][value="other"]').check();
     await page
       .locator('[name="message"]')
       .fill('A synthetic project inquiry for a mocked test.');

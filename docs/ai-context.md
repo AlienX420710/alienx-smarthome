@@ -20,6 +20,13 @@ Workers remain the stack. This is a technology showcase, not a home-control syst
   journey; those former standalone routes, route classifications and exclusive
   theme selectors are retired. Requests to retired routes keep the server-declared
   error identity, including after preference application.
+- The homepage opens with one scene: six chapters whose text scrolls over a point
+  picture (saucer, bubbles, burrito, house, globe, alien). `public/point-shapes.js`
+  owns this site's shapes and `src/images/points-*.webp` are stills made from them;
+  regenerate a still when its shape changes. The scene stays dark in both themes. Below
+  it are three things to operate: the cube, a container-query page sized by native radio
+  buttons, and shuffling tiles. `/contact/` uses the same engine, and the chosen project
+  type picks the picture; without the scene, CSS `:has()` shows the matching still.
 - `AnimatedReasonCard.astro` owns the homepage's four linked Why AlienX cards.
   Their original line icons and border sweep respond to pointer hover, keyboard
   focus, or the viewport center on touch devices; the homepage configures the
@@ -27,7 +34,7 @@ Workers remain the stack. This is a technology showcase, not a home-control syst
   card itself carries no script. OS and saved reduced-motion
   preferences keep the cards usable without animation, including after Astro
   page swaps; each link has a real destination.
-- The homepage hero panel centre is a decorative, `aria-hidden` rotating 3D
+- The first homepage demonstration is a decorative, `aria-hidden` rotating 3D
   cube (CSS only) whose six faces hold falling particles. The page owns the
   cube, its styles and the SVG particle symbols, and configures the shared
   `public/particle-field.js` engine with a dated theme list in US Central time:
@@ -137,7 +144,7 @@ container. Fieldset rows own vertical spacing; grid children do not receive
 sibling margins. Text/select controls share a minimum height and grid labels
 reserve wrap space. Every route uses the shared opaque theme canvas to avoid
 transparent root-gradient artifacts in full-page capture; real iOS capture remains
-device evidence. The homepage call-to-action uses an opaque linear gradient.
+device evidence. The homepage and contact scenes paint their own dark background inside the page.
 
 Prefer native HTML/CSS, semantic controls and progressive enhancement before JS
 or dependencies. Verify current browser support and licenses before adapting ideas.
@@ -165,7 +172,7 @@ Cassi uses its own logo. The story closes with Cleaning By Cassi, then AlienX Or
 Chapter text states only what the owner has said; do not invent details.
 `/orders/` presents AlienX Orders, the separate private ordering system in
 `AlienX420710/alienx-orders`; AlienX Breakfast Burritos is the business it runs.
-The homepage's first project card opens it. The page is static content only: it
+The homepage's ordering chapter opens it. The page is static content only: it
 links out to `https://orders.alienxsmarthome.com/` for sign-in and shares no
 account, data or code with it. The footer carries the same sign-in link. Its
 screenshots in `src/images/` come from the real app on a throwaway local database
@@ -295,6 +302,21 @@ Each particle is an `aria-hidden` span with an SVG `<use>` and CSS variables
 `-color`); the page's CSS animates it and handles motion preferences. Containers
 are marked with `data-particle-theme`, filled once, and new ones are filled on
 Astro page loads. A site that does not include it is unaffected.
+
+## Shared point field
+
+`public/point-field.js` draws a picture out of up to 50,000 moving points with WebGL 2
+transform feedback. A site file passes named shapes to `bindPointField`; the page puts
+`data-point-field` JSON on one canvas: shape names, view numbers for wide and narrow
+screens, a breakpoint, the motion attribute/event, and either `track` (chapters whose
+scroll position moves between shapes) or `follow` (a form field whose value picks one).
+Shapes are sampled in short slices from a seed, so a still picture made from the same
+shape matches. The page must supply those stills: the scene does not run when motion is
+off, data saving is on, WebGL 2 is missing or drawn in software, or the context is lost.
+`data-state="live"` on the canvas marks when it does. It starts after load, pauses
+off-screen and in hidden tabs, draws fewer points on slow devices and ends before swaps.
+Elements marked `data-point-stat` receive the device's own numbers; nothing is stored or
+sent. `public/tile-shuffle.js` reorders a group of tiles with a view transition.
 
 ## Shared application primitives
 
