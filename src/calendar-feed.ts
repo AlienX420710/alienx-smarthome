@@ -149,10 +149,8 @@ function rawEvents(text: string) {
   const open: string[] = [];
   let event: Raw | null = null;
   for (const line of text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/)) {
-    const match =
-      /^([\w-]+)((?:;[\w-]+=(?:"[^"]*"|[^";:]*)(?:,(?:"[^"]*"|[^";:]*))*)*):(.*)$/.exec(
-        line,
-      );
+    // Each character can match only one way, so a malformed line can't stall this.
+    const match = /^([\w-]+)((?:;(?:[^":]|"[^"]*")*)?):(.*)$/.exec(line);
     if (!match) continue;
     const name = match[1].toUpperCase();
     const value = match[3];

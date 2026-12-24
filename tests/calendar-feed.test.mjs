@@ -254,3 +254,14 @@ test('a year of a busy calendar is quick to read', () => {
   assert.ok(read(events, '2027-01-01', '2027-12-31').events.length > 0);
   assert.ok(performance.now() - began < 1000);
 });
+
+test('malformed lines are passed over without slowing down', () => {
+  const began = performance.now();
+  for (const line of [
+    `A;B=${','.repeat(100_000)}`,
+    `A${';-=,'.repeat(50_000)}`,
+    `A;"${'"'.repeat(100_000)}`,
+  ])
+    assert.deepEqual(read([['UID:1', line]]).events, []);
+  assert.ok(performance.now() - began < 1000);
+});
