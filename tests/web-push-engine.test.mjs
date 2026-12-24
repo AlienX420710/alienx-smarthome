@@ -95,8 +95,8 @@ test('each browser gets a message only it can read, signed by this site', async 
   );
   assert.deepEqual([...results], ['sent', 'sent']);
   browsers.forEach((browser, index) => {
-    const { url, init } = push.calls[index];
-    assert.equal(url, browser.endpoint);
+    // Messages go out together, so they can leave in any order.
+    const { init } = push.calls.find(({ url }) => url === browser.endpoint);
     assert.equal(init.headers.Topic, 'onetwo');
     assert.equal(init.redirect, 'manual');
     assert.deepEqual(browser.read(init.body), message);

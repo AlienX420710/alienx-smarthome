@@ -15,7 +15,11 @@ const pair = () => {
 /** Throwaway sender keys in the "<public>.<private>" form the site is given. */
 export function softPushKeys() {
   const keys = pair();
-  return `${keys.getPublicKey('base64url')}.${keys.getPrivateKey('base64url').padStart(43, 'A')}`;
+  // About one private key in 256 is a byte short; the site's form is always 32.
+  const scalar = Buffer.alloc(32);
+  const short = keys.getPrivateKey();
+  short.copy(scalar, 32 - short.length);
+  return `${keys.getPublicKey('base64url')}.${scalar.toString('base64url')}`;
 }
 export function softPushBrowser(
   endpoint = `https://web.push.apple.com/${randomBytes(9).toString('hex')}`,
