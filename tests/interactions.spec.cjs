@@ -251,6 +251,15 @@ test('project choice changes the picture and its caption', async ({ page }) => {
       'data-for',
       value,
     );
+    // The picture is a real file from this site, not an empty box.
+    const picture = await page
+      .locator('.view .still:visible')
+      .evaluate((still) =>
+        getComputedStyle(still).backgroundImage.slice(5, -2),
+      );
+    expect((await page.request.get(picture)).headers()['content-type']).toBe(
+      'image/webp',
+    );
     await expect(page.locator('.caption:visible')).toHaveAttribute(
       'data-for',
       value,

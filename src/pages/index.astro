@@ -296,14 +296,20 @@ const particleField = {
       </div>
 
       <div class="band" id="engineering-title">
-        <section class="when-live">
-          <h2>That wasn’t a video.</h2>
-          <p class="band__lede">
+        <section>
+          <h2>
+            <span class="when-live">That wasn’t a video.</span> Now put your
+            hands on it.
+          </h2>
+          <p class="band__lede when-live">
             Your graphics chip worked out a spring, some drag and your finger’s
             push for every dot, every frame. These are your own device’s
             numbers.
           </p>
-          <dl class="meters">
+          <p class="band__lede when-still">
+            Everything below runs on what your browser already knows how to do.
+          </p>
+          <dl class="meters when-live">
             <div>
               <dt>points on screen</dt>
               <dd data-point-stat="points">…</dd>
@@ -321,12 +327,6 @@ const particleField = {
               <dd>0</dd>
             </div>
           </dl>
-        </section>
-        <section class="when-still">
-          <h2>Now put your hands on it.</h2>
-          <p class="band__lede">
-            Everything below runs on what your browser already knows how to do.
-          </p>
         </section>
 
         <section class="bench">

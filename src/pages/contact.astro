@@ -5,15 +5,7 @@ import Footer from '../components/Footer.astro';
 import HoneypotField from '../components/HoneypotField.astro';
 import { SITE_TITLE } from '../consts';
 import saucer from '../images/points-saucer.webp';
-import browser from '../images/points-browser.webp';
-import phone from '../images/points-phone.webp';
-import burrito from '../images/points-burrito.webp';
-import house from '../images/points-house.webp';
-import globe from '../images/points-globe.webp';
-import alien from '../images/points-alien.webp';
-import bubbles from '../images/points-bubbles.webp';
 
-const stills = { browser, phone, burrito, house, globe, alien, bubbles };
 // Values must match the allowed lists in src/pages/api/inquiry.ts.
 const projectTypes = [
   ['website-design', 'A new website', 'browser', 'A new website.'],
@@ -64,7 +56,7 @@ const choices = {
 };
 // public/point-field.js builds the picture that matches the chosen project.
 const scene = {
-  shapes: ['saucer', ...Object.keys(stills)],
+  shapes: ['saucer', ...new Set(projectTypes.map(([, , shape]) => shape))],
   follow: {
     form: '#inquiry-form',
     name: 'projectType',
@@ -119,15 +111,7 @@ const scene = {
           alt=""
         />
         {projectTypes.map(([value, , shape]) => (
-          <img
-            class="still"
-            data-for={value}
-            src={stills[shape].src}
-            width={stills[shape].width}
-            height={stills[shape].height}
-            alt=""
-            loading="lazy"
-          />
+          <div class="still" data-for={value} data-shape={shape} />
         ))}
         <p class="caption" data-for="start">
           Tell me what to build.
@@ -497,8 +481,39 @@ const scene = {
     max-width: none;
     height: auto;
     border-radius: 0;
+    aspect-ratio: 1;
+    background-size: contain;
     pointer-events: none;
     translate: -50% -50%;
+  }
+
+  /* Backgrounds, so a still is downloaded only once its project is chosen. */
+  [data-shape='browser'] {
+    background-image: url('../images/points-browser.webp');
+  }
+
+  [data-shape='phone'] {
+    background-image: url('../images/points-phone.webp');
+  }
+
+  [data-shape='burrito'] {
+    background-image: url('../images/points-burrito.webp');
+  }
+
+  [data-shape='house'] {
+    background-image: url('../images/points-house.webp');
+  }
+
+  [data-shape='globe'] {
+    background-image: url('../images/points-globe.webp');
+  }
+
+  [data-shape='alien'] {
+    background-image: url('../images/points-alien.webp');
+  }
+
+  [data-shape='bubbles'] {
+    background-image: url('../images/points-bubbles.webp');
   }
 
   .caption {
