@@ -1,6 +1,6 @@
 # AlienX — current state
 
-Updated December 23, 2026. This file alone owns findings and dated release
+Updated December 24, 2026. This file alone owns findings and dated release
 evidence. AGENTS.md owns working rules, [architecture](ai-context.md) owns contracts,
 and [operations](release-runbook.md) owns procedures. Do not duplicate status.
 
@@ -9,6 +9,17 @@ release tied to the retired beta acceptance checklist. Versioned releases remain
 subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
+
+## December 24 shared calendar reader — unused here
+
+Cleaning by Cassi now reads its owners' published Apple calendar. The reader,
+`src/calendar-feed.ts`, and its test are shared, so this site carries the same bytes. No
+page imports it and nothing here requests a calendar. The comment on `worker.database` in
+`cloudflare.config.ts` is corrected in both sites. Adoption: adapted.
+
+[PR #233](https://github.com/AlienX420710/alienx-smarthome/pull/233), documentation only,
+merged as `0c0273253b56a6c1045396dad0a0369e7913f345`. Its first build timed out while Safari
+waited for a Mac; after approval one retry deployed it, and Smoke and Integrity passed.
 
 ## December 23 shared sign-in — verified signed out
 
