@@ -519,6 +519,13 @@ function mount(canvas, config, shapes) {
     field = undefined;
     delete canvas.dataset.state;
   };
+  // Chrome paints a white box with a sad face over a canvas that lost its chip,
+  // so an unused copy takes its place and keeps the background.
+  const giveUp = () => {
+    failed = true;
+    rest();
+    canvas.replaceWith(canvas.cloneNode());
+  };
   const update = () => {
     if (failed || signal.aborted) return;
     if (!allowed()) return rest();
@@ -529,8 +536,7 @@ function mount(canvas, config, shapes) {
         if (!gl) throw new Error('No graphics chip available');
         field = createField(canvas, gl, config, shapes, report);
       } catch {
-        failed = true;
-        return rest();
+        return giveUp();
       }
       follow();
       chosen();
@@ -555,10 +561,7 @@ function mount(canvas, config, shapes) {
   on(reduced, 'change', update);
   on(window, 'scroll', follow, { passive: true });
   on(window, 'resize', follow);
-  on(canvas, 'webglcontextlost', () => {
-    failed = true;
-    rest();
-  });
+  on(canvas, 'webglcontextlost', giveUp);
 
   let drag;
   const release = () => {

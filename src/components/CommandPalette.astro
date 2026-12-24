@@ -1,445 +1,1015 @@
 ---
+import { edgePlaces } from '../edge-places';
+import saucer from '../images/points-saucer.webp';
+
+const PAGES = 'Go somewhere';
+const EFFECTS = 'Do something to this page';
+const MORE = 'More';
+const effect = (
+  name: string,
+  alias: string,
+  description: string,
+  keywords: string,
+  run: string,
+) => ({
+  name,
+  alias,
+  description,
+  keywords,
+  action: 'effect',
+  effect: run,
+  icon: `palette-${run}`,
+  look: 'effect',
+  group: EFFECTS,
+});
+const page = (
+  name: string,
+  href: string,
+  description: string,
+  keywords: string,
+) => ({ name, href, description, keywords, action: 'navigate', group: PAGES });
+
 const commandPalette = {
-  siteName: 'AlienX SmartHome',
-  helpTitle: 'ALIENX COMMANDS',
-  sourceUrl: 'https://github.com/AlienX420710/alienx-smarthome',
-  statusRoute: '/status',
-  statusEndpoint: '/api/status',
-  statusChecks: ['worker', 'inquiry', 'turnstile', 'resend'],
-  securityChecks: [
-    ['Turnstile', 'turnstile'],
-    ['Resend', 'resend'],
-  ],
-  requestProtection: 'production inquiry endpoint',
   themeAttribute: 'data-alienx-theme',
   motionAttribute: 'data-alienx-motion',
-  konamiAttribute: 'data-alienx-konami',
   themeSetter: '__alienxSetTheme',
   motionSetter: '__alienxSetMotion',
   toastId: 'alienx-command-toast',
   overlayId: 'alienx-command-overlay',
   inputId: 'palette-input',
   resultsId: 'palette-results',
-  stack:
-    'Astro 7\nTypeScript 6\nCloudflare Workers\nCloudflare Images\nCloudflare Turnstile\nResend\nGitHub Actions\nCSS + browser APIs',
-  konamiStory:
-    'LEVEL 01 · Windows 98 emulators and Super Mario 64\nLEVEL 02 · Game Boy, Wii and DS homebrew\nLEVEL 03 · Routers, DNS and wireless networks\nLEVEL 04 · Home Assistant, Docker and Unraid\nLEVEL 05 · VLANs and live websites\n\nRetro mode is on. Run /konami again to switch it off.',
-  konamiLinks: [
-    { label: 'Read the full journey', href: '/about' },
-    { label: 'See what is live', href: '/status' },
-  ],
+  empty:
+    'Nothing here by that name. Try “burrito”, “dark” or “I need a website”.',
+  stillMessage:
+    'That one is all movement, and motion is off. Use /motion to turn it on.',
+  // Read by public/contact-form.js. The words stay in this tab.
+  request: {
+    key: 'alienx-project-request',
+    href: '/contact/',
+    name: 'Start a project with this',
+    icon: 'palette-request',
+    fallback: 'website-design',
+    // First match wins. Values come from src/pages/api/inquiry.ts.
+    types: [
+      [
+        'website-redesign',
+        [
+          'redesign',
+          'new look',
+          'outdated',
+          'old website',
+          'refresh my',
+          'update my',
+          'better website',
+          'fix my website',
+        ],
+      ],
+      [
+        'ecommerce',
+        [
+          'store',
+          'shop',
+          'sell',
+          'selling',
+          'ordering',
+          'order online',
+          'orders',
+          'checkout',
+          'ecommerce',
+          'products',
+        ],
+      ],
+      [
+        'smart-home',
+        [
+          'smart home',
+          'home assistant',
+          'automation',
+          'automate',
+          'lights',
+          'sensors',
+          'cameras',
+          'thermostat',
+        ],
+      ],
+      [
+        'seo-performance',
+        ['seo', 'google', 'slow', 'faster', 'speed', 'ranking', 'found online'],
+      ],
+      [
+        'web-app',
+        [
+          'app',
+          'booking',
+          'bookings',
+          'schedule',
+          'scheduling',
+          'calendar',
+          'accounts',
+          'login',
+          'dashboard',
+          'portal',
+        ],
+      ],
+      [
+        'interactive-web',
+        ['interactive', 'animated', 'animation', '3d', 'game', 'like this'],
+      ],
+      [
+        'website-design',
+        [
+          'website',
+          'site',
+          'web site',
+          'page',
+          'online',
+          'bakery',
+          'business',
+          'restaurant',
+        ],
+      ],
+    ],
+  },
+  effects: {
+    ship: saucer.src,
+    retro: 'data-alienx-konami',
+    traceUrl: '/cdn-cgi/trace',
+    statusEndpoint: '/api/status',
+    releaseEndpoint: '/api/release',
+    healthNames: [
+      ['worker', 'This website'],
+      ['inquiry', 'The project form'],
+      ['turnstile', 'Spam checks'],
+      ['resend', 'Email delivery'],
+    ],
+    places: edgePlaces,
+    stack:
+      'Astro\nTypeScript\nCloudflare Workers\nCloudflare Turnstile\nResend\nGitHub Actions\nCSS, WebGL and nothing else in your browser',
+  },
+  story: {
+    title: 'You beat the page.',
+    lines: [
+      'Windows 98 emulators and Super Mario 64',
+      'Game Boy, Wii and DS homebrew',
+      'Routers, DNS and wireless networks',
+      'Home Assistant, Docker and Unraid',
+      'Live websites',
+    ],
+    links: [
+      { label: 'Read the real levels', href: '/about' },
+      { label: 'Start a project', href: '/contact' },
+    ],
+  },
   commands: [
+    page('Home', '/', 'Back to the start', 'homepage showcase'),
+    page(
+      'Start a project',
+      '/contact',
+      'Tell me what you want to build',
+      'contact inquiry quote hire email price',
+    ),
+    page(
+      'AlienX Orders',
+      '/orders/',
+      'The breakfast burrito ordering system',
+      'burrito burritos food breakfast order demo',
+    ),
+    page(
+      'About Me',
+      '/about',
+      'The story, one level at a time',
+      'jordan story family games emulators homebrew',
+    ),
+    page(
+      'Status',
+      '/status',
+      'What is working right now',
+      'health uptime online down live',
+    ),
+    page(
+      'Sign in',
+      '/account/',
+      'Your AlienX account',
+      'login log in account sign out burrito burritos',
+    ),
+    page(
+      'Report a problem',
+      '/status/report/',
+      'Tell me something isn’t working',
+      'issue bug broken help',
+    ),
     {
-      name: '/help',
-      description: 'Show every available command',
-      keywords: 'help commands ?',
-      action: 'help',
+      name: 'Cleaning by Cassi',
+      description: 'The website that started it',
+      keywords: 'cassi wife cleaning house cleaner',
+      action: 'navigate',
+      href: 'https://cleaningbycassi.com/',
+      group: PAGES,
     },
+    effect(
+      'Beam it up',
+      '/beam',
+      'The ship takes this page apart',
+      'ufo alien saucer abduct',
+      'beam',
+    ),
+    effect(
+      'Drop everything',
+      '/gravity',
+      'Then throw the pieces around',
+      'fall physics throw break',
+      'gravity',
+    ),
+    effect(
+      'X-ray',
+      '/xray',
+      'See the layers it’s made of',
+      'layers 3d inspect tilt',
+      'xray',
+    ),
+    effect(
+      'Flip the lights',
+      '/lights',
+      'Light or dark, from your fingertip',
+      'theme light dark mode night',
+      'lights',
+    ),
+    effect(
+      'Trace a request',
+      '/trace',
+      'Watch a real one travel',
+      'ping network latency speed',
+      'trace',
+    ),
+    effect(
+      'Code rain',
+      '/matrix',
+      'Made of the words you’re reading',
+      'movie green letters',
+      'matrix',
+    ),
     {
-      name: '/build',
-      description: 'Inspect the current production build',
-      keywords: 'build deploy production',
-      action: 'build',
+      ...effect(
+        'Play this page',
+        '/konami',
+        'Run and jump across it',
+        'game level play retro easter egg',
+        'level',
+      ),
+      konami: true,
     },
+    effect(
+      'Under the hood',
+      '/hood',
+      'Live numbers from your device',
+      'build version diagnostics security inspect stack technology health performance',
+      'hood',
+    ),
     {
-      name: '/version',
-      description: 'Show public-safe runtime and platform information',
-      keywords: 'version runtime platform',
-      action: 'version',
-    },
-    {
-      name: '/diagnostics',
-      description: 'Run live production diagnostics',
-      keywords: 'diagnostics debug checks',
-      action: 'diagnostics',
-    },
-    {
-      name: '/security',
-      description: 'Show the public security surface',
-      keywords: 'security turnstile resend policy vulnerability',
-      action: 'security',
-    },
-    {
-      name: '/source',
-      description: 'Open the AlienX SmartHome source repository',
-      keywords: 'source github code repository repo',
-      action: 'source',
-    },
-    {
-      name: '/ping',
-      description: 'Measure browser-to-production API round trip',
-      keywords: 'ping latency rtt network',
-      action: 'ping',
-    },
-    {
-      name: '/health',
-      description: 'Alias for live system health',
-      keywords: 'health status online operational',
-      action: 'health',
-    },
-    {
-      name: '/inspect',
-      description: 'Inspect the current page and browser context',
-      keywords: 'inspect page document url title performance',
-      action: 'inspect',
-    },
-    {
-      name: '/network',
-      description: 'Inspect browser network capabilities',
-      keywords: 'network connection online downlink effective type',
-      action: 'network',
-    },
-    {
-      name: '/technology --stack',
-      description: 'Show the public technology stack',
-      keywords:
-        'technology stack astro typescript cloudflare turnstile resend github',
-      action: 'technology_stack',
-    },
-    {
-      name: '/matrix',
-      description: 'Watch ten seconds of green code rain',
-      keywords: 'matrix movie code rain easter egg',
-      action: 'matrix',
-    },
-    {
-      name: '/konami',
-      description: 'Toggle retro mode and open the origin story',
-      keywords: 'konami easter egg up down left right',
-      action: 'konami',
-    },
-    {
-      name: '/motion',
-      description: 'Toggle site motion on or off',
-      keywords: 'motion animation reduced movement',
+      name: 'Motion',
+      alias: '/motion',
+      description: 'Movement on this site',
+      keywords: 'animation reduced still',
       action: 'motion',
+      stay: true,
+      group: MORE,
     },
     {
-      name: '/theme',
-      description: 'Cycle system, light, and dark theme',
-      keywords: 'theme light dark system appearance',
+      name: 'Match my device',
+      alias: '/theme',
+      description: 'Light or dark, whatever your device uses',
+      keywords: 'system appearance light dark',
       action: 'theme',
+      stay: true,
+      group: MORE,
     },
     {
-      name: '/clear',
-      description: 'Clear the command input',
-      keywords: 'clear reset search',
-      action: 'clear',
-    },
-    {
-      name: '/refresh',
-      description: 'Reload the current page',
-      keywords: 'refresh reload',
-      action: 'refresh',
-    },
-    {
-      name: 'Home',
-      description: 'Open homepage',
-      keywords: 'home /',
-      action: 'navigate',
-      href: '/',
-    },
-    {
-      name: 'Status',
-      description: 'Open live system status',
-      keywords: 'status health /status',
-      action: 'navigate',
-      href: '/status',
-    },
-    {
-      name: 'About Me',
-      description: 'Open the about page',
-      keywords: 'about /about',
-      action: 'navigate',
-      href: '/about',
-    },
-    {
-      name: 'Start a project',
-      description: 'Open the project inquiry form',
-      keywords: 'contact inquiry project /contact',
-      action: 'navigate',
-      href: '/contact',
-    },
-    {
-      name: 'Sign in',
-      description: 'Your AlienX account',
-      keywords: 'login account sign out burrito /account',
-      action: 'navigate',
-      href: '/account/',
-    },
-    {
-      name: 'Report a problem',
-      description: 'Tell AlienX something isn’t working',
-      keywords: 'report problem issue bug broken /status/report',
-      action: 'navigate',
-      href: '/status/report/',
+      name: 'Read the code',
+      alias: '/source',
+      description: 'All of it is public on GitHub',
+      keywords: 'github repository repo open',
+      action: 'open',
+      href: 'https://github.com/AlienX420710/alienx-smarthome',
+      group: MORE,
     },
   ],
 };
 ---
 
+<svg width="0" height="0" class="palette-icons" aria-hidden="true">
+  <symbol id="palette-beam" viewBox="0 0 24 24">
+    <path d="M8 8a4 4 0 0 1 8 0"></path>
+    <ellipse cx="12" cy="9.5" rx="9" ry="3"></ellipse>
+    <path d="m9 13-3 8M15 13l3 8M12 15v1m0 3v1"></path>
+  </symbol>
+  <symbol id="palette-gravity" viewBox="0 0 24 24">
+    <path d="M3 21h18M12 2v5m0 0 2-2m-2 2-2-2"></path>
+    <rect x="4" y="15" width="8" height="6" rx="1"></rect>
+    <rect
+      x="13"
+      y="12"
+      width="6"
+      height="6"
+      rx="1"
+      transform="rotate(24 16 15)"
+    ></rect>
+  </symbol>
+  <symbol id="palette-xray" viewBox="0 0 24 24">
+    <path d="m12 3 9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.500l9 4.500 9-4.500"></path>
+  </symbol>
+  <symbol id="palette-lights" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"></circle>
+    <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+  </symbol>
+  <symbol id="palette-trace" viewBox="0 0 24 24">
+    <circle cx="5" cy="18" r="2.500"></circle>
+    <circle cx="19" cy="6" r="2.500"></circle>
+    <path d="M7 16.500C9 9 12 7 16.500 6M8 18.500c6 0 9-3 10.500-10"></path>
+  </symbol>
+  <symbol id="palette-matrix" viewBox="0 0 24 24">
+    <path d="M5 3v9m0 3v2M10 7v10m0 3v1M15 3v5m0 3v7M20 6v9m0 3v2"></path>
+  </symbol>
+  <symbol id="palette-level" viewBox="0 0 24 24">
+    <rect x="2" y="7" width="20" height="11" rx="5"></rect>
+    <path d="M8 10v5m-2.500-2.500h5M15.500 14h.01M18 11h.01"></path>
+  </symbol>
+  <symbol id="palette-hood" viewBox="0 0 24 24">
+    <path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"></path>
+    <circle cx="12" cy="14.500" r="1.200"></circle>
+  </symbol>
+  <symbol id="palette-request" viewBox="0 0 24 24">
+    <path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"></path>
+  </symbol>
+</svg>
 <dialog
   class="palette"
   data-command-palette={JSON.stringify(commandPalette)}
   id="alienx-palette"
   hidden
-  aria-labelledby="palette-title"
-  aria-describedby="palette-hint"
+  aria-label="Command palette"
 >
   <div class="palette__backdrop" data-palette-close></div>
   <section class="palette__panel">
     <div class="palette__top">
-      <span id="palette-title">ALIENX COMMAND</span>
+      <input
+        id="palette-input"
+        type="search"
+        placeholder="Find a page, or say what you need"
+        aria-label="Search AlienX commands"
+        aria-controls="palette-results"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
       <button
         type="button"
-        class="palette__escape"
+        class="palette__close"
         data-palette-close
         aria-label="Close command palette"
       >
-        ESC
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18"></path>
+        </svg>
       </button>
     </div>
-    <input
-      id="palette-input"
-      type="search"
-      placeholder="Jump to a page or run a command..."
-      aria-label="Search AlienX commands"
-      aria-controls="palette-results"
-      autocomplete="off"
-    />
     <div
       class="palette__results"
       id="palette-results"
       role="listbox"
       aria-label="Command results"
-      aria-live="polite"
     ></div>
-    <div class="palette__hint" id="palette-hint">
-      Press <kbd>Cmd K</kbd> / <kbd>Ctrl K</kbd> anywhere · arrows to navigate ·
-      Enter to run
+    <div class="palette__hint">
+      <span data-palette-status role="status"></span>
+      <span class="palette__keys" aria-hidden="true">
+        <kbd>↑</kbd>
+        <kbd>↓</kbd> choose <kbd>Enter</kbd> run <kbd>Esc</kbd>
+        close
+      </span>
     </div>
   </section>
 </dialog>
 <script is:inline type="module" src="/command-palette.js"></script>
 <style is:global>
   .palette,
-  .palette__overlay {
-    margin: 0;
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    border: 0;
-    background: transparent;
+  .effect-bar,
+  .palette__story,
+  .palette__toast {
+    --p-bg: #0b101b;
+    --p-raise: #131a2b;
+    --p-line: #2a3552;
+    --p-ink: #f4f7ff;
+    --p-soft: #a9b5cd;
+    --p-accent: #39ff5a;
+    --p-active: #14351f;
   }
-  .palette::backdrop,
-  .palette__overlay::backdrop {
-    background: transparent;
+  @media (prefers-color-scheme: light) {
+    html:where(:not([data-alienx-theme]))
+      :is(.palette, .effect-bar, .palette__story, .palette__toast) {
+      --p-bg: #fff;
+      --p-raise: #f1f4fb;
+      --p-line: #ccd4e6;
+      --p-ink: #0d1420;
+      --p-soft: #4d5a78;
+      --p-accent: #16803b;
+      --p-active: #dcf5e3;
+    }
   }
-  .palette[hidden],
-  .palette__overlay[hidden],
-  .palette__toast[hidden] {
-    display: none;
+  html[data-alienx-theme='light']
+    :is(.palette, .effect-bar, .palette__story, .palette__toast) {
+    --p-bg: #fff;
+    --p-raise: #f1f4fb;
+    --p-line: #ccd4e6;
+    --p-ink: #0d1420;
+    --p-soft: #4d5a78;
+    --p-accent: #16803b;
+    --p-active: #dcf5e3;
+  }
+  .palette-icons {
+    position: absolute;
   }
   .palette {
     position: fixed;
     inset: 0;
     z-index: 1000;
     display: grid;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
     place-items: start center;
-    padding: 12vh 1rem;
+    margin: 0;
+    padding: 9vh 1rem 1rem;
+    border: 0;
+    background: transparent;
+    font-family: 'Atkinson', sans-serif;
   }
-  .palette__backdrop,
-  .palette__overlay-backdrop {
+  .palette::backdrop,
+  .palette__story::backdrop {
+    background: transparent;
+  }
+  .palette[hidden],
+  .palette__toast[hidden] {
+    display: none;
+  }
+  .palette__backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(2, 5, 10, 0.72);
-    backdrop-filter: blur(8px);
+    background: rgb(2 5 10 / 0.6);
+    backdrop-filter: blur(6px);
   }
   .palette__panel {
     position: relative;
-    width: min(680px, 100%);
-    overflow: hidden;
-    border: 1px solid #26314a;
-    border-radius: 20px;
-    background: #0b101b;
-    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
-  }
-  .palette__top,
-  .palette__overlay-head {
     display: flex;
-    justify-content: space-between;
+    width: min(780px, 100%);
+    max-height: 82dvh;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--p-line);
+    border-radius: 24px;
+    background: var(--p-bg);
+    box-shadow: 0 40px 100px rgb(0 0 0 / 0.45);
+    color: var(--p-ink);
+    transition:
+      opacity 180ms ease,
+      translate 320ms cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+  @starting-style {
+    .palette:not([hidden]) .palette__panel {
+      opacity: 0;
+      translate: 0 -18px;
+    }
+  }
+  .palette__top {
+    display: flex;
     align-items: center;
-    padding: 1rem 1.1rem;
-    font-size: 0.65rem;
-    letter-spacing: 0.16em;
-    color: #8e9ab0;
-  }
-  .palette kbd,
-  .palette__escape,
-  .palette__overlay-head button {
-    padding: 0.2rem 0.4rem;
-    border: 1px solid #303b53;
-    border-radius: 5px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-  }
-  .palette__escape {
-    cursor: pointer;
-  }
-  .palette__escape:focus-visible {
-    outline: 2px solid #39ff5a;
-    outline-offset: 2px;
+    padding: 0.4rem 0.6rem 0.4rem 0;
+    border-bottom: 1px solid var(--p-line);
   }
   .palette input {
-    box-sizing: border-box;
+    flex: 1;
     width: 100%;
-    padding: 1rem 1.1rem;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0.9rem 0.6rem 0.9rem 1.4rem;
     border: 0;
-    border-top: 1px solid #1c2537;
-    border-bottom: 1px solid #1c2537;
     outline: 0;
-    background: #080c14;
-    color: #f4f7ff;
-    font: inherit;
+    appearance: none;
+    background: transparent;
+    color: var(--p-ink);
+    font:
+      400 1.35rem/1.3 'Atkinson',
+      sans-serif;
+  }
+  .palette input::placeholder {
+    color: var(--p-soft);
+    opacity: 1;
+  }
+  .palette input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .palette__close {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--p-raise);
+    color: var(--p-ink);
+    cursor: pointer;
+  }
+  .palette svg {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+  }
+  .palette :is(.palette__close, .palette__item):focus-visible,
+  .effect-bar button:focus-visible,
+  .palette__story :is(a, button):focus-visible {
+    outline: 3px solid var(--p-accent);
+    outline-offset: 2px;
   }
   .palette__results {
-    max-height: 430px;
     overflow: auto;
-    padding: 0.5rem;
+    padding: 0.6rem;
+    overscroll-behavior: contain;
+  }
+  .palette__group {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-bottom: 0.9rem;
+  }
+  .palette__label {
+    padding: 0.5rem 0.75rem 0.1rem;
+    color: var(--p-soft);
+    font-size: 0.9rem;
+    grid-column: 1 / -1;
   }
   .palette__item {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
     display: flex;
-    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
     align-items: center;
-    gap: 1rem;
-    padding: 0.75rem 0.9rem;
-    border-radius: 10px;
-    color: #e9edf7;
-    text-decoration: none;
+    gap: 0.9rem;
+    padding: 0.6rem 0.9rem;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--p-ink);
+    cursor: pointer;
+    font:
+      400 1.05rem/1.25 'Atkinson',
+      sans-serif;
+    scroll-margin: 3rem 0 1rem;
+    text-align: left;
   }
   .palette__item span {
     display: grid;
-    gap: 0.1rem;
+    min-width: 0;
+    gap: 0.15rem;
   }
   .palette__item small {
-    color: #7f8aa0;
-    font-size: 0.72rem;
+    overflow: hidden;
+    color: var(--p-soft);
+    font-size: 0.9rem;
+    text-overflow: ellipsis;
   }
-  .palette__item:hover,
+  .palette__item svg {
+    color: var(--p-accent);
+  }
+  .palette__item kbd {
+    margin-left: auto;
+    color: var(--p-soft);
+    font:
+      0.85rem/1 ui-monospace,
+      monospace;
+  }
+  .palette__item:hover {
+    background: var(--p-raise);
+  }
   .palette__item.is-active {
-    background: rgba(57, 255, 90, 0.1);
-    color: #dfffe5;
+    background: var(--p-active);
+  }
+  .palette__item[data-look='request'] {
+    margin-bottom: 0.4rem;
+    padding: 1.1rem;
+    background: #16803b;
+    color: #fff;
+  }
+  .palette__item[data-look='request'] :is(svg, small, kbd) {
+    color: #fff;
+  }
+  .palette__item[data-look='request'].is-active {
+    outline: 3px solid var(--p-accent);
+    outline-offset: -3px;
+  }
+  /* Before a search: pages as a compact grid, effects as tiles. */
+  .palette__group .palette__item {
+    border: 1px solid transparent;
+  }
+  .palette__group[data-group='Go somewhere'] :is(small, kbd) {
+    display: none;
+  }
+  .palette__group[data-group='Go somewhere'] .palette__item {
+    background: var(--p-raise);
+    font-size: 1rem;
+  }
+  .palette__group .palette__item.is-active {
+    border-color: var(--p-accent);
+    background: var(--p-active);
+  }
+  .palette__group [data-look='effect'] {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.6rem;
+    border-color: var(--p-line);
+  }
+  .palette__group [data-look='effect'] svg {
+    width: 34px;
+    height: 34px;
+    transition: transform 260ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  .palette__group [data-look='effect']:is(:hover, .is-active) svg {
+    transform: scale(1.18) rotate(-6deg);
+  }
+  .palette__group [data-look='effect'] kbd {
+    display: none;
+  }
+  .palette__group[data-group='More'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-bottom: 0.2rem;
+  }
+  .palette__group[data-group='More'] small {
+    display: none;
   }
   .palette__empty {
-    padding: 1.5rem;
-    color: #7f8aa0;
+    padding: 2rem 1.5rem;
+    color: var(--p-soft);
     text-align: center;
   }
   .palette__hint {
-    padding: 0.75rem 1rem;
-    border-top: 1px solid #1c2537;
-    color: #7f8aa0;
-    font-size: 0.75rem;
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 1.2rem;
+    border-top: 1px solid var(--p-line);
+    color: var(--p-soft);
+    font-size: 0.9rem;
+    line-height: 1.4;
   }
-  .palette__overlay,
-  .palette__toast {
+  .palette__hint [role='status'] {
+    color: var(--p-ink);
+  }
+  .palette__keys kbd {
+    display: inline-block;
+    margin: 0 0.2rem 0 0.5rem;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--p-line);
+    border-radius: 6px;
+    font: inherit;
+  }
+  /* No keyboard, no keyboard tips. */
+  @media (hover: none), (pointer: coarse), (max-width: 600px) {
+    .palette__keys,
+    .palette__hint:not(:has([role='status']:not(:empty))) {
+      display: none;
+    }
+  }
+  @media (max-width: 700px) {
+    .palette {
+      padding: 0;
+    }
+    .palette__panel {
+      width: 100%;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+    }
+    .palette input {
+      font-size: 1.15rem;
+    }
+    .palette__group {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .palette__group[data-group='More'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------------------------------------------------- page effects */
+  .effect-layer {
     position: fixed;
-    z-index: 1001;
-  }
-  .palette__overlay {
+    z-index: 2000;
+    overflow: hidden;
     inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .palette__overlay-panel {
-    position: relative;
-    width: min(680px, 100%);
-    max-height: 80vh;
-    overflow: auto;
-    border: 1px solid #26314a;
-    border-radius: 20px;
-    background: #080c14;
-    color: #e9edf7;
-    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+  /* Copies keep the page's look, not its hover and entrance movement. */
+  .effect-layer * {
+    animation: none !important;
+    transition: none !important;
   }
-  .palette__overlay-content {
-    white-space: pre-wrap;
-    padding: 0 1.1rem 1.2rem;
-    color: #aab5c8;
+  .effect-layer > *,
+  .effect-scene * {
+    pointer-events: none;
+  }
+  .effect-layer--grab {
+    cursor: grab;
+  }
+  .effect-layer--grab.is-holding {
+    cursor: grabbing;
+  }
+  .effect-ship {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    border-radius: 0;
+    filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.5));
+  }
+  .effect-beam {
+    position: absolute;
+    width: min(120vw, 1100px);
+    height: 120vh;
+    margin-left: calc(min(120vw, 1100px) / -2);
+    background: linear-gradient(
+      rgb(57 255 90 / 0.55),
+      rgb(57 255 90 / 0.16) 60%,
+      transparent
+    );
+    clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+    opacity: 0;
+  }
+  .effect-bar {
+    position: fixed;
+    z-index: 2001;
+    bottom: max(1.2rem, env(safe-area-inset-bottom));
+    left: 50%;
+    display: flex;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    box-sizing: border-box;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.3rem;
+    border: 1px solid var(--p-line);
+    border-radius: 32px;
+    background: var(--p-bg);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.4);
+    color: var(--p-ink);
     font:
-      0.82rem/1.8 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      monospace;
+      400 1rem/1.35 'Atkinson',
+      sans-serif;
+    translate: -50% 0;
   }
-  .palette__overlay--matrix .palette__overlay-panel {
-    width: min(900px, 100%);
-    border-color: #1b7138;
-    background: #000b03;
+  .effect-bar p {
+    margin: 0;
   }
-  .palette__overlay--matrix .palette__overlay-content {
-    color: #abffc0;
+  .effect-bar button,
+  .palette__story :is(a, button) {
+    display: inline-flex;
+    min-height: 44px;
+    flex: none;
+    align-items: center;
+    padding: 0 1.2rem;
+    border: 0;
+    border-radius: 99px;
+    background: #16803b;
+    color: #fff;
+    cursor: pointer;
+    font:
+      700 1rem/1 'Atkinson',
+      sans-serif;
+    text-decoration: none;
   }
-  .palette__matrix-rain {
+  .effect-layer--xray {
+    background: radial-gradient(circle at 50% 40%, #14204c, #05070c 75%);
+    cursor: grab;
+    perspective: 1700px;
+  }
+  .effect-scene {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  .effect-scene .effect-plate {
+    box-shadow: 0 0 0 1px rgb(140 157 255 / 0.75);
+    pointer-events: auto;
+  }
+  .effect-scene .effect-plate.is-picked {
+    box-shadow:
+      0 0 0 3px #39ff5a,
+      0 0 40px rgb(57 255 90 / 0.6);
+  }
+  .effect-canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+  }
+  .effect-dark {
+    position: absolute;
+    background: #000500;
+    inset: 0;
+    opacity: 0;
+  }
+  .effect-layer--night {
+    background: radial-gradient(circle at 50% 35%, #14204c, #05070c 75%);
+  }
+  .effect-hood {
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: #c6d0e6;
+    font:
+      400 1rem/1.5 'Atkinson',
+      sans-serif;
+    touch-action: pan-y;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .effect-hood__inner {
+    width: min(1100px, 100% - 40px);
+    margin: auto;
+    padding: 3.5rem 0 8rem;
+    pointer-events: auto;
+  }
+  /* This panel is always dark; page themes colour headings by theme. */
+  .effect-hood h2 {
+    margin: 0 0 2rem;
+    color: #fff !important;
+    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .effect-hood__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 1rem;
+  }
+  .effect-hood section {
+    padding: 1.3rem 1.4rem;
+    border-radius: 20px;
+    background: rgb(20 32 76 / 0.55);
+  }
+  .effect-hood h3 {
+    margin: 0;
+    color: #c6d0e6 !important;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  .effect-hood p {
+    margin: 0;
+  }
+  .effect-hood .effect-hood__big {
+    margin: 0.2rem 0 0.5rem;
+    color: #39ff5a;
+    font-size: 2.9rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  .effect-hood canvas {
     display: block;
     width: 100%;
-    height: min(55vh, 440px);
-    margin-bottom: 1rem;
-    background: #000500;
+    height: 70px;
   }
-  .palette__overlay-links {
+  .effect-hood ul {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.7rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .effect-hood__bars li {
+    display: grid;
+    grid-template-columns: 5rem 1fr 4.5rem;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+  }
+  .effect-hood__bars i {
+    height: 10px;
+    border-radius: 9px;
+    background: #8c9dff;
+  }
+  .effect-hood__bars b {
+    color: #fff;
+    text-align: right;
+  }
+  .effect-hood__list li {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+    gap: 1rem;
+  }
+  .effect-hood__list b {
+    color: #ffc46b;
+  }
+  .effect-hood__list .is-good b {
+    color: #39ff5a;
+  }
+  .effect-hood:focus-visible {
+    outline: 3px solid #39ff5a;
+    outline-offset: -3px;
+  }
+  .effect-pad {
+    position: absolute;
+    right: 1rem;
+    bottom: 6.5rem;
+    left: 1rem;
+    display: flex;
+    gap: 0.7rem;
+  }
+  .effect-pad button {
+    width: 64px;
+    height: 74px;
+    border: 2px solid #39ff5a;
+    border-radius: 22px;
+    background: rgb(5 7 12 / 0.75);
+    color: #fff;
+    font:
+      700 1.1rem/1 'Atkinson',
+      sans-serif;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .effect-pad .effect-pad__jump {
+    width: 88px;
+    margin-left: auto;
+  }
+  html[data-effect-lights]::view-transition-old(root),
+  html[data-effect-lights]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  .palette__story {
+    width: min(560px, 100% - 2rem);
+    max-width: none;
+    box-sizing: border-box;
+    margin: auto;
+    padding: 2rem;
+    border: 1px solid var(--p-line);
+    border-radius: 24px;
+    background: var(--p-bg);
+    box-shadow: 0 40px 100px rgb(0 0 0 / 0.5);
+    color: var(--p-ink);
+    font:
+      400 1.05rem/1.6 'Atkinson',
+      sans-serif;
+  }
+  .palette__story h2 {
+    margin: 0 0 1rem;
+    color: inherit;
+    font-size: 2.3rem;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  .palette__story ol {
+    margin: 0 0 1.5rem;
+    padding-left: 1.4rem;
+  }
+  .palette__story nav {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    padding: 0 1.1rem 1.2rem;
-  }
-  .palette__overlay-links a {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    padding: 0.5rem 0.8rem;
-    border: 1px solid #3e8e58;
-    border-radius: 8px;
-    color: #dfffe5;
-    text-decoration: none;
-  }
-  .palette__overlay-links a:hover,
-  .palette__overlay-links a:focus-visible {
-    background: #153321;
-    outline: 2px solid #9fffb7;
-    outline-offset: 2px;
   }
   .palette__toast {
+    position: fixed;
+    z-index: 2001;
     right: 1rem;
     bottom: 1rem;
-    max-width: calc(100% - 2rem);
-    padding: 0.7rem 0.9rem;
-    border: 1px solid #26314a;
-    border-radius: 10px;
-    background: #0b101b;
-    color: #dfffe5;
-    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.45);
+    max-width: min(28rem, 100% - 2rem);
+    box-sizing: border-box;
+    padding: 0.9rem 1.2rem;
+    border: 1px solid var(--p-line);
+    border-radius: 16px;
+    background: var(--p-bg);
+    box-shadow: 0 15px 45px rgb(0 0 0 / 0.35);
+    color: var(--p-ink);
     font:
-      0.75rem ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      monospace;
+      400 1rem/1.4 'Atkinson',
+      sans-serif;
   }
-  @media (max-width: 600px) {
-    .palette {
-      padding: 7vh 0.65rem;
-    }
-    .palette__results {
-      max-height: 55vh;
+  @media (prefers-reduced-motion: reduce) {
+    .palette__panel,
+    .palette__group [data-look='effect'] svg {
+      transition: none;
     }
   }
 </style>

@@ -33,9 +33,13 @@ import { SITE_TITLE } from '../consts';
         class="command"
         type="button"
         data-command-trigger
-        aria-label="⌘K — Open command palette"
+        aria-label="Open command palette"
+        aria-keyshortcuts="Meta+K Control+K"
       >
-        ⌘K
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
       </button>
       <a
         tabindex="0"
@@ -200,15 +204,24 @@ import { SITE_TITLE } from '../consts';
     stroke: currentColor;
   }
   .command {
+    display: inline-grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    padding: 0;
     border: 1px solid #c8d0df;
-    border-radius: 7px;
-    padding: 0.3rem 0.45rem;
+    border-radius: 50%;
     background: transparent;
     color: rgb(var(--gray-dark));
-    font:
-      12px ui-monospace,
-      monospace;
     cursor: pointer;
+  }
+  .command svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
   }
   .command:hover {
     border-color: var(--brand-green);

@@ -157,9 +157,17 @@ ordinary touch scrolling. Status has bounded requests and hidden-page pauses;
 visible and physical palette Escape controls dismiss and restore focus correctly;
 contact retries preserve request identity without reusing verification tokens.
 
-The command palette's Matrix command opens ten seconds of animated green code
-rain with a visible close control; it automatically closes and restores focus.
-Reduced-motion or disabled site motion leaves the static, timed dialog available.
+Every command in the palette opens a page or does something to the page behind it.
+`public/page-effects.js` lifts copies of what is on screen into a fixed layer and hides
+the originals, so the page is never rearranged. `page-scenes.js` (trace, Matrix, hood) and
+`page-level.js` (the game) load only when asked for. Each effect has one visible button,
+ends on Escape, a page change or a width change, and restores focus. With motion off,
+moving effects say so instead of running; X-ray holds still and lights switch at once.
+Numbers in trace and `/hood` are measured or say there is no answer; never add samples.
+Trace reads only the city code from `/cdn-cgi/trace`, never the address in it.
+A sentence typed into the palette goes to Start a project through this tab's
+sessionStorage, is read once and is never sent by itself. `CommandPalette.astro` owns
+the words that choose a project type; values must match `src/pages/api/inquiry.ts`.
 The About page's story index shows one chapter at a time along a winding trail, with
 CSS-only scroll animation that is fully off under reduced motion or the site's motion
 switch. Every chapter is

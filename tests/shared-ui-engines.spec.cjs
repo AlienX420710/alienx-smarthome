@@ -78,98 +78,144 @@ test('shared dashboard renders safe text, refreshes and stops on navigation', as
 });
 
 const commands = {
-  siteName: 'Sample',
-  helpTitle: 'SAMPLE COMMANDS',
-  statusEndpoint: '/__mock-status',
-  statusChecks: ['worker'],
   inputId: 'sample-input',
   resultsId: 'sample-results',
-  overlayId: 'sample-overlay',
   toastId: 'sample-toast',
+  overlayId: 'sample-overlay',
+  themeAttribute: 'data-sample-theme',
+  motionAttribute: 'data-sample-motion',
+  themeSetter: 'setSampleTheme',
+  effects: {},
+  request: {
+    key: 'sample-request',
+    href: '/__shared-ui-fixture?request',
+    name: 'Ask for this',
+    fallback: 'other',
+    types: [['shop', ['store', 'sell']]],
+  },
   commands: [
     {
-      name: '/help',
-      description: 'Show help',
-      keywords: 'help',
-      action: 'help',
+      name: 'First page',
+      description: 'Opens the first page',
+      keywords: 'burrito',
+      action: 'navigate',
+      href: '/__shared-ui-fixture?first',
+      group: 'Pages',
     },
     {
-      name: '/build',
-      description: 'Inspect build',
-      keywords: 'build',
-      action: 'build',
+      name: 'Match my device',
+      alias: '/theme',
+      description: 'Light or dark',
+      keywords: 'system',
+      action: 'theme',
+      stay: true,
+      group: 'More',
     },
     {
-      name: '/clear',
-      description: 'Clear input',
-      keywords: 'clear',
-      action: 'clear',
+      name: 'Drop everything',
+      alias: '/gravity',
+      description: 'Falls down',
+      keywords: 'physics',
+      action: 'effect',
+      effect: 'gravity',
+      group: 'More',
     },
     {
       name: '<img src=x>',
       description: '<script>unsafe()</script>',
       keywords: 'literal',
-      action: 'help',
+      action: 'theme',
+      stay: true,
+      group: 'More',
     },
   ],
 };
 const palette = () =>
-  `<button id="previous">Previous focus</button><dialog data-command-palette='${attribute(commands)}' hidden><button data-palette-close>Close</button><input id="sample-input"><div id="sample-results"></div></dialog><script type="module" src="/command-palette.js"></script>`;
+  `<button id="previous">Previous focus</button><h1>Sample heading</h1><dialog data-command-palette='${attribute(commands)}' hidden><button data-palette-close>Close</button><input id="sample-input"><div id="sample-results" role="listbox" aria-label="Results"></div><span data-palette-status role="status"></span></dialog><script type="module" src="/command-palette.js"></script>`;
 
-test('shared palette preserves search, native keyboard activation and focus restoration', async ({
+test('shared palette groups, searches, activates natively and restores focus', async ({
   page,
 }) => {
   await fixture(page, palette());
-  await expect(page.locator('#sample-results button')).toHaveCount(4);
+  const results = page.locator('#sample-results button');
+  await expect(results).toHaveCount(4);
+  await expect(page.getByRole('group', { name: 'Pages' })).toHaveCount(0);
   await expect(
     page.locator('#sample-results img, #sample-results script'),
   ).toHaveCount(0);
   await page.locator('#previous').focus();
   await page.keyboard.press('Control+k');
-  await expect(page.locator('#sample-input')).toBeFocused();
-  await page.locator('#sample-input').fill('/clear');
+  const input = page.locator('#sample-input');
+  await expect(input).toBeFocused();
+  await expect(page.getByRole('group', { name: 'Pages' })).toBeVisible();
+  await page.keyboard.press('ArrowUp');
+  await expect(results.last()).toHaveAttribute('aria-selected', 'true');
+  await input.fill('/theme');
+  await expect(results).toHaveCount(1);
   await page.keyboard.press('Enter');
-  await expect(page.locator('#sample-input')).toHaveValue('');
-  await expect(page.locator('[data-command-palette]')).toBeVisible();
+  // A command that stays reports inside the dialog it stays in.
+  await expect(page.locator('[data-palette-status]')).toHaveText(
+    'Following your device.',
+  );
+  await expect(input).toBeFocused();
+  await input.fill('nothing like this');
+  await expect(page.locator('.palette__empty')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#previous')).toBeFocused();
   await page.keyboard.press('Control+k');
+  await input.fill('');
   await page.keyboard.press('Tab');
-  await expect(page.locator('#sample-results button').first()).toBeFocused();
+  await expect(results.first()).toBeFocused();
+  await input.fill('burrito');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#sample-overlay')).toBeVisible();
-  await expect(page.locator('.palette__overlay-content')).toContainText(
-    '/help — Show help',
-  );
-  await page.keyboard.press('Tab');
-  await expect(page.locator('#sample-overlay button')).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#previous')).toBeFocused();
+  await expect(page).toHaveURL(/\?first$/);
 });
 
-test('a late command response cannot open a dialog after an Astro swap', async ({
+test('a sentence becomes a request that the next page reads once', async ({
   page,
 }) => {
-  let complete;
-  await page.route(
-    '**/__mock-status',
-    (route) =>
-      new Promise((resolve) => {
-        complete = () => route.fulfill({ json: status }).then(resolve);
-      }),
-  );
   await fixture(page, palette());
   await page.keyboard.press('Control+k');
-  await page.locator('#sample-input').fill('/build');
+  await page.locator('#sample-input').fill('I want to sell <b>cakes</b>');
+  await expect(page.locator('#sample-results button').first()).toContainText(
+    '“I want to sell <b>cakes</b>”',
+  );
   await page.keyboard.press('Enter');
-  await expect.poll(() => typeof complete).toBe('function');
+  await expect(page).toHaveURL(/\?request$/);
+  await page.setContent('<p>Next page</p>');
+  const read = () =>
+    page.evaluate(async () =>
+      (await import('/command-palette.js')).takeRequest('sample-request'),
+    );
+  expect(await read()).toEqual({
+    text: 'I want to sell <b>cakes</b>',
+    type: 'shop',
+  });
+  expect(await read()).toBeNull();
+});
+
+test('a late effect cannot start after an Astro swap', async ({ page }) => {
+  // Safari may ask twice for a module that is still loading, so hold them all.
+  const held = [];
+  let released = false;
+  await fixture(page, palette());
+  await page.route('**/page-effects.js', (route) =>
+    released ? route.continue() : void held.push(route),
+  );
+  await page.keyboard.press('Control+k');
+  await page.locator('#sample-input').fill('/gravity');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => held.length).toBeGreaterThan(0);
   await page.evaluate(() =>
     document.dispatchEvent(new Event('astro:before-swap')),
   );
-  await complete();
-  // A following same-origin script runs after the released fetch response task.
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
-  await expect(page.locator('#sample-overlay')).toHaveCount(0);
+  released = true;
+  await Promise.all(held.map((route) => route.continue()));
+  await page.evaluate(async () => {
+    await import('/page-effects.js');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  await expect(page.locator('.effect-layer, .effect-bar')).toHaveCount(0);
 });
 
 test('unconfigured copies add no controls or keyboard interception', async ({

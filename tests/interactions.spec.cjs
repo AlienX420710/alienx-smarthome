@@ -353,19 +353,20 @@ test('skip link and command dialogs retain keyboard focus', async ({
   // races WebKit's still-running anchor scroll; pointer opening has its own test.
   await page.keyboard.press('ControlOrMeta+k');
   const input = page.getByRole('searchbox', { name: 'Search AlienX commands' });
-  await input.fill('/help');
+  await input.fill('/hood');
   await input.press('Enter');
-  await expect(page.locator('#alienx-command-overlay')).toBeVisible();
+  await expect(page.locator('.effect-hood')).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Close', exact: true }),
   ).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.locator('.effect-hood')).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#alienx-command-overlay')).toBeHidden();
+  await expect(page.locator('.effect-layer, .effect-bar')).toHaveCount(0);
   await expect(page.locator('#main-content')).toBeFocused();
 });
 
-test('command button opens palette and clear keeps it usable', async ({
+test('command button opens palette and motion switches in place', async ({
   page,
 }) => {
   await page.goto(base);
@@ -373,11 +374,19 @@ test('command button opens palette and clear keeps it usable', async ({
   await trigger.click();
   const input = page.getByRole('searchbox', { name: 'Search AlienX commands' });
   await expect(input).toBeFocused();
-  await input.fill('/clear');
-  await input.press('Enter');
-  await expect(input).toBeVisible();
-  await expect(input).toBeFocused();
-  await expect(input).toHaveValue('');
+  await input.fill('/motion');
+  for (const [state, attribute] of [
+    ['Motion is off.', 'off'],
+    ['Motion is on.', 'on'],
+  ]) {
+    await input.press('Enter');
+    await expect(page.locator('[data-palette-status]')).toHaveText(state);
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-alienx-motion',
+      attribute,
+    );
+    await expect(input).toBeFocused();
+  }
   const closeControl = page.getByRole('button', {
     name: 'Close command palette',
   });
@@ -399,28 +408,6 @@ test('command palette Escape control closes by touch', async ({ browser }) => {
   await expect(page.locator('#alienx-palette')).toBeHidden();
   await context.close();
 });
-test('Matrix plays green code rain and stops after ten seconds', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.clock.install();
-  await page.goto(base);
-  await page.getByRole('button', { name: 'Open command palette' }).click();
-  const input = page.getByRole('searchbox', { name: 'Search AlienX commands' });
-  await input.fill('/matrix');
-  await input.press('Enter');
-  const dialog = page.locator('#alienx-command-overlay');
-  await expect(dialog.locator('canvas.palette__matrix-rain')).toBeVisible();
-  await expect(dialog).toContainText('10 seconds');
-  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
-  await page.clock.fastForward(10001);
-  await expect(dialog).toBeHidden();
-  await expect(
-    page.getByRole('button', { name: 'Open command palette' }),
-  ).toBeFocused();
-  await expect(page).toHaveURL(/\/$/);
-});
-
 test('homepage chapter opens AlienX Orders, which links to sign-in', async ({
   page,
 }) => {
@@ -499,42 +486,6 @@ test('About chapter menu opens the Home Assistant story', async ({ page }) => {
   await expect(page).toHaveURL(/\/about\/?$/);
   await index.getByRole('link', { name: /Emulators and Windows 98/ }).click();
   await expect(page).toHaveURL(/\/about\/emulators\/?$/);
-});
-
-test('Konami code opens the origin story and toggles retro mode', async ({
-  page,
-}) => {
-  await page.goto(base);
-  const code = [
-    'ArrowUp',
-    'ArrowUp',
-    'ArrowDown',
-    'ArrowDown',
-    'ArrowLeft',
-    'ArrowRight',
-    'ArrowLeft',
-    'ArrowRight',
-    'b',
-    'a',
-  ];
-  for (const key of code) await page.keyboard.press(key);
-  const dialog = page.locator('#alienx-command-overlay');
-  await expect(dialog).toContainText('Windows 98 emulators');
-  await expect(
-    dialog.getByRole('link', { name: 'Read the full journey' }),
-  ).toHaveAttribute('href', '/about');
-  await expect(page.locator('html')).toHaveAttribute(
-    'data-alienx-konami',
-    'true',
-  );
-  await dialog.getByRole('link', { name: 'Read the full journey' }).click();
-  await expect(page).toHaveURL(/\/about\/?$/);
-  await expect(page.locator('html')).toHaveAttribute(
-    'data-alienx-konami',
-    'true',
-  );
-  for (const key of code) await page.keyboard.press(key);
-  await expect(page.locator('html')).not.toHaveAttribute('data-alienx-konami');
 });
 
 test('Status refresh repeats and stops after navigation', async ({ page }) => {
@@ -899,13 +850,18 @@ test('theme commands persist across client navigation and reload', async ({
   await expect(page.locator('main h1')).toContainText(
     'A website should make choosing you easier.',
   );
-  for (const next of ['system', 'light']) {
+  for (const [command, next] of [
+    ['/lights', 'light'],
+    ['/theme', 'system'],
+    ['/lights', 'dark'],
+  ]) {
     await page.getByRole('button', { name: 'Open command palette' }).click();
     const input = page.getByRole('searchbox', {
       name: 'Search AlienX commands',
     });
-    await input.fill('/theme');
+    await input.fill(command);
     await input.press('Enter');
+    if (command === '/theme') await page.keyboard.press('Escape');
     if (next === 'system')
       await expect(page.locator('html')).not.toHaveAttribute(
         'data-alienx-theme',
@@ -919,7 +875,7 @@ test('theme commands persist across client navigation and reload', async ({
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute(
     'data-alienx-theme',
-    'light',
+    'dark',
   );
 });
 

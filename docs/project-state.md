@@ -10,7 +10,26 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 24 Home and Start a project redesign — release pending
+## December 24 command palette that acts on the page — release pending
+
+Owner request: the old commands were underwhelming, mostly text in a box. The owner approved
+the new set, then a working preview, on December 24. Beam, gravity, X-ray, lights, trace,
+Matrix, a playable level and one live `/hood` panel replace `/help`, `/clear`, `/refresh`,
+`/build`, `/version`, `/diagnostics`, `/security`, `/ping`, `/inspect`, `/network`,
+`/health` and `/stack`. Search now finds pages by meaning ("burrito" finds AlienX Orders),
+and a sentence such as "I need a website for my bakery" opens Start a project filled in.
+Nothing is sent until the visitor sends it. The palette follows light mode and phones.
+The game was first impossible to finish on a phone; platforms now let go, and a test plays it
+to the end.
+Also fixed: Chrome painted a white box over the Home scene when a computer without a
+graphics chip repainted it. The effects were tested in desktop Chromium at phone and
+desktop sizes; a physical iPhone has not been tried by the assistant.
+Adoption: engines and their tests are shared; commands, words and styles are site-only.
+
+## December 24 Home and Start a project redesign — merged, release evidence pending
+
+[PR #241](https://github.com/AlienX420710/alienx-smarthome/pull/241) merged as
+`54f5616633c59e0f902dcdad4bc07867f5b0e2b2`.
 
 Owner request: give both pages the About and Status treatment and make Home an engineering
 showcase that pushes the browser. The old Home described browser engineering in about
