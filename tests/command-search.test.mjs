@@ -23,6 +23,16 @@ test('search ranks names over descriptions and needs every word', () => {
   assert.deepEqual(names('breakfast ufo'), []);
 });
 
+test('a question finds what it is about', () => {
+  assert.deepEqual(names('Do you have any burritos?'), ['Orders']);
+  assert.deepEqual(names('how do I start'), ['Start a project', 'Home']);
+  assert.deepEqual(names('is there a burrito ufo?'), []);
+  // Filler alone is still a search, so typing the first letters works.
+  assert.deepEqual(names('a'), names('a '));
+  assert.ok(names('a').length > 0);
+  assert.deepEqual(names('?'), names(''));
+});
+
 test('only sentences become requests', () => {
   const rules = {
     fallback: 'site',
