@@ -195,23 +195,22 @@ test('a sentence becomes a request that the next page reads once', async ({
 });
 
 test('a late effect cannot start after an Astro swap', async ({ page }) => {
-  let complete;
+  // Safari may ask twice for a module that is still loading, so hold them all.
+  const held = [];
+  let released = false;
   await fixture(page, palette());
-  await page.route(
-    '**/page-effects.js',
-    (route) =>
-      new Promise((resolve) => {
-        complete = () => route.continue().then(resolve);
-      }),
+  await page.route('**/page-effects.js', (route) =>
+    released ? route.continue() : void held.push(route),
   );
   await page.keyboard.press('Control+k');
   await page.locator('#sample-input').fill('/gravity');
   await page.keyboard.press('Enter');
-  await expect.poll(() => typeof complete).toBe('function');
+  await expect.poll(() => held.length).toBeGreaterThan(0);
   await page.evaluate(() =>
     document.dispatchEvent(new Event('astro:before-swap')),
   );
-  await complete();
+  released = true;
+  await Promise.all(held.map((route) => route.continue()));
   await page.evaluate(async () => {
     await import('/page-effects.js');
     await new Promise((resolve) => setTimeout(resolve, 50));
