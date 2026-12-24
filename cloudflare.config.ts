@@ -11,6 +11,8 @@ const limiter = site?.rateLimiter;
 // Optional: one database, named in engineering.config.json. Each site's own
 // code decides whether it only reads it or also writes to it.
 const database = site?.database;
+// Optional: another Worker of the same owner that may be told about new messages.
+const alerts = site?.alerts;
 if (
   !/^[a-z][a-z0-9-]*$/.test(site?.name) ||
   !Array.isArray(site.domains) ||
@@ -22,6 +24,10 @@ if (
   !/^\d+$/.test(limiter.namespace) ||
   !Number.isInteger(limiter.limit) ||
   !Number.isInteger(limiter.period) ||
+  (alerts &&
+    (!/^[A-Z][A-Z0-9_]*$/.test(alerts.binding) ||
+      !/^[a-z][a-z0-9-]*$/.test(alerts.worker) ||
+      !/^[A-Z][A-Za-z0-9]*$/.test(alerts.entrypoint))) ||
   (database &&
     (!/^[A-Z][A-Z0-9_]*$/.test(database.binding) ||
       !/^[a-z][a-z0-9-]*$/.test(database.name) ||
@@ -52,6 +58,12 @@ export default defineConfig({
         [database.binding]: bindings.d1({
           name: database.name,
           id: database.id,
+        }),
+      }),
+      ...(alerts && {
+        [alerts.binding]: bindings.worker({
+          worker: alerts.worker,
+          exportName: alerts.entrypoint,
         }),
       }),
     },

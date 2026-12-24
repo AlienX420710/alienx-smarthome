@@ -1,5 +1,6 @@
 // Shows who is signed in. AlienX Orders keeps the only session; this page asks
-// it for a name and never sees a password, cookie or order.
+// it for a name and never sees a password, cookie or order. For the owner it also
+// shows this site's alerts, once Orders says this account may have them.
 export function accountState(payload) {
   if (payload?.signedIn === false) return { signedIn: false };
   if (payload?.signedIn === true && typeof payload.name === 'string')
@@ -41,9 +42,29 @@ export async function initializeAccount() {
         : config.noName;
     find('message').textContent = message;
   };
+  const alerts = async () => {
+    const section = find('alerts');
+    if (!section || !config.alerts) return;
+    try {
+      const response = await fetch(config.alerts, {
+        credentials: 'include',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+      });
+      const { available, key } = await response.json();
+      if (available !== true || typeof key !== 'string') return;
+      const push = JSON.parse(section.dataset.push);
+      section.dataset.push = JSON.stringify({ ...push, key });
+      section.hidden = false;
+      document.dispatchEvent(new Event('push:check'));
+    } catch {
+      // The account works without alerts, so nothing is said.
+    }
+  };
   const check = async () => {
     try {
-      show(await ask(config.session, 'GET'));
+      const state = await ask(config.session, 'GET');
+      show(state);
+      if (state.signedIn) void alerts();
     } catch {
       if (signal.aborted) return;
       show({ signedIn: false }, config.unavailable);

@@ -11,6 +11,13 @@ async function serve(page, state) {
     const request = route.request();
     calls.push(`${request.method()} ${new URL(request.url()).pathname}`);
     if (state.down) return route.abort();
+    if (request.url().endsWith('/account/alerts'))
+      return state.alertsDown
+        ? route.fulfill({ status: 503, headers, body: 'down' })
+        : route.fulfill({
+            headers,
+            json: state.alerts ?? { available: false },
+          });
     if (request.method() === 'POST') {
       if (state.stuck) return route.fulfill({ status: 503, headers });
       state.name = undefined;
@@ -97,4 +104,38 @@ test('works when opened from the header of another page', async ({ page }) => {
     '999px',
   );
   expect(refused).toEqual([]);
+});
+
+test('site alerts are shown to the owner only, and leave with the sign-in', async ({
+  page,
+}) => {
+  const alerts = page.locator('[data-account-alerts]');
+  const state = { name: 'Pat' };
+  await serve(page, state);
+  for (const change of [{}, { alertsDown: true }]) {
+    Object.assign(state, change);
+    const asked = page.waitForResponse(`${service}/account/alerts`);
+    await page.goto(`${base}/account/`);
+    await asked;
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hi, Pat');
+    await expect(alerts).toBeHidden();
+  }
+  Object.assign(state, {
+    alertsDown: false,
+    alerts: { available: true, key: 'BA' },
+  });
+  await page.goto(`${base}/account/`);
+  await expect(
+    page.getByRole('heading', { name: 'Site alerts' }),
+  ).toBeVisible();
+  await expect(alerts).toHaveAttribute('data-state', /on|off|unavailable/);
+  expect(JSON.parse(await alerts.getAttribute('data-push'))).toEqual({
+    key: 'BA',
+    worker: '/push-worker.js',
+    save: `${service}/account/alerts/save`,
+    remove: `${service}/account/alerts/remove`,
+    test: `${service}/account/alerts/test`,
+  });
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(alerts).toBeHidden();
 });

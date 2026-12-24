@@ -77,6 +77,7 @@ function harness(
     emails = 0;
   const sent = [];
   const logs = [];
+  const waiting = [];
   const logger = Object.fromEntries(
     ['info', 'warn', 'error'].map((name) => [
       name,
@@ -98,7 +99,7 @@ function harness(
   }).onRequest;
   const endpoint = load('src/pages/api/inquiry.ts', {
     console: logger,
-    env: { RESEND_API_KEY: 'test' },
+    env: { RESEND_API_KEY: 'test', SITE_ALERTS: bindings.SITE_ALERTS },
     fetch: async (_url, options) => {
       emails++;
       sent.push(options);
@@ -110,6 +111,7 @@ function harness(
     counts: () => ({ verifies, emails }),
     sent,
     logs,
+    waiting,
     endpoint,
     async send(body, path = '/api/inquiry', headers = {}) {
       const request = new Request('https://example.test' + path, {
@@ -117,7 +119,9 @@ function harness(
         headers: { 'content-type': 'application/json', ...headers },
         body: typeof body === 'string' ? body : JSON.stringify(body),
       });
-      const locals = {};
+      const locals = {
+        cfContext: { waitUntil: (work) => waiting.push(work) },
+      };
       return middleware({ request, locals }, () =>
         endpoint({ request, locals }),
       );
@@ -350,4 +354,39 @@ test('ordinary inquiries keep their subject and project details', async () => {
   assert.match(mail.text, /^ALIENX SMARTHOME — NEW INQUIRY/);
   assert.match(mail.text, /Budget: Not sure/);
   assert.match(mail.text, /PROJECT DETAILS/);
+});
+test('the owner is told that a message arrived, never who wrote or what', async () => {
+  const told = [];
+  const SITE_ALERTS = { announce: async (...given) => void told.push(given) };
+  const h = harness(undefined, { SITE_ALERTS });
+  await h.send(valid);
+  await h.send(report);
+  assert.deepEqual(told, [['inquiry'], ['report']]);
+  assert.equal(h.waiting.length, 2);
+  for (const refused of [
+    { ...valid, name: 'x' },
+    { ...report, website: '' },
+    { ...valid, faxNumber: 'bot' },
+  ])
+    await h.send(refused);
+  const failed = harness(new Error('Mail is down'), { SITE_ALERTS });
+  assert.equal((await failed.send(valid)).status, 502);
+  assert.equal(told.length, 2);
+});
+test('a broken alert never costs a message', async () => {
+  for (const SITE_ALERTS of [
+    undefined,
+    { announce: () => Promise.reject(new Error('person@example.test')) },
+    {
+      announce: () => {
+        throw new Error('person@example.test');
+      },
+    },
+  ]) {
+    const h = harness(undefined, { SITE_ALERTS });
+    assert.equal((await h.send(valid)).status, 200);
+    await Promise.all(h.waiting);
+    assert.match(JSON.stringify(h.logs), /Site alert failed/);
+    assert.doesNotMatch(JSON.stringify(h.logs), /person@example/);
+  }
 });

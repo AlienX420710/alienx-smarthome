@@ -10,7 +10,7 @@ Workers remain the stack. This is a technology showcase, not a home-control syst
   prevention; api/inquiry.ts independently revalidates fields. Defense in depth
   is intentional, not duplicate code to remove.
 - src/mail.ts owns shared mail transport; src/worker.ts preserves HTTP and
-  adds scheduling. ASSETS, IMAGES, read-only UPTIME and mandatory INQUIRY_RATE_LIMITER
+  adds scheduling. ASSETS, IMAGES, read-only UPTIME, SITE_ALERTS and mandatory INQUIRY_RATE_LIMITER
   bindings remain separate; namespace 2107100911 is reserved for this site. Astro sessions
   are disabled, so the build must not provision an unused SESSION KV namespace.
 - public/site-preferences.js applies theme/motion before paint and page swaps;
@@ -77,6 +77,13 @@ who is signed in, gets a name, and can ask it to sign out. This site stores no s
 password or customer data and never reads the ordering database. `csp.connectSources` in
 `engineering.config.json` lists the outside addresses pages may contact; the integrity check
 rejects any other. The page is noindex and is linked from the header and command palette.
+
+Site alerts: for an Orders admin, `/account/` also asks `/account/alerts` there and shows a
+section that turns push notifications on for this device (`public/push-engine.js`,
+`public/push-worker.js`). Orders keeps the devices and keys. After `/api/inquiry` has an
+accepted email it calls `SITE_ALERTS.announce('inquiry' | 'report')`, a private service
+binding to Orders set by `worker.alerts` in `engineering.config.json`, without waiting and
+with every fault caught. The call and the alert never carry who wrote or what they wrote.
 
 `POST /api/inquiry` and `/api/inquiry/` share the same middleware boundary.
 Origin (when supplied) must match; Origin is not authentication. JSON only,

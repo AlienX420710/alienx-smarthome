@@ -5,7 +5,12 @@ interface __BaseEnv_Env {
 	INQUIRY_RATE_LIMITER: RateLimit;
 	ASSETS: Fetcher;
 	UPTIME: D1Database;
+	SITE_ALERTS: AlertService;
 	TURNSTILE_HOSTNAMES: "alienxsmarthome.com,www.alienxsmarthome.com";
+}
+/** AlienX Orders' private entrypoint: told that a message arrived, never what it says. */
+interface AlertService {
+	announce(kind: 'inquiry' | 'report'): Promise<void>;
 }
 declare namespace Cloudflare {
 	interface Env extends __BaseEnv_Env {}

@@ -45,7 +45,8 @@
         "tests/policy-pages.spec.cjs",
         "tests/confirmation.spec.cjs",
         "tests/shared-ui-engines.spec.cjs",
-        "tests/document-metadata.spec.cjs"
+        "tests/document-metadata.spec.cjs",
+        "tests/push-engine.spec.cjs"
       ],
       "accessibility": [
         "tests/accessibility.spec.cjs",
@@ -63,7 +64,8 @@
         "tests/policy-pages.spec.cjs",
         "tests/confirmation.spec.cjs",
         "tests/shared-ui-engines.spec.cjs",
-        "tests/document-metadata.spec.cjs"
+        "tests/document-metadata.spec.cjs",
+        "tests/push-engine.spec.cjs"
       ]
     },
     "logoSelector": ".site-logo",
@@ -130,6 +132,7 @@
     "/live-signal.js",
     "/uptime-history.js",
     "/account.js",
+    "/push-worker.js",
     "/command-palette.js"
   ],
   "smoke": {
@@ -200,6 +203,11 @@
       "binding": "UPTIME",
       "name": "alienx-uptime",
       "id": "eed081ee-41aa-46ee-9d7c-7451a05de471"
+    },
+    "alerts": {
+      "binding": "SITE_ALERTS",
+      "worker": "alienx-orders",
+      "entrypoint": "SiteAlerts"
     }
   }
 }
