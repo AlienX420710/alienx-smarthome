@@ -6,6 +6,11 @@ Workers remain the stack. This is a technology showcase, not a home-control syst
 
 ## Ownership
 
+The shared iCloud reader reuses identical recurrence expansions within one read,
+bounded to 64 patterns and 20,000 retained clocks. Copies keep per-event added/excluded
+dates independent. No feed data is retained across reads; timezone/count semantics
+and the existing busy-calendar speed budget are unchanged.
+
 The shared `cloudflare.config.ts` optionally declares `PLANNER_AI` and the text
 `AI_ENABLED` binding when a site's `worker.plannerAi` configuration is present.
 Its `enabled` value must be a boolean; false renders the explicit text `false`.

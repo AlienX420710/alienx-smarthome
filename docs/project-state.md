@@ -12,6 +12,14 @@ by issue closure or a release label.
 
 ## December 24 optional planner binding engine — candidate
 
+Cleaning's expanded preflight failed the existing busy-year feed-reader test at
+1.23 seconds against its unchanged 1-second limit. The failed attempt is preserved
+there. This candidate also adopts bounded reuse of matching recurrence expansions
+within one read, with independent extra/excluded dates. Isolated reader tests pass;
+these new bytes still need fresh full preparation and exact-head CI. The earlier
+binding-only revision `947a89e982079d83e97d289fa2903b3eaa8057c2` remains historical
+evidence, not validation of the parser change. No speed budget or release gate changed.
+
 Coordination: [#249](https://github.com/AlienX420710/alienx-smarthome/issues/249),
 paired with Cleaning [#188](https://github.com/Cassileigh/cleaning-by-cassi/issues/188).
 Current baseline `f809d367ea5c2a93a3210ad2fa2f3b633ef80394` includes concurrent
