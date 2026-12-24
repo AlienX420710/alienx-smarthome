@@ -69,6 +69,25 @@ for (const width of [320, 820, 1280]) {
         for (let y = 0; y < height; y += 800) {
           await page.evaluate((y) => scrollTo(0, y), y);
           await page.waitForTimeout(60);
+          // A busy machine can need longer. An image scrolled past before it
+          // starts loading never loads, and decoding it would wait forever.
+          await page.evaluate(async () => {
+            const loading = () =>
+              [...document.images].some((image) => {
+                const box = image.getBoundingClientRect();
+                return (
+                  !image.complete &&
+                  box.width > 0 &&
+                  box.bottom > 0 &&
+                  box.top < innerHeight &&
+                  box.right > 0 &&
+                  box.left < innerWidth
+                );
+              });
+            const end = performance.now() + 5000;
+            while (loading() && performance.now() < end)
+              await new Promise((resolve) => setTimeout(resolve, 20));
+          });
         }
         await page.evaluate(async () => {
           await Promise.all(

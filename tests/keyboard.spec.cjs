@@ -196,9 +196,10 @@ test('Contact fields, validation and retry are keyboard operable', async ({
     await tabTo(page, select);
     await visibleFocus(select);
     // Native select type-ahead works on macOS and Linux without pointer input.
+    // No Enter afterwards: Safari would send the completed form from here.
     await page.keyboard.press(key);
-    await page.keyboard.press('Enter');
     await expect(select).toHaveValue(value);
+    expect(submissions).toBe(0);
   }
   const submit = page.locator('#submit-button');
   await tabTo(page, submit);
