@@ -2,7 +2,12 @@ const { test, expect } = require('@playwright/test');
 
 const base = 'http://127.0.0.1:4321';
 const service = 'https://orders.alienxsmarthome.com';
-test.use({ screenshot: 'only-on-failure', reducedMotion: 'reduce' });
+// A service worker would take the page's requests past the stand-in below.
+test.use({
+  screenshot: 'only-on-failure',
+  reducedMotion: 'reduce',
+  serviceWorkers: 'block',
+});
 
 // Stands in for AlienX Orders, which answers only the production origin.
 async function serve(page, state) {
