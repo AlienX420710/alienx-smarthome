@@ -8,7 +8,8 @@ const { worker: site } = JSON.parse(
   readFileSync(new URL('./engineering.config.json', import.meta.url), 'utf8'),
 );
 const limiter = site?.rateLimiter;
-// Optional: a database another Worker fills and this site only reads.
+// Optional: one database, named in engineering.config.json. Each site's own
+// code decides whether it only reads it or also writes to it.
 const database = site?.database;
 if (
   !/^[a-z][a-z0-9-]*$/.test(site?.name) ||

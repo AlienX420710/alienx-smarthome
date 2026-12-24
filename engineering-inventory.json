@@ -892,6 +892,14 @@
     "tests/account.spec.cjs": {
       "kind": "site-test",
       "reason": "Independent acceptance fixtures for this site’s routes, schemas, rendered controls and identity. Shared engine suites are additionally byte checked."
+    },
+    "src/calendar-feed.ts": {
+      "kind": "shared",
+      "reason": "Byte-identical reader for a published iCloud calendar; only Apple hosts are requested."
+    },
+    "tests/calendar-feed.test.mjs": {
+      "kind": "shared",
+      "reason": "Byte-identical tests for the published calendar reader."
     }
   }
 }
