@@ -377,8 +377,8 @@ const key = (event) => {
     const typing =
       event.target instanceof Element &&
       event.target.closest('input, textarea, select, [contenteditable]');
-    const secret = commands.find(({ konami }) => konami);
-    if (!secret || typing || story()?.open || event.altKey) return;
+    const game = commands.find(({ konami }) => konami);
+    if (!game || typing || story()?.open || event.altKey) return;
     konamiProgress =
       pressed === KONAMI[konamiProgress]
         ? konamiProgress + 1
@@ -386,7 +386,7 @@ const key = (event) => {
     if (konamiProgress === KONAMI.length) {
       konamiProgress = 0;
       event.preventDefault();
-      run(secret);
+      run(game);
     }
     return;
   }
