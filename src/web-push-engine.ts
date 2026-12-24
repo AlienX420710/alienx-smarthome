@@ -245,6 +245,18 @@ export async function encryptPush(
   return join(header, sender.publicKey, new Uint8Array(sealed));
 }
 
+/** Apple's one-word reason, such as BadWebPushTopic; anything else is dropped. */
+async function refusalReason(response: Response): Promise<string | null> {
+  try {
+    const { reason } = JSON.parse((await response.text()).slice(0, 500));
+    return typeof reason === 'string' && /^[A-Za-z]{1,40}$/.test(reason)
+      ? reason
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Sends one message to several browsers. Results keep the order given; 'gone'
  * means that browser dropped its subscription, so the caller should forget it.
@@ -265,8 +277,8 @@ export async function sendPushes(
     passes.set(service, saved);
     return saved;
   };
-  // Lets a push service swap a waiting message for a newer one with the same tag.
-  const topic = message.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+  // No Topic header: it is optional, and Apple refuses the whole message when it
+  // isn't well-formed base64url. The tag inside already replaces an older alert.
   return Promise.all(
     subscriptions.map(async (subscription): Promise<PushResult> => {
       try {
@@ -280,7 +292,6 @@ export async function sendPushes(
             'Content-Type': 'application/octet-stream',
             TTL: String(DAY_SECONDS),
             Urgency: 'high',
-            ...(topic ? { Topic: topic } : {}),
           },
           body: await encryptPush(
             text(JSON.stringify(message)),
@@ -293,6 +304,7 @@ export async function sendPushes(
         if (response.ok) return 'sent';
         console.error('A push service refused a message.', {
           status: response.status,
+          reason: await refusalReason(response),
         });
       } catch {
         console.error('A push message could not be sent.');

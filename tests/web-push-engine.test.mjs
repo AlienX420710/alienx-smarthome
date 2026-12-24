@@ -97,7 +97,8 @@ test('each browser gets a message only it can read, signed by this site', async 
   browsers.forEach((browser, index) => {
     // Messages go out together, so they can leave in any order.
     const { init } = push.calls.find(({ url }) => url === browser.endpoint);
-    assert.equal(init.headers.Topic, 'onetwo');
+    // Apple refuses a malformed Topic with the whole message, so none is sent.
+    assert.equal('Topic' in init.headers, false);
     assert.equal(init.redirect, 'manual');
     assert.deepEqual(browser.read(init.body), message);
     assert.throws(() => browsers[1 - index].read(init.body));
@@ -152,6 +153,27 @@ test('dropped, refused and unreachable browsers are told apart and logged privat
     ['gone', 'gone', 'failed', 'failed', 'failed'],
   );
   assert.doesNotMatch(JSON.stringify(push.logs), /fcm|secret|A test/);
+});
+
+test('a refusal logs only a one-word reason', async () => {
+  const bodies = [
+    '{"reason":"BadWebPushTopic"}',
+    '{"reason":"secret 1"}',
+    '<p>',
+  ];
+  const push = engine(
+    (url) => new Response(bodies[url.at(-1)], { status: 400 }),
+  );
+  const rows = [0, 1, 2].map((name) =>
+    push.readSubscription(
+      softPushBrowser(`https://fcm.googleapis.com/fcm/send/${name}`).json,
+    ),
+  );
+  const keys = await push.importPushKeys(softPushKeys());
+  await push.sendPushes(rows, message, keys, 'https://a.test');
+  const logs = JSON.stringify(push.logs);
+  assert.match(logs, /BadWebPushTopic/);
+  assert.doesNotMatch(logs, /secret|<p>|fcm/);
 });
 
 test('only real push services and well-formed keys are accepted', async () => {

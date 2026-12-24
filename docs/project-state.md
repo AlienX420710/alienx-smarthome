@@ -19,7 +19,8 @@ the record. This site still has no sign-in, database or key for it: AlienX Order
 this Worker can only tell it "inquiry" or "report" over a private binding. Not yet tried
 on a real phone. Adoption: the push engine, browser script, worker, their tests, and the
 optional `worker.alerts` setting are shared; the binding and wording are site-only.
-Palette searches for a site that is down now find Status.
+Palette searches for a site that is down now find Status. The shared push engine sends no
+`Topic` header, which Apple can refuse, and logs Apple's one-word reason for a refusal.
 
 ## December 24 palette search understands questions — verified
 
