@@ -10,7 +10,19 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 24 command palette that acts on the page — release pending
+## December 24 palette search understands questions — release pending
+
+The shared search needed every typed word to match, so "how much does it cost" found
+nothing. Words that only shape a question are now skipped and a plural finds its singular.
+Every word that matters still has to match. Adoption: the engine and its test are shared.
+
+## December 24 command palette that acts on the page — verified
+
+[PR #243](https://github.com/AlienX420710/alienx-smarthome/pull/243) merged as
+`d1bf9b640749457db10faf4f850afc7940e3b87e`. Safari approval outlasted the first Workers
+Build's 12-minute wait; after approval its log was read and that build retried once. Both
+hosts then served the revision, and Smoke and Integrity passed. Every command was run on
+the live site at desktop and phone sizes, and the game was played to the end there.
 
 Owner request: the old commands were underwhelming, mostly text in a box. The owner approved
 the new set, then a working preview, on December 24. Beam, gravity, X-ray, lights, trace,
@@ -26,10 +38,11 @@ graphics chip repainted it. The effects were tested in desktop Chromium at phone
 desktop sizes; a physical iPhone has not been tried by the assistant.
 Adoption: engines and their tests are shared; commands, words and styles are site-only.
 
-## December 24 Home and Start a project redesign — merged, release evidence pending
+## December 24 Home and Start a project redesign — verified
 
 [PR #241](https://github.com/AlienX420710/alienx-smarthome/pull/241) merged as
-`54f5616633c59e0f902dcdad4bc07867f5b0e2b2`.
+`54f5616633c59e0f902dcdad4bc07867f5b0e2b2`; one build retry after approval, then Smoke and
+Integrity passed and both hosts served it.
 
 Owner request: give both pages the About and Status treatment and make Home an engineering
 showcase that pushes the browser. The old Home described browser engineering in about

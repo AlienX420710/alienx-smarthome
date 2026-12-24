@@ -27,9 +27,28 @@ const plain = (text) =>
     .normalize('NFKD')
     .replaceAll(/[\u0300-\u036f’']/g, '');
 
-// Every word has to appear somewhere; names count for more than keywords.
+// Words that shape a question without saying what it is about.
+const FILLER = new Set(
+  'a an and any are at can could do does for get have how i in is it me much my of ok on or our please that the there to us we what whats when where which who will with would you your'.split(
+    ' ',
+  ),
+);
+
+// "How much does it cost?" is about "cost"; "windows" also finds "window".
+// A query made only of filler, such as a first typed letter, is kept as it is.
+const searchWords = (query) => {
+  const typed = plain(query)
+    .split(/[\s?!.,]+/)
+    .filter(Boolean);
+  const words = typed.filter((word) => !FILLER.has(word));
+  return (words.length ? words : typed).map((word) =>
+    /^[a-z]{3,}[^s]s$/.test(word) ? word.slice(0, -1) : word,
+  );
+};
+
+// Every word that matters has to appear; names count for more than keywords.
 export function searchCommands(list, query) {
-  const words = plain(query).split(/\s+/).filter(Boolean);
+  const words = searchWords(query);
   if (!words.length) return list;
   return list
     .map((command, index) => {
