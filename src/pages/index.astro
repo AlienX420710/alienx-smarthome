@@ -297,17 +297,11 @@ const particleField = {
 
       <div class="band" id="engineering-title">
         <section>
-          <h2>
-            <span class="when-live">That wasn’t a video.</span> Now put your
-            hands on it.
-          </h2>
+          <p class="shout when-live">That wasn’t a video.</p>
           <p class="band__lede when-live">
             Your graphics chip worked out a spring, some drag and your finger’s
             push for every dot, every frame. These are your own device’s
             numbers.
-          </p>
-          <p class="band__lede when-still">
-            Everything below runs on what your browser already knows how to do.
           </p>
           <dl class="meters when-live">
             <div>
@@ -327,6 +321,10 @@ const particleField = {
               <dd>0</dd>
             </div>
           </dl>
+          <h2>Now put your hands on it.</h2>
+          <p class="band__lede">
+            Everything below runs on what your browser already knows how to do.
+          </p>
         </section>
 
         <section class="bench">
@@ -782,7 +780,24 @@ const particleField = {
     scroll-margin-top: 0;
   }
 
-  .band h2 {
+  .shout {
+    margin: 0;
+    color: var(--home-heading);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .meters + h2 {
+    padding-top: 6rem;
+  }
+
+  main:not(:has(canvas[data-state='live'])) .meters + h2 {
+    padding-top: 0;
+  }
+
+  .band h2,
+  .shout {
     max-width: 13em;
     font-size: clamp(2.5rem, 5.6vw, 4.8rem);
     scroll-margin-top: 4rem;
