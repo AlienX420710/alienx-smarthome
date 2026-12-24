@@ -2,7 +2,12 @@ const { test, expect } = require('@playwright/test');
 
 const base = 'http://127.0.0.1:4321';
 const service = 'https://orders.alienxsmarthome.com';
-test.use({ screenshot: 'only-on-failure', reducedMotion: 'reduce' });
+// A service worker would take the page's requests past the stand-in below.
+test.use({
+  screenshot: 'only-on-failure',
+  reducedMotion: 'reduce',
+  serviceWorkers: 'block',
+});
 
 // Stands in for AlienX Orders, which answers only the production origin.
 async function serve(page, state) {
@@ -11,6 +16,13 @@ async function serve(page, state) {
     const request = route.request();
     calls.push(`${request.method()} ${new URL(request.url()).pathname}`);
     if (state.down) return route.abort();
+    if (request.url().endsWith('/account/alerts'))
+      return state.alertsDown
+        ? route.fulfill({ status: 503, headers, body: 'down' })
+        : route.fulfill({
+            headers,
+            json: state.alerts ?? { available: false },
+          });
     if (request.method() === 'POST') {
       if (state.stuck) return route.fulfill({ status: 503, headers });
       state.name = undefined;
@@ -97,4 +109,39 @@ test('works when opened from the header of another page', async ({ page }) => {
     '999px',
   );
   expect(refused).toEqual([]);
+});
+
+test('site alerts are shown to the owner only, and leave with the sign-in', async ({
+  page,
+}) => {
+  const alerts = page.locator('[data-account] [data-push]');
+  const state = { name: 'Pat' };
+  await serve(page, state);
+  for (const change of [{}, { alertsDown: true }]) {
+    Object.assign(state, change);
+    const asked = page.waitForResponse(`${service}/account/alerts`);
+    await page.goto(`${base}/account/`);
+    await asked;
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hi, Pat');
+    await expect(alerts).toHaveCount(0);
+  }
+  Object.assign(state, {
+    alertsDown: false,
+    alerts: { available: true, key: 'BA' },
+  });
+  await page.goto(`${base}/account/`);
+  await expect(
+    page.getByRole('heading', { name: 'Site alerts' }),
+  ).toBeVisible();
+  // It started; what it can then do is covered by the push engine's own tests.
+  await expect(alerts).toHaveAttribute('data-state', /./);
+  expect(JSON.parse(await alerts.getAttribute('data-push'))).toEqual({
+    key: 'BA',
+    worker: '/push-worker.js',
+    save: `${service}/account/alerts/save`,
+    remove: `${service}/account/alerts/remove`,
+    test: `${service}/account/alerts/test`,
+  });
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(alerts).toHaveCount(0);
 });

@@ -178,6 +178,26 @@ async function deliver(
   });
   return json({ ok: true, requestId }, 200, requestId);
 }
+// Best effort, after the email holds the message and without waiting. AlienX Orders
+// keeps the owner's devices; it is told only that something arrived.
+function announce(
+  locals: App.Locals,
+  kind: 'inquiry' | 'report',
+  response: Response,
+  requestId: string,
+) {
+  if (!response.ok) return response;
+  try {
+    locals.cfContext.waitUntil(
+      env.SITE_ALERTS.announce(kind).catch(() =>
+        console.error('Site alert failed.', { requestId }),
+      ),
+    );
+  } catch {
+    console.error('Site alert failed.', { requestId });
+  }
+  return response;
+}
 export const POST: APIRoute = async ({ locals }) => {
   const verified = locals.verifiedInquiry;
   if (!verified)
@@ -246,7 +266,7 @@ export const POST: APIRoute = async ({ locals }) => {
         400,
         requestId,
       );
-    return deliver(requestId, email, message, {
+    const reported = await deliver(requestId, email, message, {
       subject: `AlienX problem report — ${name}`,
       label: 'PROBLEM REPORT',
       heading: 'Something needs a look',
@@ -259,6 +279,7 @@ export const POST: APIRoute = async ({ locals }) => {
         ['Request ID', requestId],
       ],
     });
+    return announce(locals, 'report', reported, requestId);
   }
   if (payload.kind !== undefined)
     return json({ error: 'Invalid request.', requestId }, 400, requestId);
@@ -347,7 +368,7 @@ export const POST: APIRoute = async ({ locals }) => {
       400,
       requestId,
     );
-  return deliver(requestId, email, message, {
+  const delivered = await deliver(requestId, email, message, {
     subject: `New AlienX inquiry — ${name}${company ? ` / ${company}` : ''}`,
     label: 'INQUIRY',
     heading: 'New conversation started',
@@ -373,6 +394,7 @@ export const POST: APIRoute = async ({ locals }) => {
       ['Request ID', requestId],
     ],
   });
+  return announce(locals, 'inquiry', delivered, requestId);
 };
 export const ALL: APIRoute = async () =>
   json({ error: 'Method not allowed.' }, 405);

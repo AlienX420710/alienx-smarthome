@@ -26,6 +26,7 @@ const expectedType = {
   kv: () => 'KVNamespace',
   images: () => 'ImagesBinding',
   d1: () => 'D1Database',
+  worker: () => 'AlertService',
 };
 
 test('committed Worker types declare exactly the configured bindings', () => {

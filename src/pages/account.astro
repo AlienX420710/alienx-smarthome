@@ -8,6 +8,7 @@ const service = 'https://orders.alienxsmarthome.com';
 const account = {
   session: `${service}/account/session`,
   end: `${service}/account/session/end`,
+  alerts: `${service}/account/alerts`,
   signIn: 'Sign in',
   greeting: 'Hi,',
   noName: 'You’re signed in.',
@@ -15,6 +16,12 @@ const account = {
   unavailable:
     'I couldn’t check whether you’re signed in. You can still sign in below.',
   endFailed: 'That didn’t work, so you’re still signed in. Please try again.',
+};
+const push = {
+  worker: '/push-worker.js',
+  save: `${service}/account/alerts/save`,
+  remove: `${service}/account/alerts/remove`,
+  test: `${service}/account/alerts/test`,
 };
 const places = [
   {
@@ -92,6 +99,45 @@ const places = [
               </li>
             ))}
           </ul>
+          <template data-account-alerts>
+            <section
+              class="alerts"
+              data-push={JSON.stringify(push)}
+              aria-labelledby="alerts-title"
+            >
+              <h2 id="alerts-title">Site alerts</h2>
+              <p>
+                Get a notification the moment someone starts a project or
+                reports a problem. It never says who, and the email still comes
+                too.
+              </p>
+              <div data-push-install hidden>
+                <p>On iPhone and iPad, alerts come from a Home Screen app:</p>
+                <ol>
+                  <li>Tap Share, then Add to Home Screen.</li>
+                  <li>Open it from your Home Screen and sign in.</li>
+                  <li>Tap Turn on for this device, then Allow.</li>
+                </ol>
+              </div>
+              <div class="actions">
+                <button
+                  class="action primary"
+                  type="button"
+                  data-push-on
+                  hidden
+                >
+                  Turn on for this device
+                </button>
+                <button class="action" type="button" data-push-test hidden>
+                  Send a test
+                </button>
+                <button class="action" type="button" data-push-off hidden>
+                  Turn off
+                </button>
+              </div>
+              <p class="state" role="status" />
+            </section>
+          </template>
           <button class="action" type="button" data-account-end>
             Sign out
           </button>
@@ -100,6 +146,7 @@ const places = [
     </main>
     <Footer />
     <script is:inline type="module" src="/account.js"></script>
+    <script is:inline defer src="/push-engine.js"></script>
   </body>
 </html>
 
@@ -203,7 +250,7 @@ const places = [
     border-top: 1px solid var(--line);
     list-style: none;
   }
-  li {
+  ul li {
     border-bottom: 1px solid var(--line);
   }
   li a {
@@ -222,6 +269,46 @@ const places = [
   }
   li a:hover strong {
     color: var(--accent);
+  }
+  .alerts {
+    margin: 0 0 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--detail);
+    line-height: 1.65;
+  }
+  .alerts h2 {
+    margin: 0 0 0.6rem;
+    color: var(--page-heading);
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+  }
+  .alerts p {
+    max-width: 36rem;
+    margin: 0;
+  }
+  .alerts ol {
+    margin: 0.75rem 0 0;
+    padding-left: 1.4rem;
+  }
+  .alerts ol li {
+    padding: 0.2rem 0;
+  }
+  .alerts [data-push-install] {
+    margin-top: 1.25rem;
+  }
+  .alerts .actions {
+    margin-top: 1.5rem;
+  }
+  .alerts .state {
+    margin-top: 1rem;
+    color: var(--page-heading);
+    font-weight: 600;
+  }
+  .alerts .state:empty,
+  .alerts[data-state='unavailable'] .actions,
+  .alerts [hidden] {
+    display: none;
   }
   @media (max-width: 520px) {
     main {

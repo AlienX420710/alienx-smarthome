@@ -10,7 +10,24 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 24 palette search understands questions — release pending
+## December 24 site alerts — release pending
+
+The owner can get a push notification when a project request or problem report arrives,
+turned on per device on `/account/`. It says only that something arrived; the email stays
+the record. This site still has no sign-in, database or key for it: AlienX Orders
+(its PR #97, `b21020d4418cfe3b5ca3a0f33d7fff898d3ad041`) keeps the devices and sends, and
+this Worker can only tell it "inquiry" or "report" over a private binding. Not yet tried
+on a real phone. Adoption: the push engine, browser script, worker, their tests, and the
+optional `worker.alerts` setting are shared; the binding and wording are site-only.
+Palette searches for a site that is down now find Status. The shared push engine sends no
+`Topic` header, which Apple can refuse, and logs Apple's one-word reason for a refusal.
+
+## December 24 palette search understands questions — verified
+
+[PR #245](https://github.com/AlienX420710/alienx-smarthome/pull/245) merged as
+`3d8c2f662b6e2e4fed60fc72f89fe537e4af4e0f`. The first Workers Build stopped waiting for
+Safari, so its log was read and it was retried once after approval. Both hosts then served
+the revision, and Smoke and Integrity passed.
 
 The shared search needed every typed word to match, so "how much does it cost" found
 nothing. Words that only shape a question are now skipped and a plural finds its singular.
