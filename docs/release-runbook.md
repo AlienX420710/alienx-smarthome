@@ -1,5 +1,10 @@
 # Release and incident runbook
 
+Local Astro/Vite previews disable remote bindings. Use local/synthetic state for checks;
+do not add production credentials to make a preview work. This development setting does
+not disable production Worker bindings. AI behavior is tested with mocks; this site has
+no planner flag or AI feature enabled.
+
 Use scoped PRs for authorized changes. The owner has granted standing permission
 to open/update them and merge after all five mandatory exact-head gates pass.
 Keep main as the production branch and verify the resulting deployed main SHA.

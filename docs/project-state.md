@@ -10,6 +10,24 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 24 optional planner binding engine — candidate
+
+Coordination: [#249](https://github.com/AlienX420710/alienx-smarthome/issues/249),
+paired with Cleaning [#188](https://github.com/Cassileigh/cleaning-by-cassi/issues/188).
+Current baseline `f809d367ea5c2a93a3210ad2fa2f3b633ef80394` includes concurrent
+push changes. Existing alert declarations and historical release findings are preserved.
+
+The paired Cleaning private-dashboard work needs an optional Worker binding
+declaration. The shared configuration now accepts `worker.plannerAi` only with a
+boolean `enabled` field, declaring `PLANNER_AI` and explicit text `AI_ENABLED`
+when present. AlienX has no such site flag, so its generated bindings remain
+unchanged. Cleaning's site flag is false while free-plan eligibility and model
+license requirements remain unverified. No model was called, agreement accepted,
+account changed or real client information transmitted for this candidate.
+Dependency pins and normalized locks matched Cleaning at the fresh baseline.
+Local preparation and independent exact-revision CI/deployment are still required;
+this paragraph does not claim a deployed change or counterpart acceptance.
+
 ## December 24 site alerts — release pending
 
 The owner can get a push notification when a project request or problem report arrives,
