@@ -6,6 +6,23 @@ Workers remain the stack. This is a technology showcase, not a home-control syst
 
 ## Ownership
 
+The shared iCloud reader reuses identical recurrence expansions within one read,
+bounded to 64 patterns and 20,000 retained clocks. Copies keep per-event added/excluded
+dates independent. No feed data is retained across reads; timezone/count semantics
+and the existing busy-calendar speed budget are unchanged.
+
+The shared `cloudflare.config.ts` optionally declares `PLANNER_AI` and the text
+`AI_ENABLED` binding when a site's `worker.plannerAi` configuration is present.
+Its `enabled` value must be a boolean; false renders the explicit text `false`.
+AlienX does not configure this option and receives neither binding. Declaring a
+binding does not call a model, establish free-plan eligibility, accept license
+terms or grant permission to send client data. Those are separate owner decisions.
+
+Astro/Vite local development and previews disable remote bindings. The optional AI
+declaration uses local development settings too; tests must never open a connection
+to production bindings. Production Worker bindings are unaffected. The shared binding
+test recognizes AI declarations while still requiring the exact configured set.
+
 - src/pages/components own routes/UI; middleware owns headers and inquiry abuse
   prevention; api/inquiry.ts independently revalidates fields. Defense in depth
   is intentional, not duplicate code to remove.
