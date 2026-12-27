@@ -16,6 +16,17 @@ test.use({
   reducedMotion: 'reduce',
 });
 
+// Cloudflare's live challenge can hold the browser for seconds at a time, and
+// these tests are about this site. turnstile-engine.spec.cjs covers the loader.
+async function standInTurnstile(page) {
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.turnstile={render(el){const i=document.createElement('input');i.type='hidden';i.name='website';i.value='mock-token';el.appendChild(i);return 'mock-widget'},remove(){},reset(){}};window.alienxTurnstileLoad();`,
+    }),
+  );
+}
+
 // Reach controls using real sequential navigation, never locator.focus().
 async function tabTo(page, target, key = 'Tab') {
   for (let index = 0; index < 100; index++) {
@@ -46,6 +57,7 @@ for (const route of routes) {
       page,
     }) => {
       if (['/about/', '/contact/'].includes(route)) test.slow();
+      await standInTurnstile(page);
       await page.addInitScript(
         (theme) => localStorage.setItem('alienx-theme', theme),
         theme,

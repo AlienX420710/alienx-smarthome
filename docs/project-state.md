@@ -19,6 +19,10 @@ one case. The gate still requires it to be the newest approved `main`; the offli
 rehearsal covers approved, missing, stale and wrong-branch hook builds. Until a late approval
 releases on its own, hook releases are not proven.
 
+The first PR run failed one WebKit menu test on `/contact/`. Its trace shows the live Turnstile
+challenge holding the browser until one position read took 2.6 seconds; the menu itself was
+right. The menu, theme and keyboard tests now use the same Turnstile stand-in as the form tests.
+
 ## December 27 Safari on Intel Macs — verified
 
 [PR #261](https://github.com/AlienX420710/alienx-smarthome/pull/261) merged as
