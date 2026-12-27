@@ -26,6 +26,7 @@ const expectedType = {
   kv: () => 'KVNamespace',
   images: () => 'ImagesBinding',
   d1: () => 'D1Database',
+  ai: () => 'Ai',
   worker: () => 'AlertService',
 };
 

@@ -255,6 +255,40 @@ test('a year of a busy calendar is quick to read', () => {
   assert.ok(performance.now() - began < 1000);
 });
 
+test('matching repeat patterns keep independent added and excluded dates', () => {
+  const events = read(
+    [
+      [
+        'UID:a',
+        'SUMMARY:A',
+        local('DTSTART', '20270105T090000'),
+        'DURATION:PT2H',
+        'RRULE:FREQ=WEEKLY;COUNT=3',
+        local('RDATE', '20270113T090000'),
+        local('EXDATE', '20270112T090000'),
+      ],
+      [
+        'UID:b',
+        'SUMMARY:B',
+        local('DTSTART', '20270105T090000'),
+        'DURATION:PT2H',
+        'RRULE:FREQ=WEEKLY;COUNT=3',
+        local('EXDATE', '20270119T090000'),
+      ],
+    ],
+    '2027-01-01',
+    '2027-01-31',
+  ).events;
+  assert.deepEqual(
+    events.filter((event) => event.title === 'A').map((event) => event.on),
+    ['2027-01-05', '2027-01-13', '2027-01-19'],
+  );
+  assert.deepEqual(
+    events.filter((event) => event.title === 'B').map((event) => event.on),
+    ['2027-01-05', '2027-01-12'],
+  );
+});
+
 test('malformed lines are passed over without slowing down', () => {
   const began = performance.now();
   for (const line of [

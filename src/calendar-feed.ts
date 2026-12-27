@@ -358,6 +358,10 @@ export function parseFeed(
   to: string,
 ): Feed {
   const raws = rawEvents(text);
+  // Identical schedules can share expansion work, but not event exceptions.
+  // Bound retained clocks as well as pattern count; nothing survives this read.
+  const repeats = new Map<string, number[] | null>();
+  let retainedClocks = 0;
   const uid = (raw: Raw) => raw.get('UID')?.[0].value ?? '';
   // A visit moved on its own is a second event that names the time it replaces.
   const replaced = new Map<string, Moment[]>();
@@ -387,7 +391,16 @@ export function parseFeed(
     let clocks: number[] | null = [start.clock];
     if (rule) {
       // A day's slack covers events kept in a zone ahead of or behind home.
-      clocks = occurrences(start, rule, closing + DAY);
+      const key = JSON.stringify([start.clock, start.zone, start.allDay, rule]);
+      if (repeats.has(key)) clocks = repeats.get(key)?.slice() ?? null;
+      else {
+        clocks = occurrences(start, rule, closing + DAY);
+        const length = clocks?.length ?? 0;
+        if (repeats.size < 64 && retainedClocks + length <= 20_000) {
+          repeats.set(key, clocks?.slice() ?? null);
+          retainedClocks += length;
+        }
+      }
       if (!clocks) {
         unclear += 1;
         clocks = [start.clock];

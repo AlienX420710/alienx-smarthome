@@ -46,6 +46,8 @@ export default defineConfig({
       }
     : {}),
   adapter: cloudflare({
+    // Local previews and CI must never connect to production AI or other bindings.
+    remoteBindings: false,
     inspectorPort:
       process.env.SITE_DISABLE_INSPECTOR === '1' ||
       process.env.ALIENX_DISABLE_INSPECTOR === '1'

@@ -13,6 +13,7 @@ const limiter = site?.rateLimiter;
 const database = site?.database;
 // Optional: another Worker of the same owner that may be told about new messages.
 const alerts = site?.alerts;
+const plannerAi = site?.plannerAi;
 if (
   !/^[a-z][a-z0-9-]*$/.test(site?.name) ||
   !Array.isArray(site.domains) ||
@@ -28,6 +29,7 @@ if (
     (!/^[A-Z][A-Z0-9_]*$/.test(alerts.binding) ||
       !/^[a-z][a-z0-9-]*$/.test(alerts.worker) ||
       !/^[A-Z][A-Za-z0-9]*$/.test(alerts.entrypoint))) ||
+  (plannerAi !== undefined && typeof plannerAi?.enabled !== 'boolean') ||
   (database &&
     (!/^[A-Z][A-Z0-9_]*$/.test(database.binding) ||
       !/^[a-z][a-z0-9-]*$/.test(database.name) ||
@@ -54,6 +56,12 @@ export default defineConfig({
         simple: { limit: limiter.limit, period: limiter.period },
       }),
       ASSETS: bindings.assets(),
+      ...(plannerAi && {
+        PLANNER_AI: bindings.ai({ dev: { remote: false } }),
+        AI_ENABLED: bindings.text(
+          plannerAi.enabled === true ? 'true' : 'false',
+        ),
+      }),
       ...(database && {
         [database.binding]: bindings.d1({
           name: database.name,
