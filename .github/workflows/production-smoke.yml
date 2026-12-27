@@ -17,7 +17,7 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 55
     steps:
       - name: Checkout exact verification revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,6 +33,8 @@ jobs:
       - name: Wait for exact production revision
         env:
           EXPECTED_REVISION: ${{ github.sha }}
+          # A push may wait for a slow Safari queue before its release is approved.
+          RELEASE_WAIT_MINUTES: ${{ github.event_name == 'push' && '45' || '15' }}
         run: node scripts/verify-release.mjs
       - name: Verify production smoke without sending mail
         env:

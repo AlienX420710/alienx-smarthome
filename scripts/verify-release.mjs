@@ -2,7 +2,10 @@ import { site } from './site-config.mjs';
 const expected = process.env.EXPECTED_REVISION;
 if (!/^[a-f0-9]{40}$/.test(expected ?? ''))
   throw Error('EXPECTED_REVISION must be a full Git SHA');
-const deadline = Date.now() + 15 * 60 * 1000;
+const minutes = Number(process.env.RELEASE_WAIT_MINUTES || 15);
+if (!Number.isInteger(minutes) || minutes < 1 || minutes > 45)
+  throw Error('RELEASE_WAIT_MINUTES must be from 1 to 45');
+const deadline = Date.now() + minutes * 60 * 1000;
 while (Date.now() < deadline) {
   try {
     const response = await fetch(

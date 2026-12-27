@@ -176,6 +176,14 @@ and `contents: write` only so its ephemeral repository token can read workflow
 evidence and move the two dedicated release refs. No long-lived GitHub token is
 stored in Cloudflare.
 
+When approval arrives more than ten minutes after the push, the Release Approval job also
+asks Cloudflare for a new build of `main` through a Deploy Hook. That build runs the same
+gate, so the hook can never release an unapproved revision. The hook address is a
+credential: it lives only in the GitHub Actions secret `CLOUDFLARE_DEPLOY_HOOK` and is never
+printed. Without the secret nothing is sent, and the manual retry below still applies. If
+the job fails after publishing approval, fix the hook and re-run that job. A push Smoke run
+waits up to 45 minutes for its release; scheduled and manual runs still wait 15.
+
 After any gate change, inspect the GitHub Release Approval run and the Cloudflare
 build log. A successful release should show `CI approved main <sha>` immediately
 before `cf deploy` publishes. Do not weaken or bypass this gate to make a failed

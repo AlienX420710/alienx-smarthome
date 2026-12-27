@@ -10,7 +10,21 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 27 dependency updates — candidate
+## December 27 automatic release after approval — candidate
+
+A release whose approval outlasts Cloudflare's 12-minute wait now starts its own build
+through a Deploy Hook (`scripts/release-build.mjs`); the gate is unchanged. It stays off until
+the owner saves the GitHub Actions secret `CLOUDFLARE_DEPLOY_HOOK`, so it is untested against
+Cloudflare. A push Smoke run waits up to 45 minutes instead of 15, which ends the false alerts
+from slow Safari queues. The shared `src/gas-price-engine.ts` reads the
+free weekly Midwest average from the U.S. Energy Information Administration; no page uses it
+yet. The daily schedule also runs `src/daily-upkeep.ts`; this site has nothing to clear.
+
+## December 27 dependency updates — verified
+
+[PR #258](https://github.com/AlienX420710/alienx-smarthome/pull/258) merged as
+`43bd47e01a05c937a8603e3178952d927d41c151`. `main` checks, approval and `/api/release` on both
+hostnames passed. Safari passed on Playwright 1.66.1 after two waits for a Mac runner.
 
 Astro 7.5.3 and `@simplewebauthn/server` 14.2.1 (runtime); Playwright 1.66.1, `cf` 1.3.0 and
 Lighthouse 13.9.1 (tools). The passkey engine names its own key types, so 14.2.0's new default
