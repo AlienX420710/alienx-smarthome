@@ -5,6 +5,7 @@ import {
   BUILD_STILL_WAITING_MS,
   startReleaseBuild,
 } from '../scripts/release-build.mjs';
+import { buildRevision } from '../scripts/verify-ci.mjs';
 
 const hook =
   'https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/synthetic-hook';
@@ -109,4 +110,23 @@ test('a push waits long enough for a slow Safari queue; other checks do not', ()
     /RELEASE_WAIT_MINUTES: \$\{\{ github\.event_name == 'push' && '45' \|\| '15' \}\}/,
   );
   assert.match(smoke, /timeout-minutes: 55/);
+});
+
+test('only a Cloudflare build without a commit may use its checkout', () => {
+  const head = 'a'.repeat(40);
+  const other = 'b'.repeat(40);
+  for (const WORKERS_CI_COMMIT_SHA of ['main', 'HEAD', '', undefined])
+    assert.equal(
+      buildRevision(head, { WORKERS_CI: '1', WORKERS_CI_COMMIT_SHA }),
+      head,
+    );
+  assert.equal(buildRevision(head, {}), head);
+  for (const name of [
+    'WORKERS_CI_COMMIT_SHA',
+    'CF_BUILD_COMMIT_SHA',
+    'GITHUB_SHA',
+  ]) {
+    assert.equal(buildRevision(head, { [name]: other }), other);
+    assert.throws(() => buildRevision(head, { [name]: 'main' }), /full Git/);
+  }
 });
