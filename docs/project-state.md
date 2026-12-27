@@ -10,14 +10,23 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 27 Deploy Hook builds — candidate
+## December 27 `cf` 1.4.0 — candidate
+
+`cf` 1.4.0 replaces 1.3.0 (Dependabot #259); the release notes change no deploy command used
+here. Paired with Cleaning by Cassi.
+
+## December 27 Deploy Hook builds — verified
+
+[PR #264](https://github.com/AlienX420710/alienx-smarthome/pull/264) merged as
+`baa282498d6cb8fc80b5c86516db0f52957374c2`. The push build timed out at the 12-minute wait, and
+the Deploy Hook build then released it with no one stepping in, live on both hostnames within a
+minute of approval. Main workflows, Smoke and Integrity passed.
 
 AlienX's first late approval started a build through its Deploy Hook, which then stopped before
 building: Cloudflare names a branch but no commit for a hook build, and `write-release.mjs`
 required one. `buildRevision` in `scripts/verify-ci.mjs` now uses the checked-out commit in that
 one case. The gate still requires it to be the newest approved `main`; the offline deploy
-rehearsal covers approved, missing, stale and wrong-branch hook builds. Until a late approval
-releases on its own, hook releases are not proven.
+rehearsal covers approved, missing, stale and wrong-branch hook builds.
 
 The first PR run failed one WebKit menu test on `/contact/`. Its trace shows the live Turnstile
 challenge holding the browser until one position read took 2.6 seconds; the menu itself was
@@ -35,7 +44,7 @@ reported capacity limits for Apple silicon Macs only, so Safari and Browser Diag
 `macos-15-intel`. `macos-26-intel` was tried first and could not open Safari. The required check
 is unchanged; one long keyboard test has more time on these slower machines. 42 of the last 50 failed
 Workers Builds on both sites were the 12-minute approval wait, not a build error. The owner
-saved both deploy hooks on December 27; the first late approval will show whether they work.
+saved both deploy hooks on December 27.
 
 ## December 27 automatic release after approval — verified
 
