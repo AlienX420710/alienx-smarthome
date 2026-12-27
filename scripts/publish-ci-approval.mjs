@@ -1,5 +1,11 @@
 import { site } from './site-config.mjs';
-import { assessRuns, approvalRefs, classifyApproval } from './verify-ci.mjs';
+import { startReleaseBuild } from './release-build.mjs';
+import {
+  assessRuns,
+  approvalRefs,
+  classifyApproval,
+  required,
+} from './verify-ci.mjs';
 
 const sha = process.env.APPROVAL_SHA ?? '';
 const token = process.env.GITHUB_TOKEN ?? '';
@@ -95,9 +101,24 @@ if (decision === 'rejected') {
   await setRef(approvalRefs.rejected, sha);
   console.log(`Published CI rejection for ${sha}`);
 } else if (decision === 'approved') {
+  const known = (await readRef(approvalRefs.approved))?.object?.sha === sha;
   await deleteRef(approvalRefs.rejected);
   await setRef(approvalRefs.approved, sha);
   console.log(`Published CI approval for ${sha}`);
+  // Once per release, unless a person re-runs this job because the build failed.
+  if (!known || Number(process.env.GITHUB_RUN_ATTEMPT) > 1) {
+    const pushed = payload.workflow_runs
+      .filter(({ path }) =>
+        required.some((file) => path === `.github/workflows/${file}`),
+      )
+      .map(({ created_at }) => Date.parse(created_at));
+    console.log(
+      await startReleaseBuild({
+        hook: process.env.CLOUDFLARE_DEPLOY_HOOK,
+        pushedAt: Math.min(...pushed),
+      }),
+    );
+  }
 } else {
   console.log(
     `CI evidence for ${sha} is still pending; no release ref published`,

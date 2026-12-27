@@ -321,6 +321,10 @@
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
+    "scripts/release-build.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
     "scripts/verify-release.mjs": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
@@ -394,6 +398,15 @@
       "reason": "Business catalog/identity or compile-time declarations; independent runtime I/O/lifecycle functions forbidden."
     },
     "src/email-health-engine.ts": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "src/daily-upkeep.ts": {
+      "kind": "adapter",
+      "reason": "Which private records this site clears on the shared daily schedule; none yet.",
+      "engines": ["dailyUpkeep"]
+    },
+    "src/gas-price-engine.ts": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
@@ -796,6 +809,18 @@
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },
     "tests/release-canvas-contract.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "tests/daily-upkeep.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "tests/gas-price.test.mjs": {
+      "kind": "shared",
+      "reason": "Identical implementation or policy; exact bytes required in the paired repository."
+    },
+    "tests/release-build.test.mjs": {
       "kind": "shared",
       "reason": "Identical implementation or policy; exact bytes required in the paired repository."
     },

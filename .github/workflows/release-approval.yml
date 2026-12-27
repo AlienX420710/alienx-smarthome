@@ -37,5 +37,6 @@ jobs:
       - name: Publish release approval state
         env:
           APPROVAL_SHA: ${{ github.event.workflow_run.head_sha }}
+          CLOUDFLARE_DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/publish-ci-approval.mjs
