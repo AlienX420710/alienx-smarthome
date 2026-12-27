@@ -10,7 +10,20 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 27 shared drag engine — candidate
+## December 27 dependency updates — candidate
+
+Astro 7.5.3 and `@simplewebauthn/server` 14.2.1 (runtime); Playwright 1.66.1, `cf` 1.3.0 and
+Lighthouse 13.9.1 (tools). The passkey engine names its own key types, so 14.2.0's new default
+does not apply. Dependabot #252 passed all five checks, Safari included, on Playwright 1.66.1.
+The one earlier 1.66.1 Safari failure recorded below is still unexplained; no test changed.
+Combines Dependabot #251 and #252, and pairs with the same update in Cleaning by Cassi.
+
+## December 27 shared drag engine — verified
+
+[PR #256](https://github.com/AlienX420710/alienx-smarthome/pull/256) merged as
+`2b15cd40886a9c006e89d209a43d5889d1b2fb6e`. The first Workers Build reached the 12-minute CI
+wait and was retried once after approval. The first Smoke run failed while the earlier release
+was still served; its re-run, Integrity and `/api/release` on both hostnames passed.
 
 `public/drag-engine.js` lets a marked item be dropped on a marked place, which only opens a
 review page; it never saves. Only Cleaning by Cassi's private calendar uses it, and its browser
