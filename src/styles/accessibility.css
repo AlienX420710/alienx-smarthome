@@ -8,6 +8,11 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
+/* Keyboard users go straight to the next control. Safari can drop a smooth
+   scroll when the next Tab comes quickly, leaving the focused control off screen. */
+html:has(:focus-visible) {
+  scroll-behavior: auto;
+}
 :where(
   a,
   button,

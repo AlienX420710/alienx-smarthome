@@ -10,7 +10,21 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 27 `cf` 1.4.0 — candidate
+## December 27 keyboard scrolling — candidate
+
+Cleaning by Cassi's `main` Safari run for PR #212 failed one of 165 WebKit tests: Tab focused the
+quote button, but the page never scrolled to it. The shared `accessibility.css` glided to each
+control, and a new test shows a focused control still off screen right after Tab. The likely cause
+is Safari dropping a glide when the next Tab comes quickly; that part is not proven, as it
+happened once. While the keyboard is in use both sites now go straight to the control. Mouse and
+touch keep the smooth scroll.
+
+## December 27 `cf` 1.4.0 — verified
+
+[PR #265](https://github.com/AlienX420710/alienx-smarthome/pull/265) merged as
+`5694486c0a9a3ec995a027045b725523d801b118` and its Deploy Hook build released it; `/api/release`
+on both hostnames passed. While its push build waited for approval it held the account's only
+build slot, so an AlienX Orders deploy queued behind it for nine minutes.
 
 `cf` 1.4.0 replaces 1.3.0 (Dependabot #259); the release notes change no deploy command used
 here. Paired with Cleaning by Cassi.
