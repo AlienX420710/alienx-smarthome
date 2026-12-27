@@ -105,6 +105,30 @@ for (const route of routes) {
   }
 }
 
+test('keyboard focus moves the page at once, without gliding', async ({
+  browser,
+}) => {
+  // The rest of this file asks for reduced motion, where nothing glides.
+  const context = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  await page.goto(base + '/');
+  const behavior = () =>
+    page.evaluate(
+      () => getComputedStyle(document.documentElement).scrollBehavior,
+    );
+  expect(await behavior()).toBe('smooth');
+  const last = page.locator('footer a[href]').last();
+  await tabTo(page, last);
+  // Measured straight away: a glide would still be on its way here.
+  const seen = await last.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return box.bottom > 0 && box.top < innerHeight;
+  });
+  expect(seen).toBe(true);
+  expect(await behavior()).toBe('auto');
+  await context.close();
+});
+
 test('Tab-focused command activates itself with Enter and Space; dialogs contain and restore focus', async ({
   page,
 }) => {
