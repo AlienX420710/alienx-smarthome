@@ -15,7 +15,8 @@ permissions:
 jobs:
   diagnose:
     name: Isolated WebKit load diagnostics
-    runs-on: macos-latest
+    # Intel on purpose: GitHub often has no Apple silicon Mac free (docs/release-runbook.md).
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - name: Checkout

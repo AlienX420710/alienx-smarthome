@@ -17,7 +17,8 @@ concurrency:
 jobs:
   safari:
     name: Safari / WebKit compatibility
-    runs-on: macos-latest
+    # Intel on purpose: GitHub often has no Apple silicon Mac free (docs/release-runbook.md).
+    runs-on: macos-15-intel
     timeout-minutes: 20
 
     steps:
@@ -60,6 +61,14 @@ jobs:
 
       - name: Enable Safari WebDriver
         run: sudo safaridriver --enable
+
+      # A first launch can take most of the 30 seconds the driver allows.
+      - name: Open Safari once
+        run: |
+          open -a Safari
+          sleep 15
+          pkill -x Safari || true
+          sleep 2
 
       - name: Run Safari compatibility checks
         run: node tests/safari.cjs

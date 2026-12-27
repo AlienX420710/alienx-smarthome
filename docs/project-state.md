@@ -10,7 +10,20 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 27 automatic release after approval — candidate
+## December 27 Safari on Intel Macs — candidate
+
+Half of the Safari attempts from December 23 to 27 on both sites never got a machine. GitHub
+reported capacity limits for Apple silicon Macs only, so Safari and Browser Diagnostics now use
+`macos-15-intel`. `macos-26-intel` was tried first and could not open Safari. The required check
+is unchanged; one long keyboard test has more time on these slower machines. 42 of the last 50 failed
+Workers Builds on both sites were the 12-minute approval wait, not a build error. The owner
+saved both deploy hooks on December 27; the first late approval will show whether they work.
+
+## December 27 automatic release after approval — verified
+
+[PR #260](https://github.com/AlienX420710/alienx-smarthome/pull/260) merged as
+`e97a3d70380401bc85c9e8b49fb44b265ff96652`. Main workflows, Smoke, Integrity and `/api/release`
+on both hostnames passed.
 
 A release whose approval outlasts Cloudflare's 12-minute wait now starts its own build
 through a Deploy Hook (`scripts/release-build.mjs`); the gate is unchanged. It stays off until

@@ -189,6 +189,13 @@ build log. A successful release should show `CI approved main <sha>` immediately
 before `cf deploy` publishes. Do not weaken or bypass this gate to make a failed
 release green.
 
+Safari and Browser Diagnostics run on `macos-15-intel`, a standard runner that is free for
+public repositories. `macos-latest` is Apple silicon, and from December 23 to 27 GitHub had
+none free for about half of the attempts on both sites, each cancelled after 15 minutes.
+Real Safari still runs and still blocks a release.
+Do not move to `macos-26-intel` without a trial: on December 27 the same Safari 27.2 passed 8 of
+8 runs on macOS 15 and could not be opened by its driver in 8 of 8 runs on macOS 26.
+
 The Worker is defined by `cloudflare.config.ts` and the `worker` section of
 `engineering.config.json`; `wrangler.json` is retired and the deploy guard rejects
 it. Workers Builds settings stay unchanged (`npm run build`, then `npm run deploy`).
