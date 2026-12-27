@@ -831,6 +831,7 @@ test('theme commands persist across client navigation and reload', async ({
       localStorage.setItem('alienx-theme', 'dark');
   });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await standInTurnstile(page);
   await page.goto(base + '/contact/');
   await expect(page.locator('html')).toHaveAttribute(
     'data-alienx-theme',
@@ -879,6 +880,17 @@ test('theme commands persist across client navigation and reload', async ({
   );
 });
 
+// Cloudflare's live challenge can hold the browser for seconds at a time, and
+// these tests are about this site. turnstile-engine.spec.cjs covers the loader.
+async function standInTurnstile(page) {
+  await page.route('https://challenges.cloudflare.com/**', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.turnstile={render(el){const i=document.createElement('input');i.type='hidden';i.name='website';i.value='mock-token';el.appendChild(i);return 'mock-widget'},remove(){},reset(){}};window.alienxTurnstileLoad();`,
+    }),
+  );
+}
+
 for (const width of [320, 393]) {
   test(`current page stays visible in the mobile navigation at ${width}px`, async ({
     page,
@@ -888,6 +900,7 @@ for (const width of [320, 393]) {
     await page.route('**/api/status', (route) =>
       route.fulfill({ json: status }),
     );
+    await standInTurnstile(page);
     const rail = page.locator('.internal-links');
     const current = rail.locator('[aria-current="page"]');
     async function expectCurrentVisible(name) {

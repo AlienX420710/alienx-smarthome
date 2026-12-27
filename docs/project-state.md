@@ -10,7 +10,25 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 27 Safari on Intel Macs — candidate
+## December 27 Deploy Hook builds — candidate
+
+AlienX's first late approval started a build through its Deploy Hook, which then stopped before
+building: Cloudflare names a branch but no commit for a hook build, and `write-release.mjs`
+required one. `buildRevision` in `scripts/verify-ci.mjs` now uses the checked-out commit in that
+one case. The gate still requires it to be the newest approved `main`; the offline deploy
+rehearsal covers approved, missing, stale and wrong-branch hook builds. Until a late approval
+releases on its own, hook releases are not proven.
+
+The first PR run failed one WebKit menu test on `/contact/`. Its trace shows the live Turnstile
+challenge holding the browser until one position read took 2.6 seconds; the menu itself was
+right. The menu, theme and keyboard tests now use the same Turnstile stand-in as the form tests.
+
+## December 27 Safari on Intel Macs — verified
+
+[PR #261](https://github.com/AlienX420710/alienx-smarthome/pull/261) merged as
+`a32e224753ac050f66c7f0ad7e2fc5df56e11789`; Safari got a Mac at once and passed. The first
+Deploy Hook build then failed, see above, so production kept `e97a3d7` for two hours until one
+retry of the push build. `/api/release` on both hostnames then passed.
 
 Half of the Safari attempts from December 23 to 27 on both sites never got a machine. GitHub
 reported capacity limits for Apple silicon Macs only, so Safari and Browser Diagnostics now use

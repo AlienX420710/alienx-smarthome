@@ -118,14 +118,26 @@ export async function getGitHubJson(
   }
 }
 
+/**
+ * The commit a build says it is for. Cloudflare names a branch but no commit when
+ * a Deploy Hook starts the build, so only there the checkout answers instead. The
+ * gate below still requires that commit to be the newest approved main.
+ */
+export function buildRevision(head, env = process.env) {
+  const given =
+    env.WORKERS_CI_COMMIT_SHA || env.CF_BUILD_COMMIT_SHA || env.GITHUB_SHA;
+  if (/^[a-f0-9]{40}$/.test(given ?? '')) return given;
+  if (given && env.WORKERS_CI !== '1')
+    throw Error('A full Git commit SHA is required');
+  return head;
+}
+
 export async function verify() {
   const sha = execFileSync('git', ['rev-parse', 'HEAD'], {
     encoding: 'utf8',
   }).trim();
-  const buildSha =
-    process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || sha;
 
-  if (!/^[a-f0-9]{40}$/.test(sha) || buildSha !== sha) {
+  if (!/^[a-f0-9]{40}$/.test(sha) || buildRevision(sha) !== sha) {
     throw Error('Build revision differs from checkout');
   }
   if (

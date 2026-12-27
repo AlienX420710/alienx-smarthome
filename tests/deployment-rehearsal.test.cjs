@@ -75,7 +75,7 @@ test('actual npm deploy command stops before cf deploy on rejected, missing, sta
       if (process.argv[1]?.replaceAll('\\\\', '/').endsWith('/scripts/verify-ci.mjs')) {
       const original = childProcess.execFileSync;
       const sha = original('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-      const scenario = process.env.REHEARSAL_CASE;
+      const scenario = process.env.REHEARSAL_CASE.replace('hook-', '');
       let clock = 0;
       Date.now = () => clock;
       globalThis.setTimeout = callback => { clock += 13 * 60 * 1000; callback(); };
@@ -103,6 +103,10 @@ test('actual npm deploy command stops before cf deploy on rejected, missing, sta
       'wrong-branch',
       'wrong-sha',
       'wrong-worker-override',
+      'hook-missing',
+      'hook-stale',
+      'hook-wrong-branch',
+      'hook-approved',
       'approved',
     ]) {
       assert.ok(
@@ -121,9 +125,17 @@ test('actual npm deploy command stops before cf deploy on rejected, missing, sta
             PATH: `${root}${delimiter}${process.env.PATH}`,
             NODE_OPTIONS: `--import=${pathToFileURL(join(root, 'evidence.mjs')).href}`,
             REHEARSAL_CASE: scenario,
-            WORKERS_CI_BRANCH: scenario === 'wrong-branch' ? 'feature' : 'main',
+            WORKERS_CI: '1',
+            WORKERS_CI_BRANCH: scenario.endsWith('wrong-branch')
+              ? 'feature'
+              : 'main',
+            // A Deploy Hook build names no commit.
             WORKERS_CI_COMMIT_SHA:
-              scenario === 'wrong-sha' ? 'b'.repeat(40) : sha,
+              scenario === 'wrong-sha'
+                ? 'b'.repeat(40)
+                : scenario.startsWith('hook-')
+                  ? 'main'
+                  : sha,
             WRANGLER_CI_OVERRIDE_NAME:
               scenario === 'wrong-worker-override'
                 ? 'wrong-production-target'
@@ -133,7 +145,7 @@ test('actual npm deploy command stops before cf deploy on rejected, missing, sta
       );
       const output = result.stdout + result.stderr;
       assert.equal(result.error, undefined, scenario);
-      if (scenario === 'approved') {
+      if (scenario.endsWith('approved')) {
         assert.equal(result.status, 0, output);
         assert.match(output, /Verified production deploy target/);
         assert.match(output, /OFFLINE_DEPLOY_SENTINEL/);
