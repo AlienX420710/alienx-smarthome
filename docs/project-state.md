@@ -10,6 +10,12 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
+## December 27 shared photo engine — candidate
+
+`public/photo-engine.js` shrinks a chosen photo to 500 KB or less on the device, which also
+drops its location. Only Cleaning by Cassi uses it today (its PR #196). No AlienX page loads
+it, so nothing visible changes here. Browser coverage lives with the page that uses it.
+
 ## December 24 optional planner binding engine — candidate
 
 Cleaning's expanded preflight failed the existing busy-year feed-reader test at
@@ -36,7 +42,11 @@ Dependency pins and normalized locks matched Cleaning at the fresh baseline.
 Local preparation and independent exact-revision CI/deployment are still required;
 this paragraph does not claim a deployed change or counterpart acceptance.
 
-## December 24 site alerts — release pending
+## December 24 site alerts — verified
+
+[PR #247](https://github.com/AlienX420710/alienx-smarthome/pull/247) went live as
+`f809d367`. The first Workers Build timed out waiting for checks; after approval it was
+retried once and passed. Smoke passed on its second attempt, and Integrity passed.
 
 The owner can get a push notification when a project request or problem report arrives,
 turned on per device on `/account/`. It says only that something arrived; the email stays
