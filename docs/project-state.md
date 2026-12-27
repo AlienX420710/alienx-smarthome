@@ -1,6 +1,6 @@
 # AlienX — current state
 
-Updated December 24, 2026. This file alone owns findings and dated release
+Updated December 27, 2026. This file alone owns findings and dated release
 evidence. AGENTS.md owns working rules, [architecture](ai-context.md) owns contracts,
 and [operations](release-runbook.md) owns procedures. Do not duplicate status.
 
@@ -10,13 +10,26 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 27 shared photo engine — candidate
+## December 27 shared drag engine — candidate
+
+`public/drag-engine.js` lets a marked item be dropped on a marked place, which only opens a
+review page; it never saves. Only Cleaning by Cassi's private calendar uses it, and its browser
+tests cover it. No AlienX page loads it, so nothing visible changes here.
+
+## December 27 shared photo engine — verified
+
+[PR #254](https://github.com/AlienX420710/alienx-smarthome/pull/254) merged as
+`51cf84554acfc6357a2e1ccf5fff5ccac578b33d`. Every `main` check, Smoke, Integrity and
+`/api/release` on both hostnames passed.
 
 `public/photo-engine.js` shrinks a chosen photo to 500 KB or less on the device, which also
 drops its location. Only Cleaning by Cassi uses it today (its PR #196). No AlienX page loads
 it, so nothing visible changes here. Browser coverage lives with the page that uses it.
 
-## December 24 optional planner binding engine — candidate
+## December 24 optional planner binding engine — verified
+
+[PR #250](https://github.com/AlienX420710/alienx-smarthome/pull/250) merged as `9243b0f` and is
+live as part of `51cf845`. The paragraphs below were written before that release.
 
 Cleaning's expanded preflight failed the existing busy-year feed-reader test at
 1.23 seconds against its unchanged 1-second limit. The failed attempt is preserved

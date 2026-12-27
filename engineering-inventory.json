@@ -957,6 +957,10 @@
       "kind": "shared",
       "reason": "Byte-identical passkey options and checks; callers own challenges, cookies and records."
     },
+    "public/drag-engine.js": {
+      "kind": "shared",
+      "reason": "Byte-identical drag and drop that only opens a review page; it never saves."
+    },
     "public/photo-engine.js": {
       "kind": "shared",
       "reason": "Byte-identical photo preparation: shrinks a chosen photo on the device and drops its location before upload."
