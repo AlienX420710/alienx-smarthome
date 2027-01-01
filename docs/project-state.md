@@ -1,6 +1,6 @@
 # AlienX — current state
 
-Updated December 31, 2026. This file alone owns findings and dated release
+Updated January 1, 2027. This file alone owns findings and dated release
 evidence. AGENTS.md owns working rules, [architecture](ai-context.md) owns contracts,
 and [operations](release-runbook.md) owns procedures. Do not duplicate status.
 
@@ -10,12 +10,19 @@ subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
 
-## December 31 shared calendar reader — candidate
+## January 1 shared calendar reader — deployed
 
 The shared reader and its tests support an optional amount from an event description
 for Cleaning by Cassi. AlienX has no calendar consumer. The parser's default output
 is unchanged. Both repos pin the transitive `ws` dependency to 8.23.4 after
-the audit flagged 8.23.1. Deployment evidence is pending.
+the audit flagged 8.23.1.
+
+[PR #268](https://github.com/AlienX420710/alienx-smarthome/pull/268) shipped as
+`b0531eec37b69ca5059d7d59be316e6af18357dd`. All five main checks, the code
+scanning gate, release approval and Workers Build passed. Both hostnames served
+that revision. [Smoke](https://github.com/AlienX420710/alienx-smarthome/actions/runs/53151189564)
+and [Integrity](https://github.com/AlienX420710/alienx-smarthome/actions/runs/53152508207)
+passed.
 
 ## December 27 keyboard scrolling — candidate
 
