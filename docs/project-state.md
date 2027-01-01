@@ -1,6 +1,6 @@
 # AlienX — current state
 
-Updated December 27, 2026. This file alone owns findings and dated release
+Updated December 31, 2026. This file alone owns findings and dated release
 evidence. AGENTS.md owns working rules, [architecture](ai-context.md) owns contracts,
 and [operations](release-runbook.md) owns procedures. Do not duplicate status.
 
@@ -9,6 +9,13 @@ release tied to the retired beta acceptance checklist. Versioned releases remain
 subject to the unchanged exact-revision CI and production gates. Unperformed
 private-account, device, inbox and isolated-recovery acceptance is not certified
 by issue closure or a release label.
+
+## December 31 shared calendar reader — candidate
+
+The shared reader and its tests support an optional amount from an event description
+for Cleaning by Cassi. AlienX has no calendar consumer. The parser's default output
+is unchanged. Both repos pin the transitive `ws` dependency to 8.23.4 after
+the audit flagged 8.23.1. Deployment evidence is pending.
 
 ## December 27 keyboard scrolling — candidate
 
