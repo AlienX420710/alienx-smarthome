@@ -125,6 +125,51 @@ test('titles, places, alarms and folded lines are read plainly', () => {
   ]);
 });
 
+test('only an opted-in amount survives event notes, repeats and replacements', () => {
+  const text = wrap(
+    [
+      'UID:a',
+      'DTSTART:20270106T100000',
+      'DURATION:PT1H',
+      'RRULE:FREQ=WEEKLY;COUNT=3',
+      'DESCRIPTION:private\\n$1\\,2',
+      ' 00.50',
+      'BEGIN:VALARM',
+      'DESCRIPTION:$5',
+      'END:VALARM',
+    ],
+    [
+      'UID:a',
+      'RECURRENCE-ID:20270113T100000',
+      'DTSTART:20270113T110000',
+      'DURATION:PT1H',
+      'DESCRIPTION:$0',
+    ],
+    [
+      'UID:b',
+      'DTSTART:20270108T100000',
+      'DURATION:PT1H',
+      'DESCRIPTION:$3',
+      'DESCRIPTION:$4',
+    ],
+  );
+  const args = [text, 'America/Chicago', '2027-01-01', '2027-01-31'];
+  assert.ok(
+    parseFeed(...args).events.every((event) => !('amountCents' in event)),
+  );
+  const read = [];
+  const { events } = parseFeed(...args, (notes) => {
+    read.push(notes);
+    return notes === '$0' ? 0 : 120050;
+  });
+  assert.deepEqual(read, ['private\n$1,200.50', '$0']);
+  assert.deepEqual(
+    events.map((event) => event.amountCents),
+    [120050, undefined, 0, 120050],
+  );
+  assert.doesNotMatch(JSON.stringify(events), /private|DESCRIPTION|\$/);
+});
+
 test('times from other zones land at the right local time', () => {
   const at = (...lines) => {
     const [{ on, time }] = read([['UID:1', 'DURATION:PT1H', ...lines]]).events;

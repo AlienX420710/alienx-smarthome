@@ -1,6 +1,5 @@
 // Reads an iCloud calendar that its owner published by link. Only Apple's own
-// published-calendar addresses are ever requested, and only the time, title and
-// place of each event are kept.
+// published-calendar addresses are ever requested. Never retain event notes.
 const MAX_BYTES = 2_000_000;
 const MAX_EVENTS = 5000;
 const DAY = 86_400_000;
@@ -24,6 +23,8 @@ export type FeedEvent = {
   minutes: number;
   title: string;
   place: string;
+  /** Available only when the caller opts in and identifies one clear amount. */
+  amountCents?: number;
 };
 export type Feed = {
   events: FeedEvent[];
@@ -356,6 +357,7 @@ export function parseFeed(
   home: string,
   from: string,
   to: string,
+  amountFromDescription?: (description: string) => number | undefined,
 ): Feed {
   const raws = rawEvents(text);
   // Identical schedules can share expansion work, but not event exceptions.
@@ -430,17 +432,35 @@ export function parseFeed(
       skipped += 1;
       continue;
     }
+    // Unfold once per event. Don't use alarm notes, or guess between duplicate fields.
+    const notes = raw.get('DESCRIPTION');
+    const amountCents =
+      amountFromDescription && notes?.length === 1
+        ? amountFromDescription(
+            notes[0].value.replace(/\\([nN\\;,])/g, (_, c) =>
+              c.toLowerCase() === 'n' ? '\n' : c,
+            ),
+          )
+        : undefined;
+    const title = plain(raw.get('SUMMARY')?.[0]).slice(0, 100);
+    const place = plain(raw.get('LOCATION')?.[0]).slice(0, 200);
     for (const clock of here) {
       const stamp = new Date(clock).toISOString();
       events.push({
         on: stamp.slice(0, 10),
         time: stamp.slice(11, 16),
         minutes,
-        title: plain(raw.get('SUMMARY')?.[0]).slice(0, 100),
-        place: plain(raw.get('LOCATION')?.[0]).slice(0, 200),
+        title,
+        place,
+        ...(amountCents === undefined ? {} : { amountCents }),
       });
     }
   }
-  events.sort((a, b) => `${a.on} ${a.time}`.localeCompare(`${b.on} ${b.time}`));
+  // Both keys are fixed-width ISO fields. Comparing them directly avoids
+  // allocating two timestamp strings and collating them on every comparison.
+  events.sort((a, b) => {
+    if (a.on !== b.on) return a.on < b.on ? -1 : 1;
+    return a.time === b.time ? 0 : a.time < b.time ? -1 : 1;
+  });
   return { events: events.slice(0, MAX_EVENTS), skipped, unclear };
 }

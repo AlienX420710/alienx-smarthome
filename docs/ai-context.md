@@ -10,6 +10,8 @@ The shared iCloud reader reuses identical recurrence expansions within one read,
 bounded to 64 patterns and 20,000 retained clocks. Copies keep per-event added/excluded
 dates independent. No feed data is retained across reads; timezone/count semantics
 and the existing busy-calendar speed budget are unchanged.
+The reader can optionally extract an amount in cents from an event description.
+It discards the description. AlienX has no calendar caller or data connection.
 
 The shared `cloudflare.config.ts` optionally declares `PLANNER_AI` and the text
 `AI_ENABLED` binding when a site's `worker.plannerAi` configuration is present.
